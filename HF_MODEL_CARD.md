@@ -30,6 +30,13 @@ Instead of guessing physics/chemistry calculations in Chain-of-Thought, the adap
 | 2 | `0.1990` | `0.2098` | `91.86%` |
 | 3 | **`0.1988`** | **`0.2084`** | **`91.93%`** |
 
+## Head-to-Head Benchmark (AMD Radeon RX 7800 XT, 22 Stratified Unseen Cases across 11 Categories)
+
+| Model | Valid `<cgrm>` JSON | Exact SI Unit | **Exact `float64` + Guardrails** | Passive (0 False Triggers) |
+| :--- | :---: | :---: | :---: | :---: |
+| **`Qwen2.5-3B-Instruct` (Base, no LoRA)** | 13 / 20 (65.0%) | 4 / 20 (20.0%) | **0 / 20 (`0.0%`)** | 2 / 2 (`100%`) |
+| **`Qwen2.5-3B + CGRM-Sci-LoRA`** | **20 / 20 (`100.0%`)** | **18 / 20 (`90.0%`)** | **16 / 20 (`80.0%`)** | **2 / 2 (`100%`)** |
+
 ## Unseen Verification Results (Executed Against Real CGRM v1.2.0 Kernel)
 
 | Unseen Prompt | Emitted `<cgrm>` | Real CGRM `float64` Output |

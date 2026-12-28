@@ -1,0 +1,84 @@
+{
+  "base": {
+    "label": "Qwen2.5-3B (Base, No LoRA)",
+    "elapsed_s": 80.82,
+    "sci_total": 20,
+    "sci_syntax_ok": 13,
+    "sci_unit_ok": 4,
+    "sci_exact_ok": 0,
+    "sci_exact_pct": 0.0,
+    "passive_total": 2,
+    "passive_clean": 2,
+    "samples": [
+      {
+        "category": "codata_gravity",
+        "syntax_ok": true,
+        "unit_ok": false,
+        "val_ok": false,
+        "out": "<cgrm>\n[\n    \"emit res [solve('G_grav * m1 * m2 / r^2', 'G_grav', 6.67430(15))]\",\n    \"emit res [round(eval(coef[0] * 1825.7 * 785.8 / 14.12**2), 2)]\"\n]\n</cgrm>"
+      },
+      {
+        "category": "codata_gravity",
+        "syntax_ok": true,
+        "unit_ok": false,
+        "val_ok": false,
+        "out": "<cgrm>\n[\n    \"emit res [solve('G_grav * m1 * m2 / r^2', 'G_grav', 6.67430(15))]\",\n    \"emit res [round(eval(coef[0] * 1000), 3)]\"\n]\n</cgrm>"
+      },
+      {
+        "category": "codata_photon",
+        "syntax_ok": true,
+        "unit_ok": false,
+        "val_ok": false,
+        "out": "<cgrm>\n[\n    \"emit(\\\"[float64(c_0*h_planck)/float64(1e-9)]/float64(lambda)\\\", \\\"energy_J\\\", 1391.8, 1000)\",\n    \"emit(\\\"float64(energy_J)*float64(1.602176634e-1"
+      },
+      {
+        "category": "codata_photon",
+        "syntax_ok": true,
+        "unit_ok": false,
+        "val_ok": false,
+        "out": "<cgrm>\n[\n    \"emit(\\\"[float64(c_0*h_planck)/float64(1e-9)]/float64(lambda)\\\", \\\"E_photon_J\\\", 797.2)\",\n    \"emit(\\\"float64(E_photon_J)*float64(1.60218e-19)/floa"
+      }
+    ]
+  },
+  "lora": {
+    "label": "Qwen2.5-3B + CGRM-Sci-LoRA",
+    "elapsed_s": 163.86,
+    "sci_total": 20,
+    "sci_syntax_ok": 20,
+    "sci_unit_ok": 18,
+    "sci_exact_ok": 16,
+    "sci_exact_pct": 80.0,
+    "passive_total": 2,
+    "passive_clean": 2,
+    "samples": [
+      {
+        "category": "codata_gravity",
+        "syntax_ok": true,
+        "unit_ok": true,
+        "val_ok": true,
+        "out": "<cgrm>[{\"op\":\"assert\",\"s\":\"m1\",\"r\":\"mass\",\"o\":1825.7,\"unit\":\"kg\"},{\"op\":\"assert\",\"s\":\"m2\",\"r\":\"mass\",\"o\":785.8,\"unit\":\"kg\"},{\"op\":\"assert\",\"s\":\"dist\",\"r\":\"len\","
+      },
+      {
+        "category": "codata_gravity",
+        "syntax_ok": true,
+        "unit_ok": true,
+        "val_ok": true,
+        "out": "<cgrm>[{\"op\":\"assert\",\"s\":\"m1\",\"r\":\"mass\",\"o\":2055.1,\"unit\":\"kg\"},{\"op\":\"assert\",\"s\":\"m2\",\"r\":\"mass\",\"o\":3391.3,\"unit\":\"kg\"},{\"op\":\"assert\",\"s\":\"dist\",\"r\":\"len\""
+      },
+      {
+        "category": "codata_photon",
+        "syntax_ok": true,
+        "unit_ok": false,
+        "val_ok": false,
+        "out": "<cgrm>[{\"op\":\"assert\",\"s\":\"lam\",\"r\":\"wavelength\",\"o\":1391.8,\"unit\":\"nm\"},{\"op\":\"eval\",\"code\":\"E_J = h_planck * c_0 / lam; E_J\"}]</cgrm>"
+      },
+      {
+        "category": "codata_photon",
+        "syntax_ok": true,
+        "unit_ok": false,
+        "val_ok": false,
+        "out": "<cgrm>[{\"op\":\"assert\",\"s\":\"lam\",\"r\":\"wavelength\",\"o\":797.2,\"unit\":\"nm\"},{\"op\":\"eval\",\"code\":\"E_J = h_planck * c_0 / lam; E_J\"}]</cgrm>"
+      }
+    ]
+  }
+}
