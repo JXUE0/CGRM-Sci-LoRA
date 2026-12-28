@@ -1,0 +1,18 @@
+{
+  "n_train": 2000,
+  "n_eval": 200,
+  "verified_rate": 1.0,
+  "categories": {
+    "codata_gravity": 190,
+    "codata_photon": 288,
+    "dual_solver": 118,
+    "guardrail_dim_mismatch": 92,
+    "guardrail_physical_bound": 76,
+    "iupac_gas_rms": 295,
+    "iupac_stoichiometry": 289,
+    "kinematics_dual_si": 283,
+    "passive_conceptual": 111,
+    "pendulum_si_dual": 345,
+    "quadrature_integrate": 113
+  }
+}
