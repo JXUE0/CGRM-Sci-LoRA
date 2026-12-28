@@ -1,41 +1,66 @@
 # CGRM-Sci-LoRA
 
-Verified synthetic dataset generator, QLoRA fine-tuning pipeline, and evaluation harness for training compact open-weights LLMs (`Qwen2.5-3B` / `Qwen2.5-7B` / `Qwen3-4B`) to act as **semantic compilers** for the [CGRM v1.2.0](https://github.com/JXUE0/CGRM) deterministic `float64` scientific verifier.
+[![HF Adapter](https://img.shields.io/badge/Hugging%20Face-XueStudios%2FCGRM--Sci--LoRA-0F5C5C?style=flat-square)](https://huggingface.co/XueStudios/CGRM-Sci-LoRA)
+[![HF Dataset](https://img.shields.io/badge/HF%20Dataset-CGRM--Sci--Dataset-0F5C5C?style=flat-square)](https://huggingface.co/datasets/XueStudios/CGRM-Sci-Dataset)
+[![CGRM Core](https://img.shields.io/badge/Verifier-CGRM%20v1.2.0-B43E2F?style=flat-square)](https://github.com/JXUE0/CGRM)
+[![License: MIT](https://img.shields.io/badge/License-MIT-12151C?style=flat-square)](LICENSE)
 
-## Why a Separate Repository?
+> **Trained Adapter:** [XueStudios/CGRM-Sci-LoRA](https://huggingface.co/XueStudios/CGRM-Sci-LoRA) · **Verified Dataset:** [XueStudios/CGRM-Sci-Dataset](https://huggingface.co/datasets/XueStudios/CGRM-Sci-Dataset) · **CGRM Core (`cgrm.exe`):** [JXUE0/CGRM](https://github.com/JXUE0/CGRM) · **Live Arena:** [cgrm.xuestudios.com/#arena](https://cgrm.xuestudios.com/#arena)
 
-- **[CGRM](https://github.com/JXUE0/CGRM)** is the zero-training, deterministic `float64` / `Cl(0,0,1)` / SI-units / Rust verifier kernel (`~3.3 MB`).
-- **CGRM-Sci-LoRA** holds the synthetic data generation, QLoRA training scripts, and evaluation benchmarks so training dependencies (`peft`, `trl`, `bitsandbytes`, `datasets`) never bloat the runtime verifier.
+Verified synthetic dataset generator, 4-bit QLoRA fine-tuning pipeline, and evaluation harness that turns **`Qwen/Qwen2.5-3B-Instruct`** into a high-precision **semantic compiler** for the [CGRM v1.2.0](https://github.com/JXUE0/CGRM) deterministic `float64` + SI scientific verifier.
 
-## Pipeline Overview
+---
 
-1. **Generate 100% CGRM-Verified Data (`generate_dataset.py`):**
-   Every generated `<cgrm>...</cgrm>` command block is executed against CGRM's real `float64` + SI dimensional engine. Only examples whose outputs verify bit-for-bit are kept, including:
-   - SI unit conversions & `Cl(0,0,1)` uncertainty propagation (pendulums, kinematics, energy, gravitation)
-   - CODATA 2022 quantum/photonics & fundamental constants
-   - IUPAC 118-element `molar_mass()` stoichiometry & kinetic gas theory
-   - Dual Newton-Raphson `solve()` & composite Gauss-Legendre `integrate()`
-   - **Guardrail self-correction turns** (`ERR_DIMENSION_MISMATCH`, `ERR_PHYSICAL_BOUND`)
-   - **Passive fast-path turns** (conceptual questions with zero `<cgrm>` calls)
-2. **Train QLoRA Adapter (`train_lora.py`):**
-   Fine-tunes a lightweight ~40 MB LoRA (`r=16, alpha=32`) on a single 8–16 GB GPU or Google Colab.
-3. **Evaluate (`eval_lora.py`):**
-   Measures `<cgrm>` syntax validity, SI unit exactness, numerical accuracy against `float64` ground truth, and passive non-trigger precision.
+## Empirical Results (AMD Radeon RX 7800 XT — 22 Stratified Unseen Cases, 11 Categories)
+
+Every model output was executed against the real CGRM v1.2.0 `float64` + SI dimensional engine ([`data/benchmark_base_vs_lora.json`](data/benchmark_base_vs_lora.json)):
+
+| Model | Valid `<cgrm>` JSON | Exact SI Unit | **Exact `float64` + Guardrails** | Passive (0 False Triggers) |
+| :--- | :---: | :---: | :---: | :---: |
+| **`Qwen2.5-3B-Instruct` (Base, no LoRA)** | 13 / 20 (65.0%) | 4 / 20 (20.0%) | **0 / 20 (`0.0%`)** | 2 / 2 (`100%`) |
+| **`Qwen2.5-3B + CGRM-Sci-LoRA`** | **20 / 20 (`100.0%`)** | **18 / 20 (`90.0%`)** | **16 / 20 (`80.0%`)** | **2 / 2 (`100%`)** |
+
+### Training Curve (NVIDIA L4, 3 Epochs, QLoRA `r=16, alpha=32`, 2,000 Verified Examples)
+
+| Epoch | Training Loss | Validation Loss | Mean Token Accuracy |
+| :---: | :---: | :---: | :---: |
+| 1 | `0.2247` | `0.2237` | `91.45%` |
+| 2 | `0.1990` | `0.2098` | `91.86%` |
+| 3 | **`0.1988`** | **`0.2084`** | **`91.93%`** |
+
+---
 
 ## Quickstart
 
+### 1. Run Interactive Verified Chat Locally (`demo_local.py`)
 ```bash
-# 1. Generate 2,200 CGRM-verified scientific examples (2,000 train + 200 eval)
-python generate_dataset.py --cgrm-repo ../CGRM --n-train 2000 --n-eval 200
-
-# 2. Train QLoRA adapter (requires CUDA GPU)
 pip install -r requirements.txt
-python train_lora.py --model Qwen/Qwen2.5-3B-Instruct --epochs 3 --rank 16 --output ./out/cgrm-sci-lora
-
-# 3. Optional: Push adapter to Hugging Face
-python train_lora.py --model Qwen/Qwen2.5-3B-Instruct --push-to-hub XueStudios/CGRM-Sci-LoRA
+python demo_local.py --adapter XueStudios/CGRM-Sci-LoRA --cgrm-exe ../CGRM/cgrm-rs/target/release/cgrm.exe
 ```
+
+### 2. Reproduce Dataset & Training (Local GPU or Google Colab Pro)
+- **Colab Pro (1-click):** open [`CGRM_Sci_LoRA_Colab.ipynb`](CGRM_Sci_LoRA_Colab.ipynb) on an L4/A100 GPU.
+- **Local CLI:**
+  ```bash
+  python generate_dataset.py --cgrm-repo ../CGRM --n-train 2000 --n-eval 200
+  python train_lora.py --model Qwen/Qwen2.5-3B-Instruct --epochs 3 --rank 16 --output ./out/cgrm-sci-lora
+  python benchmark_base_vs_lora.py
+  ```
+
+---
+
+## Repository Contents
+
+| File | Description |
+| :--- | :--- |
+| `generate_dataset.py` | Generates 2,200 examples across 11 scientific & guardrail categories, 100% verified against CGRM `float64` + SI. |
+| `train_lora.py` | 4-bit QLoRA training script (`peft` + `trl` + `bitsandbytes`). |
+| `CGRM_Sci_LoRA_Colab.ipynb` | Ready-to-run Google Colab Pro training & Hugging Face upload notebook. |
+| `demo_local.py` | Interactive end-to-end chat (`Qwen2.5-3B` + `CGRM-Sci-LoRA` + `cgrm.exe`). |
+| `benchmark_base_vs_lora.py` | Stratified head-to-head benchmark comparing Base vs. LoRA on unseen cases. |
+| `eval_lora.py` | Evaluates any OpenAI-compatible endpoint against `data/eval.jsonl`. |
+| `data/` | `train.jsonl` (2,000), `eval.jsonl` (200), `dataset_stats.json`, and `benchmark_base_vs_lora.json`. |
 
 ## License
 
-MIT License — Xue Studios.
+[MIT License](LICENSE) — Xue Studios.
