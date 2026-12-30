@@ -21,8 +21,8 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: lora }
       - run: |
-          git clone -q https://github.com/JXUE0/CGRM && git -C CGRM checkout -q $CGRM
-          git clone -q https://github.com/JXUE0/CGRM-Canvas && git -C CGRM-Canvas checkout -q $CANVAS
+          git clone -q https://github.com/Xue-Studios/CGRM && git -C CGRM checkout -q $CGRM
+          git clone -q https://github.com/Xue-Studios/CGRM-Canvas && git -C CGRM-Canvas checkout -q $CANVAS
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-python@v5

@@ -30,7 +30,7 @@ export function option(name, fallback) {
 
 const repo = resolve(option("cgrm-repo", "../CGRM"));
 if (!existsSync(`${repo}/worker/engine.js`)) {
-  console.error(`CGRM is not in ${repo}. Clone https://github.com/JXUE0/CGRM and give its folder with --cgrm-repo.`);
+  console.error(`CGRM is not in ${repo}. Clone https://github.com/Xue-Studios/CGRM and give its folder with --cgrm-repo.`);
   process.exit(2);
 }
 const load = (file) => import(pathToFileURL(`${repo}/${file}`).href);

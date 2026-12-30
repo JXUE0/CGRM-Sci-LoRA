@@ -18,12 +18,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: qwen3.5-9b-q4, hf: "unsloth/Qwen3.5-9B-GGUF:Q4_K_M", prompts: "proxy", options: "--no-think" }
+          - { name: qwen2.5-coder-7b-instruct-q4, hf: "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF:Q4_K_M", prompts: "web" }
           - { name: qwen2.5-coder-7b-instruct-q4, hf: "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF:Q4_K_M", prompts: "proxy" }
+          - { name: qwen3.5-9b-q4, hf: "unsloth/Qwen3.5-9B-GGUF:Q4_K_M", prompts: "proxy", options: "--no-think" }
+          - { name: qwen3-4b-q4, hf: "Qwen/Qwen3-4B-GGUF:Q4_K_M", prompts: "proxy", options: "--no-think" }
+          - { name: qwen2.5-3b-instruct-q4, hf: "Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M", prompts: "proxy" }
+          - { name: llama-3.1-8b-instruct-q4, hf: "bartowski/Meta-Llama-3.1-8B-Instruct-GGUF:Q4_K_M", prompts: "web" }
     steps:
       - uses: actions/checkout@v4
         with: { path: lora }
-      - run: git clone -q https://github.com/JXUE0/CGRM && git -C CGRM checkout -q c38a6bb
+      - run: git clone -q https://github.com/Xue-Studios/CGRM && git -C CGRM checkout -q c38a6bb
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Convert the adapter

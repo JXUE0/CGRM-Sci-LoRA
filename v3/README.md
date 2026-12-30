@@ -25,7 +25,7 @@ A question counts as right when CGRM, running the model's commands, reaches the 
 
 ### Measure a model
 
-You need Node 22.15 or later, [CGRM](https://github.com/JXUE0/CGRM) beside this repository (its `main` branch), and a model behind an OpenAI-compatible server:
+You need Node 22.15 or later, [CGRM](https://github.com/Xue-Studios/CGRM) beside this repository (its `main` branch), and a model behind an OpenAI-compatible server:
 
 ```bash
 node v3/evaluate.mjs --cgrm-repo ../CGRM --url http://localhost:1337/v1 --model NAME --prompt web
@@ -45,7 +45,7 @@ Add `--every 8` for a quick look with 20 questions, and `--no-think` for a model
 
 - **Answers:** CGRM calculated all of them, and Python worked out each one again. One difference stops the script.
 - **Refusals:** in one example of ten the calculation has no answer, such as 5 kg + 3 m. The model writes it as asked and explains why CGRM refuses.
-- **Instructions:** the ones that `cgrm proxy` sends, so an adapter trained with these data works with it. In the examples with a plot they also have the guide of [`cgrm-figure`](https://github.com/JXUE0/CGRM-Canvas/tree/main/figure). `cgrm proxy` can't draw those plots yet.
+- **Instructions:** the ones that `cgrm proxy` sends, so an adapter trained with these data works with it. In the examples with a plot they also have the guide of [`cgrm-figure`](https://github.com/Xue-Studios/CGRM-Canvas/tree/main/figure). `cgrm proxy` can't draw those plots yet.
 
 ### Is the test in the data?
 
