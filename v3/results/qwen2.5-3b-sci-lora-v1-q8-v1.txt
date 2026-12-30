@@ -1,0 +1,29 @@
+qwen2.5-3b-sci-lora-v1-q8, prompt v1
+
+motion and energy           2 of  16  13%
+uncertainty                 4 of  11  36%
+chemistry                   2 of  12  17%
+electricity                 0 of  10  0%
+waves and quanta            1 of  10  10%
+heat and fluids             1 of  10  10%
+plain math                  2 of  11  18%
+bits and hex                0 of   4  0%
+growth and decay            1 of   7  14%
+equations and integrals     2 of  10  20%
+summaries of data           0 of   8  0%
+fits                        0 of   7  0%
+statistical tests           0 of   5  0%
+yes or no                   0 of   5  0%
+refusal                     4 of  14  29%
+no calculation             14 of  14  100%
+In English                 20 of  91  22%
+In Spanish                 13 of  63  21%
+All                        33 of 154  21%
+
+ 52  no commands that can be read
+  2  right number without its unit
+ 43  CGRM refused the commands
+ 22  another number
+  2  gave a number where there is none
+
+Every reply is in v3/results/qwen2.5-3b-sci-lora-v1-q8-v1.jsonl
