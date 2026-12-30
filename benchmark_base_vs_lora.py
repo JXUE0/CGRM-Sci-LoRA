@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import sys
 import time
@@ -103,8 +104,12 @@ def eval_model(
 
 
 def main() -> None:
-    cgrm_src = Path(r"C:\Users\Jxue\Documents\CGRM\src")
-    sys.path.insert(0, str(cgrm_src))
+    env_src = os.environ.get("CGRM_SRC_DIR")
+    sibling_src = Path(__file__).resolve().parent.parent / "CGRM" / "src"
+    if env_src and Path(env_src).is_dir():
+        sys.path.insert(0, env_src)
+    elif sibling_src.is_dir():
+        sys.path.insert(0, str(sibling_src))
     from cgrm.engine import CGRMEngine
     from cgrm.model import CGRMCompleteModel
 
