@@ -1,0 +1,60 @@
+# Temporary: measures models on GitHub's own computers and saves the replies in v3/results.
+name: Measure models
+
+on:
+  push:
+    branches: [claude/sci-lora-v3-data-and-test-wuvr8g]
+    paths: [.github/workflows/measure-v3.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  measure:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: qwen2.5-3b-instruct, hf: "Qwen/Qwen2.5-3B-Instruct-GGUF:Q8_0", prompts: "web proxy" }
+          - { name: qwen2.5-3b-sci-lora-v1, hf: "Qwen/Qwen2.5-3B-Instruct-GGUF:Q8_0", prompts: "v1", lora: XueStudios/CGRM-Sci-LoRA, base: Qwen/Qwen2.5-3B-Instruct }
+          - { name: qwen2.5-coder-7b-instruct, hf: "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF:Q4_K_M", prompts: "web" }
+          - { name: qwen3-4b, hf: "Qwen/Qwen3-4B-GGUF:Q4_K_M", prompts: "web", options: "--no-think" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: lora }
+      - run: git clone -q https://github.com/JXUE0/CGRM && git -C CGRM checkout -q c38a6bb
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Convert the adapter
+        if: matrix.lora
+        run: |
+          mkdir -p models && cd models
+          for f in adapter_config.json adapter_model.safetensors; do curl -sSfLo $f https://huggingface.co/${{ matrix.lora }}/resolve/main/$f; done
+          docker run --rm --entrypoint python3 -v "$PWD:/m" ghcr.io/ggml-org/llama.cpp:full /app/convert_lora_to_gguf.py --base-model-id ${{ matrix.base }} --outtype f16 --outfile /m/lora.gguf /m
+      - name: Start the model
+        run: |
+          mkdir -p models cache
+          docker run -d --name llm -p 8080:8080 -v "$PWD/models:/m" -v "$PWD/cache:/root/.cache" ghcr.io/ggml-org/llama.cpp:server \
+            -hf "${{ matrix.hf }}" -c 16384 -np 2 -t 4 --jinja --host 0.0.0.0 --port 8080 ${{ matrix.lora && '--lora /m/lora.gguf' || '' }}
+          for k in $(seq 120); do curl -sf localhost:8080/health && exit 0; sleep 5; done
+          docker logs llm | tail -40; exit 1
+      - name: Ask
+        run: |
+          cd lora && mkdir -p v3/results
+          for p in ${{ matrix.prompts }}; do
+            node v3/evaluate.mjs --cgrm-repo ../CGRM --url http://localhost:8080/v1 --model ${{ matrix.name }} --prompt $p ${{ matrix.options }} | tee v3/results/${{ matrix.name }}-$p.txt
+          done
+      - name: Save the replies
+        if: always()
+        run: |
+          cd lora
+          docker logs llm 2>&1 | grep -iE "print_timing|eval time|lora|error" | tail -8 || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add v3/results
+          git commit -qm "data: replies of ${{ matrix.name }}" || exit 0
+          for k in 1 2 3 4 5; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q && exit 0; sleep $((k * 3)); done
+          exit 1
