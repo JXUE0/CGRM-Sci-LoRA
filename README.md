@@ -1,90 +1,139 @@
-<p align="left">
-  <img src="assets/cgrm-sci-lora-logo.svg" alt="CGRM-Sci-LoRA Logo" width="56" height="56" align="left" style="margin-right: 14px;" />
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/cgrm-sci-lora-logo-dark.svg" />
+    <img src="assets/cgrm-sci-lora-logo.svg" alt="CGRM-Sci-LoRA" width="72" height="72" />
+  </picture>
 </p>
 
-# CGRM-Sci-LoRA
+# CGRM-Sci-LoRA: a small model that hands its math to CGRM
 
-[![HF Adapter](https://img.shields.io/badge/Hugging%20Face-XueStudios%2FCGRM--Sci--LoRA-0F5C5C?style=flat-square)](https://huggingface.co/XueStudios/CGRM-Sci-LoRA)
-[![HF Dataset](https://img.shields.io/badge/HF%20Dataset-CGRM--Sci--Dataset-0F5C5C?style=flat-square)](https://huggingface.co/datasets/XueStudios/CGRM-Sci-Dataset)
-[![CGRM Core](https://img.shields.io/badge/Verifier-CGRM%20v1.2.0-B43E2F?style=flat-square)](https://github.com/JXUE0/CGRM)
-[![License: MIT](https://img.shields.io/badge/License-MIT-12151C?style=flat-square)](LICENSE)
+It teaches a small language model, `Qwen2.5-3B-Instruct`, to write a science question as commands. [CGRM](https://github.com/JXUE0/CGRM) runs them and returns the number.
 
-> **Trained Adapter:** [XueStudios/CGRM-Sci-LoRA](https://huggingface.co/XueStudios/CGRM-Sci-LoRA) · **Verified Dataset:** [XueStudios/CGRM-Sci-Dataset](https://huggingface.co/datasets/XueStudios/CGRM-Sci-Dataset) · **CGRM Core (`cgrm.exe`):** [JXUE0/CGRM](https://github.com/JXUE0/CGRM) · **Live Arena:** [cgrm.xuestudios.com/#arena](https://cgrm.xuestudios.com/#arena)
+<img src="assets/pendulum.png" alt="A pendulum is 88.5 ± 0.3 cm long. What is its period? The small model writes two commands, and CGRM calculates 1.888 ± 0.003 seconds" width="600" />
 
-Verified synthetic dataset generator, 4-bit QLoRA fine-tuning pipeline, and evaluation harness that turns **`Qwen/Qwen2.5-3B-Instruct`** into a high-precision **semantic compiler** for the [CGRM v1.2.0](https://github.com/JXUE0/CGRM) deterministic `float64` + SI scientific verifier.
+*A question from its first tests, in fewer words.*
 
----
+**[Adapter](https://huggingface.co/XueStudios/CGRM-Sci-LoRA)** | **[Dataset](https://huggingface.co/datasets/XueStudios/CGRM-Sci-Dataset)** | **[CGRM](https://github.com/JXUE0/CGRM)** | [MIT License](LICENSE)
 
-## Empirical Results (AMD Radeon RX 7800 XT — 22 Stratified Unseen Cases, 11 Categories)
-
-Every model output was executed against the real CGRM v1.2.0 `float64` + SI dimensional engine ([`data/benchmark_base_vs_lora.json`](data/benchmark_base_vs_lora.json)):
-
-| Model | Valid `<cgrm>` JSON | Exact SI Unit | **Exact `float64` + Guardrails** | Passive (0 False Triggers) |
-| :--- | :---: | :---: | :---: | :---: |
-| **`Qwen2.5-3B-Instruct` (Base, no LoRA)** | 13 / 20 (65.0%) | 4 / 20 (20.0%) | **0 / 20 (`0.0%`)** | 2 / 2 (`100%`) |
-| **`Qwen2.5-3B + CGRM-Sci-LoRA`** | **20 / 20 (`100.0%`)** | **18 / 20 (`90.0%`)** | **16 / 20 (`80.0%`)** | **2 / 2 (`100%`)** |
-
-### Training Curve — v2 Unified `Sci + Canvas` (`Qwen2.5-Coder-7B-Instruct`, NVIDIA A100 40GB, 3 Epochs, QLoRA `r=32, alpha=64`, 3,200 Bilingual Examples)
-
-| Epoch | Training Loss | Validation Loss | Mean Token Accuracy |
-| :---: | :---: | :---: | :---: |
-| 1 | `0.0538` | `0.0543` | `97.92%` |
-| 2 | `0.0516` | `0.0510` | `98.03%` |
-| **3** | **`0.0508`** | **`0.0506`** | **`98.05%`** |
-
-- **Unseen 6-prompt bilingual smoke test:** **6 / 6 (`100%`)** — exact EN pendulum + RSS, ES O₂ RMS speed, combined RC circuit `assert + eval + Level-2 Canvas`, ES solar system `fbm + orbits + arrow`, ES `d + t` dimensional guardrail, and ES passive conceptual (0 false triggers).
-- **Artifacts:** `162 MB` LoRA adapter (`XueStudios/CGRM-Unified-LoRA-v2`) + `4.68 GB` merged **`Q4_K_M` GGUF** (`XueStudios/CGRM-Unified-7B-v2-GGUF`) ready for local Ollama / `llama.cpp` / **`CGRM-Lab`**.
-
-### Training Curve — v1 `CGRM-Sci-LoRA` (NVIDIA L4, 3 Epochs, QLoRA `r=16, alpha=32`, 2,000 Verified Examples)
-
-| Epoch | Training Loss | Validation Loss | Mean Token Accuracy |
-| :---: | :---: | :---: | :---: |
-| 1 | `0.2247` | `0.2237` | `91.45%` |
-| 2 | `0.1990` | `0.2098` | `91.86%` |
-| 3 | **`0.1988`** | **`0.2084`** | **`91.93%`** |
+The adapter is a 60 MB file that goes on top of the model. This repository has the data, the training, the test and a demo.
 
 ---
 
-## Quickstart
+## Try it
 
-### 1. Run Interactive Verified Chat Locally (`demo_local.py`)
+You need Python, [CGRM](https://github.com/JXUE0/CGRM) beside this folder and, to wait less, a GPU. The first run downloads the 3B model.
+
 ```bash
+git clone https://github.com/JXUE0/CGRM
+pip install ./CGRM
+git clone https://github.com/JXUE0/CGRM-Sci-LoRA && cd CGRM-Sci-LoRA
 pip install -r requirements.txt
-python demo_local.py --adapter XueStudios/CGRM-Sci-LoRA --cgrm-exe ../CGRM/cgrm-rs/target/release/cgrm.exe
+python demo_local.py
 ```
 
-### 2. Reproduce Dataset & Training (Local GPU or Google Colab Pro)
-- **v2 Unified `Sci + Canvas` (`Qwen/Qwen2.5-Coder-7B-Instruct`, Bilingual EN+ES + GGUF Export):**
-  - Open [`CGRM_Unified_LoRA_v2_Colab.ipynb`](CGRM_Unified_LoRA_v2_Colab.ipynb) on Google Colab Pro (**A100** ~15–20 min or **L4** ~45–60 min).
-  - Pre-verified dataset in [`data_v2/`](data_v2/dataset_stats.json): **3,200 train + 320 eval** bilingual examples (`2,193` EN / `1,327` ES), 100% verified against `CGRMEngine` (`2,421` sci ops) and pure-Rust `CGRM-Lab` `compile_canvas_dsl` (`1,687 / 1,687` shaders, `0` errors; max `2,099` Qwen2.5 BPE tokens).
-  - Regenerate locally:
-    ```bash
-    python generate_unified_dataset_v2.py --cgrm-repo ../CGRM --n-train 3200 --n-eval 320 --out-dir data_v2
-    ```
-  - Includes optional 1-click **FP16 merge + `Q4_K_M` GGUF export (~4.7 GB)** for direct local use in **Ollama / `llama.cpp` / `CGRM-Lab`**.
-- **v1 `CGRM-Sci-LoRA` (`Qwen/Qwen2.5-3B-Instruct`):**
-  - **Colab Pro (1-click):** open [`CGRM_Sci_LoRA_Colab.ipynb`](CGRM_Sci_LoRA_Colab.ipynb) on an L4/A100 GPU.
-  - **Local CLI:**
-    ```bash
-    python generate_dataset.py --cgrm-repo ../CGRM --n-train 2000 --n-eval 200
-  python train_lora.py --model Qwen/Qwen2.5-3B-Instruct --epochs 3 --rank 16 --output ./out/cgrm-sci-lora
-  python benchmark_base_vs_lora.py
-  ```
+Ask for something like *the period of a pendulum of 88.5 ± 0.3 cm*. The demo shows the commands that the model wrote, the result from CGRM and the final answer.
 
 ---
 
-## Repository Contents
+## What the test showed
 
-| File | Description |
+The same 22 questions, with and without the adapter:
+
+| | Without it | With it |
+| :--- | ---: | ---: |
+| Commands that can be read | 13 of 20 | 20 of 20 |
+| Right unit | 4 of 20 | 18 of 20 |
+| **Right result, or the right refusal** | **0 of 20** | **16 of 20** |
+| No commands when none are needed | 2 of 2 | 2 of 2 |
+
+Read it with four limits in mind:
+
+- **It measures the format.** The model without the adapter was asked for commands and never shown how to write them.
+- **The questions are of known kinds.** The 20 calculations have the wording of the training questions, with other numbers. The two without a calculation appear in the training data word for word.
+- **It is a small test.** There are two questions for each of 11 kinds.
+- **It used the engine of CGRM 1.2.0.** The test hasn't been repeated with a later one.
+
+It ran on an AMD Radeon RX 7800 XT. The totals and four answers of each side are in [`data/benchmark_base_vs_lora.json`](data/benchmark_base_vs_lora.json).
+
+---
+
+## The data
+
+There are 2,000 questions for training and 200 for testing, in English, made by [`generate_dataset.py`](generate_dataset.py). They cover pendulums, gravity, photons, gases, moles, motion, equations, integrals, mismatched units, impossible temperatures and questions that need no calculation.
+
+CGRM calculated every result. After the corrections to its engine in December 2026, all 2,089 calculations still give the same result. To check it yourself:
+
+```bash
+python check_dataset.py --cgrm-repo ../CGRM
+```
+
+## Train it again
+
+With an NVIDIA GPU, or on Google Colab with [`CGRM_Sci_LoRA_Colab.ipynb`](CGRM_Sci_LoRA_Colab.ipynb):
+
+```bash
+python generate_dataset.py --cgrm-repo ../CGRM --n-train 2000 --n-eval 200
+python train_lora.py --model Qwen/Qwen2.5-3B-Instruct --epochs 3 --rank 16 --output ./out/cgrm-sci-lora
+python benchmark_base_vs_lora.py
+```
+
+The first command writes over the files in `data/`. The last one tests the adapter on Hugging Face, not the one that you just trained.
+
+---
+
+## More detail
+
+<details>
+<summary><strong>How the training went</strong></summary>
+
+Three passes over the data on an NVIDIA L4, with 4-bit QLoRA (`r=16`, `alpha=32`):
+
+| Pass | Training loss | Validation loss | Token accuracy |
+| :---: | ---: | ---: | ---: |
+| 1 | 0.2247 | 0.2237 | 91.45% |
+| 2 | 0.1990 | 0.2098 | 91.86% |
+| 3 | 0.1988 | 0.2084 | 91.93% |
+
+Token accuracy counts pieces of text, not right answers.
+
+</details>
+
+<details>
+<summary><strong>A second version, in progress</strong></summary>
+
+Version 2 starts from `Qwen2.5-Coder-7B-Instruct`, understands English and Spanish, and also writes drawings for [CGRM-Lab](https://github.com/JXUE0/CGRM-Lab). It has 3,200 questions for training and 320 for testing, in [`data_v2/`](data_v2/dataset_stats.json). The adapter isn't public.
+
+It was trained on an NVIDIA A100 with 4-bit QLoRA (`r=32`, `alpha=64`):
+
+| Pass | Training loss | Validation loss | Token accuracy |
+| :---: | ---: | ---: | ---: |
+| 1 | 0.0538 | 0.0543 | 97.92% |
+| 2 | 0.0516 | 0.0510 | 98.03% |
+| 3 | 0.0508 | 0.0506 | 98.05% |
+
+These figures are better than they should be: 150 of the 320 test questions are also in the training data. It answered six questions tried by hand, and one of those was in the training data too. It needs a test with new questions before any comparison.
+
+To train it, open [`CGRM_Unified_LoRA_v2_Colab.ipynb`](CGRM_Unified_LoRA_v2_Colab.ipynb) on Google Colab. It can also save the model as a GGUF file of about 4.7 GB for Ollama or `llama.cpp`.
+
+</details>
+
+<details>
+<summary><strong>What each file does</strong></summary>
+
+| File | What it does |
 | :--- | :--- |
-| `generate_dataset.py` | Generates 2,200 examples across 11 scientific & guardrail categories, 100% verified against CGRM `float64` + SI. |
-| `train_lora.py` | 4-bit QLoRA training script (`peft` + `trl` + `bitsandbytes`). |
-| `CGRM_Sci_LoRA_Colab.ipynb` | Ready-to-run Google Colab Pro training & Hugging Face upload notebook. |
-| `demo_local.py` | Interactive end-to-end chat (`Qwen2.5-3B` + `CGRM-Sci-LoRA` + `cgrm.exe`). |
-| `benchmark_base_vs_lora.py` | Stratified head-to-head benchmark comparing Base vs. LoRA on unseen cases. |
-| `eval_lora.py` | Evaluates any OpenAI-compatible endpoint against `data/eval.jsonl`. |
-| `data/` | `train.jsonl` (2,000), `eval.jsonl` (200), `dataset_stats.json`, and `benchmark_base_vs_lora.json`. |
+| `demo_local.py` | Chat with the model, the adapter and CGRM. |
+| `benchmark_base_vs_lora.py` | The test above. |
+| `eval_lora.py` | Tests any model behind an OpenAI-compatible server. |
+| `check_dataset.py` | Runs every calculation of the data again and compares the results. |
+| `generate_dataset.py`, `train_lora.py` | The data and the training of version 1. |
+| `generate_unified_dataset_v2.py` | The data of version 2. |
+| `HF_MODEL_CARD.md`, `HF_DATASET_CARD.md` | The text of the two Hugging Face pages. |
 
-## License
+</details>
 
-[MIT License](LICENSE) — Xue Studios.
+---
+
+[MIT License](LICENSE).
+
+By [Xue Studios](https://xuestudios.com/). Related projects: [CGRM](https://github.com/JXUE0/CGRM) (the calculator), [CGRM-Canvas](https://github.com/JXUE0/CGRM-Canvas) (plots and pictures from formulas) and [CGRM-Lab](https://github.com/JXUE0/CGRM-Lab) (desktop app).
