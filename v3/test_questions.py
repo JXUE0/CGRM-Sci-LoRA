@@ -360,9 +360,9 @@ no_calculation("es", "Traduce al inglés: 'La muestra se secó durante la noche.
 plot("en", "Plot the pressure of a gas, 101, 109, 118, 125 and 134 kPa, against its temperature, 290, 315, 340, 360 and 385 K, with the best straight line.",
      "T=[290,315,340,360,385] K; P=[101,109,118,125,134] kPa => f=fit_line(T,P) =>fig title(\"Pressure of a gas\"); plot(T,P,f)",
      x=[290, 315, 340, 360, 385], y=[101e3, 109e3, 118e3, 125e3, 134e3], fit=True)
-plot("en", "Show me a graph of these plant heights: 2.1, 3.4, 5.2, 6.8 and 9.1 cm on days 1, 2, 3, 4 and 5. Just the points.",
-     "t=[1,2,3,4,5] days; h=[2.1,3.4,5.2,6.8,9.1] cm =>fig title(\"Height of the plant\"); plot(t,h)",
-     x=[86400 * d for d in range(1, 6)], y=[0.021, 0.034, 0.052, 0.068, 0.091], fit=False, x_also=[1, 2, 3, 4, 5])
+plot("en", "Show me a graph of how this crystal grew: 2.1, 3.4, 5.2, 6.8 and 9.1 mm after 1, 2, 3, 4 and 5 hours. Just the points.",
+     "t=[1,2,3,4,5] h; d=[2.1,3.4,5.2,6.8,9.1] mm =>fig title(\"Growth of a crystal\"); plot(t,d)",
+     x=[3600 * h for h in range(1, 6)], y=[2.1e-3, 3.4e-3, 5.2e-3, 6.8e-3, 9.1e-3], fit=False)
 plot("en", "Draw the curve y = 3*x*exp(-x) for x from 0 to 6.", "=>fig title(\"A curve that rises and falls\"); curve(3*x*exp(-x),x,0,6)",
      points=[[1, 3 * exp(-1)], [3, 9 * exp(-3)], [5.5, 16.5 * exp(-5.5)]], range=[0, 6])
 plot("en", "Fit a line to x = 1, 2, 3, 4 and y = 2.0, 4.1, 5.9, 8.2, plot it with the residuals and write the slope on the figure.",

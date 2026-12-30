@@ -81,7 +81,7 @@ function gradePlot(want, commands) {
     }) ? "right" : "plot";
   }
   const [x, y, fit] = calls.plot ?? [];
-  const good = y && isList(y, want.y) && (isList(x, want.x) || (want.x_also && isList(x, want.x_also)))
+  const good = y && isList(y, want.y) && isList(x, want.x)
     && Boolean(fit) === want.fit && (!want.residuals || Boolean(calls.residuals))
     && (want.show ?? []).every((v) => (calls.show ?? []).some((s) => close(evaluate(s).value, v)));
   return good ? "right" : "plot";
