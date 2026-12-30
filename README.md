@@ -43,10 +43,19 @@ python demo_local.py --adapter XueStudios/CGRM-Sci-LoRA --cgrm-exe ../CGRM/cgrm-
 ```
 
 ### 2. Reproduce Dataset & Training (Local GPU or Google Colab Pro)
-- **Colab Pro (1-click):** open [`CGRM_Sci_LoRA_Colab.ipynb`](CGRM_Sci_LoRA_Colab.ipynb) on an L4/A100 GPU.
-- **Local CLI:**
-  ```bash
-  python generate_dataset.py --cgrm-repo ../CGRM --n-train 2000 --n-eval 200
+- **v2 Unified `Sci + Canvas` (`Qwen/Qwen2.5-Coder-7B-Instruct`, Bilingual EN+ES + GGUF Export):**
+  - Open [`CGRM_Unified_LoRA_v2_Colab.ipynb`](CGRM_Unified_LoRA_v2_Colab.ipynb) on Google Colab Pro (**A100** ~15–20 min or **L4** ~45–60 min).
+  - Pre-verified dataset in [`data_v2/`](data_v2/dataset_stats.json): **3,200 train + 320 eval** bilingual examples (`2,193` EN / `1,327` ES), 100% verified against `CGRMEngine` (`2,421` sci ops) and pure-Rust `CGRM-Lab` `compile_canvas_dsl` (`1,687 / 1,687` shaders, `0` errors; max `2,099` Qwen2.5 BPE tokens).
+  - Regenerate locally:
+    ```bash
+    python generate_unified_dataset_v2.py --cgrm-repo ../CGRM --n-train 3200 --n-eval 320 --out-dir data_v2
+    ```
+  - Includes optional 1-click **FP16 merge + `Q4_K_M` GGUF export (~4.7 GB)** for direct local use in **Ollama / `llama.cpp` / `CGRM-Lab`**.
+- **v1 `CGRM-Sci-LoRA` (`Qwen/Qwen2.5-3B-Instruct`):**
+  - **Colab Pro (1-click):** open [`CGRM_Sci_LoRA_Colab.ipynb`](CGRM_Sci_LoRA_Colab.ipynb) on an L4/A100 GPU.
+  - **Local CLI:**
+    ```bash
+    python generate_dataset.py --cgrm-repo ../CGRM --n-train 2000 --n-eval 200
   python train_lora.py --model Qwen/Qwen2.5-3B-Instruct --epochs 3 --rank 16 --output ./out/cgrm-sci-lora
   python benchmark_base_vs_lora.py
   ```

@@ -1,0 +1,28 @@
+{
+  "version": "v2-unified-sci-canvas",
+  "n_train": 3200,
+  "n_eval": 320,
+  "verified_rate": 1.0,
+  "languages": {
+    "en": 2193,
+    "es": 1327
+  },
+  "categories": {
+    "canvas_dipole": 205,
+    "canvas_fbm_scene": 160,
+    "canvas_solar_kepler": 240,
+    "canvas_wave": 199,
+    "combined_pendulum_fbd": 437,
+    "combined_rc_circuit": 446,
+    "passive_conceptual": 295,
+    "sci_gas_rms": 186,
+    "sci_guardrail_bound": 102,
+    "sci_guardrail_dim": 97,
+    "sci_integral": 94,
+    "sci_pendulum_dual": 314,
+    "sci_photon_codata": 219,
+    "sci_rc_tau": 215,
+    "sci_solver": 99,
+    "sci_stoichiometry": 212
+  }
+}
