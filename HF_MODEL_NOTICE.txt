@@ -1,0 +1,13 @@
+CGRM-Sci-LoRA
+Copyright 2026 Xue Studios LLC (https://xuestudios.com)
+
+Built with Qwen.
+
+Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c)
+Alibaba Cloud. All Rights Reserved.
+
+Changes by Xue Studios LLC: a LoRA adapter (r=16, alpha=32) trained on
+Qwen/Qwen2.5-3B-Instruct with 2,000 questions of XueStudios/CGRM-Sci-Dataset.
+The weights of Qwen are neither changed nor included in this repository.
+
+The adapter is for research and evaluation only. See the LICENSE file.
