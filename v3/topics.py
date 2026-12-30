@@ -417,7 +417,7 @@ T(g, "T:-100..2000 degC", "3/2*k_B*T", lambda T: 1.5 * KB * T,
 
 # === Functions and plain numbers =====================================================================================
 g = "plain math"
-T(g, "p:15..950:2; r:5..70", "p*(1-r/100)", lambda p, r: p * (1 - r / 100),
+T(g, "p:15..950:2$; r:5..70", "p*(1-r/100)", lambda p, r: p * (1 - r / 100),
   ["Something costs {p} and has {r}% off. What do I pay?", "Take {r}% away from {p}.", "Sale price: {p} less {r}%."],
   ["Algo cuesta {p} y tiene un {r} % de descuento. ¿Cuánto pago?", "Quita un {r} % a {p}.", "Precio rebajado: {p} menos el {r} %."],
   ("The result is {}.", "El resultado es {}."), inline=True)
@@ -481,7 +481,7 @@ T(g, "a:1..9; b:-30..-7; c:1..9", "(-b+sqrt(b**2-4*a*c))/(2*a)", lambda a, b, c:
   ["Larger root of a x^2 + b x + c = 0 with a = {a}, b = {b}, c = {c}.", "Quadratic with coefficients {a}, {b} and {c}: give me the bigger solution.", "a = {a}, b = {b}, c = {c}. Highest zero of the parabola?"],
   ["Raíz mayor de a x² + b x + c = 0 con a = {a}, b = {b}, c = {c}.", "Ecuación de segundo grado con coeficientes {a}, {b} y {c}: dame la solución más grande.", "a = {a}, b = {b}, c = {c}. ¿Cero más alto de la parábola?"],
   ("The larger root is {}.", "La raíz mayor es {}."), skip=lambda a, b, c: b * b - 4 * a * c <= 0)
-T(g, "q:3..40; p:2..90:2; n:5..90", "p/q*n", lambda q, p, n: p / q * n,
+T(g, "q:3..40; p:2..90:2$; n:5..90", "p/q*n", lambda q, p, n: p / q * n,
   ["{q} units cost {p}. What do {n} cost?", "If {q} pieces are {p}, how much are {n} at the same rate?", "Rule of three: {q} is to {p} as {n} is to...?"],
   ["{q} unidades cuestan {p}. ¿Cuánto cuestan {n}?", "Si {q} piezas valen {p}, ¿cuánto valen {n} al mismo precio?", "Regla de tres: {q} es a {p} como {n} es a...?"],
   ("The result is {}.", "El resultado es {}."), inline=True)
@@ -523,7 +523,7 @@ T(g, "A:300..9000 ; B:20..280 ; t:5..90 h", "t*log(2)/log(A/B)", lambda A, B, t:
   ["A count rate falls from {A} to {B} in {t}. Half-life?", "Which half-life takes {A} down to {B} over {t}?", "Activity {A} at the start and {B} after {t}. T1/2?"],
   ["Un contador baja de {A} a {B} en {t}. ¿Semivida?", "¿Qué semivida lleva {A} a {B} en {t}?", "Actividad {A} al principio y {B} a las {t}. ¿T1/2?"],
   ("The half-life is {}.", "La semivida es {}."), near=False)
-T(g, "P:500..90000#; r:0.5..12:1; n:2..30", "P*(1+r/100)**n", lambda P, r, n: P * (1 + r / 100) ** n,
+T(g, "P:500..90000#$; r:0.5..12:1; n:2..30", "P*(1+r/100)**n", lambda P, r, n: P * (1 + r / 100) ** n,
   ["{P} invested at {r}% a year, compounded yearly, for {n} years. Final amount?", "What does {P} become after {n} years if it grows {r}% each year?", "Compound interest: principal {P}, rate {r}% per year, {n} years."],
   ["{P} invertidos al {r} % anual, con interés compuesto anual, {n} años. ¿Cantidad final?", "¿En cuánto se convierten {P} tras {n} años si crecen un {r} % cada año?", "Interés compuesto: capital {P}, tipo {r} % anual, {n} años."],
   ("It becomes {}.", "Se convierte en {}."), inline=True)
@@ -539,10 +539,15 @@ T(g, "A:5..900:1; k:0.01..0.6:3 1/h; t:1..24:1 h", "A*exp(-k*t)", lambda A, k, t
   ["First-order decay: start {A}, rate constant {k}, time {t}. What remains?", "A drug clears with k = {k}. From {A} units, how many are left after {t}?", "A e^(-kt) with A = {A}, k = {k} and t = {t}."],
   ["Decaimiento de primer orden: inicio {A}, constante {k}, tiempo {t}. ¿Qué queda?", "Un fármaco se elimina con k = {k}. De {A} unidades, ¿cuántas quedan tras {t}?", "A e^(-kt) con A = {A}, k = {k} y t = {t}."],
   ("There is {} left.", "Queda {}."))
-T(g, "V:900..60000#; r:5..30; n:2..12", "V*(1-r/100)**n", lambda V, r, n: V * (1 - r / 100) ** n,
+T(g, "V:900..60000#$; r:5..30; n:2..12", "V*(1-r/100)**n", lambda V, r, n: V * (1 - r / 100) ** n,
   ["A car worth {V} loses {r}% of its value every year. Value after {n} years?", "Depreciation: {V}, minus {r}% a year, {n} years.", "I bought it for {V}. If each year takes off {r}%, what is it worth in {n} years?"],
   ["Un coche de {V} pierde un {r} % de su valor cada año. ¿Valor a los {n} años?", "Depreciación: {V}, menos un {r} % anual, {n} años.", "Lo compré por {V}. Si cada año baja un {r} %, ¿cuánto vale en {n} años?"],
   ("It is worth {}.", "Vale {}."), inline=True)
+
+T(g, "N:800..900000#; r:0.3..4:1; n:3..25", "N*(1+r/100)**n", lambda N, r, n: N * (1 + r / 100) ** n,
+  ["A city of {N} people grows by {r}% every year. How many will live there in {n} years?", "Population {N}, yearly growth {r}%. Head count after {n} years?", "If {N} subscribers increase {r}% per year, how many are there {n} years from now?"],
+  ["Una ciudad de {N} personas crece un {r} % cada año. ¿Cuántas vivirán allí en {n} años?", "Población {N}, crecimiento anual {r} %. ¿Cuánta gente hay a los {n} años?", "Si {N} suscriptores aumentan un {r} % al año, ¿cuántos hay de aquí a {n} años?"],
+  ("There will be {}.", "Habrá {}."), inline=True)
 
 # === Equations and integrals =========================================================================================
 g = "equations and integrals"
@@ -627,6 +632,15 @@ T(g, "x:4..9:2x5 V ±2", "mean(x)", lambda x: np.mean(x),
   ["Media de {x} (ese error es de cada valor), con su incertidumbre.", "Cinco lecturas, con error en cada una: {x}. ¿Promedio y error combinados?"],
   ("The mean is {}.", "La media es {}."))
 
+T(g, "x:55..98x6", "mean(x)", lambda x: np.mean(x),
+  ["My pulse this week: {x} beats per minute. Average?", "Mean heart rate if I counted {x} bpm?"],
+  ["Mi pulso de esta semana: {x} pulsaciones por minuto. ¿Promedio?", "¿Frecuencia cardíaca media si conté {x} ppm?"],
+  ("The mean is {}.", "La media es {}."))
+T(g, "x:20..400x6", "stdev(x)", lambda x: np.std(x, ddof=1),
+  ["Daily visitors: {x} people. How much do they vary (sample standard deviation)?", "Tickets sold per show: {x}. Sample standard deviation?"],
+  ["Visitantes por día: {x} personas. ¿Cuánto varían (desviación típica muestral)?", "Entradas vendidas en cada función: {x}. ¿Desviación típica muestral?"],
+  ("The sample standard deviation is {}.", "La desviación típica muestral es {}."))
+
 # Lists that depend on each other come from a function: (x, y) for a line, a curve or two groups.
 g = "fits"
 LINE = {"make": "line"}
@@ -634,6 +648,10 @@ T(g, "", "f=fit_line(x,y) => f_slope", lambda x, y: np.polyfit(x, y, 1)[0],
   ["Slope of the best straight line through x: {x}; y: {y}.", "Linear regression of y on x. x = {x}. y = {y}. Slope?", "How fast does y rise with x, by least squares? x is {x} and y is {y}."],
   ["Pendiente de la mejor recta por x: {x}; y: {y}.", "Regresión lineal de y sobre x. x = {x}. y = {y}. ¿Pendiente?", "¿A qué ritmo sube y con x, por mínimos cuadrados? x es {x} e y es {y}."],
   ("The slope is {}.", "La pendiente es {}."), **LINE)
+T(g, "", "f=fit_line(x,y) => f_slope", lambda x, y: np.polyfit(x, y, 1)[0],
+  ["In weeks {x} an app had {y} thousand downloads. Trend per week, with a straight line?", "Months {x}: {y} points. How many points a month does the regression line gain?"],
+  ["En las semanas {x} una app tuvo {y} miles de descargas. ¿Tendencia por semana, con una recta?", "Meses {x}: {y} puntos. ¿Cuántos puntos al mes gana la recta de regresión?"],
+  ("The trend is {}.", "La tendencia es {}."), **LINE)
 T(g, "", "f=fit_line(x,y) => f_intercept", lambda x, y: np.polyfit(x, y, 1)[1],
   ["Fit y = a + b x to x = {x}, y = {y}. What is a?", "Where does the regression line of {y} on {x} cut the y axis?", "Intercept of the least-squares line for x: {x} and y: {y}."],
   ["Ajusta y = a + b x a x = {x}, y = {y}. ¿Cuánto es a?", "¿Dónde corta el eje y la recta de regresión de {y} sobre {x}?", "Ordenada en el origen de la recta de mínimos cuadrados con x: {x} e y: {y}."],

@@ -41,7 +41,7 @@ Add `--every 8` for a quick look with 20 questions, and `--no-think` for a model
 
 ## The data
 
-3,259 examples for training and 155 for validation, half in each language. They come from 186 kinds of question with 1,121 sentences written by hand. Numbers, units and the way of writing them change each time: `3.5 kW`, `3500 watts`, `3,5 kW`.
+3,268 examples for training and 200 for validation, half in each language. They come from 190 kinds of question with 1,142 sentences written by hand. Numbers, units and the way of writing them change each time: `3.5 kW`, `3500 watts`, `3,5 kW`.
 
 - **Answers:** CGRM calculated all of them, and Python worked out each one again. One difference stops the script.
 - **Refusals:** in one example of ten the calculation has no answer, such as 5 kg + 3 m. The model writes it as asked and explains why CGRM refuses.

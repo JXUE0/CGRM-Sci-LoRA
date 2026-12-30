@@ -223,8 +223,8 @@ calc(g, "es", "Rota 0xa5a5f00d 13 bits a la derecha en 32 bits.", "=> rotr32(0xa
 
 # --- Growth and decay ------------------------------------------------------------------------------------------------
 g = "growth and decay"
-calc(g, "en", "Iodine-131 has a half-life of 8.02 days. Of a 740 MBq dose, how much activity is left after 3 weeks (21 days)?",
-     "A=740 MHz; T=8.02 days; t=21 days => A*2**(-t/T)", 740e6 * 2 ** (-21 / 8.02), "Hz", also=[{"value": 740 * 2 ** (-21 / 8.02), "unit": "1"}])
+calc(g, "en", "Iodine-131 has a half-life of 8.02 days. If I start with 5 mg, how much is left after 3 weeks (21 days)?",
+     "m=5 mg; T=8.02 days; t=21 days => m*2**(-t/T)", 5e-6 * 2 ** (-21 / 8.02), "kg")
 calc(g, "en", "I put $4,200 in an account at 3.1% a year, compounded monthly. What's in it after 6 years?",
      "=> 4200*(1+0.031/12)**(12*6)", 4200 * (1 + 0.031 / 12) ** 72)
 calc(g, "en", "Bacteria double every 25 minutes. How many hours until 200 of them become 1 million? Give it as a time.",

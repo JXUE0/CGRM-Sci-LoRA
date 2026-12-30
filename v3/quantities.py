@@ -62,6 +62,7 @@ class Quantity:
     unit: str = ""
     err: Decimal | None = None
     count: bool = False  # may be written with a thousands separator
+    money: bool = False  # written with a currency, which CGRM does not take as a unit
 
     def short(self) -> str:
         """For common.commands()."""
@@ -93,6 +94,8 @@ class Quantity:
             body = self.number(self.value, lang, comma, grouped)
         if self.err:
             body += rng.choice([" ± ", " +/- ", "±"]) + self.number(self.err, lang, comma, False)
+        if self.money:
+            return rng.choice([f"${body}", f"{body} dollars", f"€{body}"] if lang == "en" else [f"{body} euros", f"{body} €", f"{body} pesos"])
         if not self.unit:
             return body
         if self.unit in WORDS[lang] and rng.random() < 0.3:
@@ -107,20 +110,20 @@ def _shift(q: Quantity, unit: str, power: int) -> Quantity:
     return Quantity([move(v) for v in q.value] if isinstance(q.value, list) else move(q.value), unit, move(q.err) if q.err else None, q.count)
 
 
-_SPEC = re.compile(r"(\w+):(-?[\d.]+(?:e-?\d+)?)\.\.(-?[\d.]+(?:e-?\d+)?)(?::(\d))?(#)?(?:x(\d+))?(?:\s+([^\s±]+))?(?:\s*(±)([\d.]+))?$")
+_SPEC = re.compile(r"(\w+):(-?[\d.]+(?:e-?\d+)?)\.\.(-?[\d.]+(?:e-?\d+)?)(?::(\d))?(#)?(\$)?(?:x(\d+))?(?:\s+([^\s±]+))?(?:\s*(±)([\d.]+))?$")
 
 
 def draw(spec: str, rng: random.Random, near: bool = True) -> dict[str, Quantity]:
     """Quantities from 'L:20..180:1 cm ±1; n:3..9', as name:low..high:decimals unit ±percent.
 
-    '#' marks a count, which may be written with a thousands separator, and 'x6' asks for a list of six values.
+    '#' marks a count, which may be written with a thousands separator, '$' an amount of money, and 'x6' asks for a list of six values.
     """
     out: dict[str, Quantity] = {}
     for part in filter(None, (p.strip() for p in spec.split(";"))):
         found = _SPEC.match(part)
         if not found:
             raise ValueError(f"Not a specification: {part!r}")
-        name, low, high, decimals, count, size, unit, pm, percent = found.groups()
+        name, low, high, decimals, count, money, size, unit, pm, percent = found.groups()
         step = Decimal(1).scaleb(-int(decimals or 0))
         if "e" in low or "e" in high:  # a wide range: two or three significant digits at any size
             size10 = rng.randint(int(low.split("e")[1]), int(high.split("e")[1]))
@@ -129,7 +132,7 @@ def draw(spec: str, rng: random.Random, near: bool = True) -> dict[str, Quantity
         else:
             pick = lambda: Decimal(rng.randint(int(Decimal(low) / step), int(Decimal(high) / step))) * step  # noqa: E731
             value = [pick() for _ in range(int(size))] if size else pick()
-        q = Quantity(value, unit or "", None, bool(count))
+        q = Quantity(value, unit or "", None, bool(count), bool(money))
         if pm:
             scale = abs(sum(value) / len(value)) if isinstance(value, list) else abs(value)
             q.err = max(step, (scale * Decimal(percent) / 100).quantize(step))
