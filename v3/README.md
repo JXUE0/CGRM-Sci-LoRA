@@ -7,11 +7,12 @@ Versions 1 and 2 were tested with questions from their own training data: the sa
 | Model | Right, of 154 | English | Spanish | License |
 | :--- | ---: | ---: | ---: | :--- |
 | Qwen3.5-9B, no adapter | 97 (63%) | 56 of 91 | 41 of 63 | Apache 2.0 |
+| Qwen2.5-Coder-7B-Instruct, no adapter* | 91 (59%) | 56 of 91 | 35 of 63 | Apache 2.0 |
 | Qwen3-4B, no adapter | 72 (47%) | 46 of 91 | 26 of 63 | Apache 2.0 |
 | Qwen2.5-3B-Instruct, no adapter | 49 (32%) | 34 of 91 | 15 of 63 | Qwen Research, not for commercial use |
 | Qwen2.5-3B-Instruct with the version 1 adapter | 33 (21%) | 20 of 91 | 13 of 63 | Qwen Research, not for commercial use |
 
-MORE
+\* Measured before three of the questions were reworded.
 
 The models without an adapter had the website's instructions, and the adapter had its own. The 6 questions about plots are left out, because those instructions don't cover plots. All ran in `llama.cpp`, compressed to 4 bits (the adapter's model, to 8) and without reasoning first. The replies are in [`results/`](results).
 
