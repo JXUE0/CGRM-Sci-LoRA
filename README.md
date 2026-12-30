@@ -13,7 +13,7 @@ It teaches a small language model, `Qwen2.5-3B-Instruct`, to write a science que
 
 *A question from its first tests, in fewer words.*
 
-**[Adapter](https://huggingface.co/XueStudios/CGRM-Sci-LoRA)** | **[Dataset](https://huggingface.co/datasets/XueStudios/CGRM-Sci-Dataset)** | **[CGRM](https://github.com/JXUE0/CGRM)** | [MIT License](LICENSE)
+**[Adapter](https://huggingface.co/XueStudios/CGRM-Sci-LoRA)** | **[Dataset](https://huggingface.co/datasets/XueStudios/CGRM-Sci-Dataset)** | **[CGRM](https://github.com/JXUE0/CGRM)** | [Apache License 2.0](LICENSE), [not the model](#license)
 
 The adapter is a 60 MB file that goes on top of the model. This repository has the data, the training, the test and a demo.
 
@@ -21,7 +21,7 @@ The adapter is a 60 MB file that goes on top of the model. This repository has t
 
 ## Try it
 
-You need Python, [CGRM](https://github.com/JXUE0/CGRM) beside this folder and, to wait less, a GPU. The first run downloads the 3B model.
+You need Python, [CGRM](https://github.com/JXUE0/CGRM) beside this folder and, to wait less, a GPU. The first run downloads the 3B model, whose license allows [research and evaluation only](#license).
 
 ```bash
 git clone https://github.com/JXUE0/CGRM
@@ -129,11 +129,16 @@ To train it, open [`CGRM_Unified_LoRA_v2_Colab.ipynb`](CGRM_Unified_LoRA_v2_Cola
 | `generate_dataset.py`, `train_lora.py` | The data and the training of version 1. |
 | `generate_unified_dataset_v2.py` | The data of version 2. |
 | `HF_MODEL_CARD.md`, `HF_DATASET_CARD.md` | The text of the two Hugging Face pages. |
+| `HF_MODEL_NOTICE.txt` | The `NOTICE` file of the adapter on Hugging Face. |
 
 </details>
 
 ---
 
-[MIT License](LICENSE).
+## License
+
+The code and the data are under the [Apache License 2.0](LICENSE), with a [notice](NOTICE). Version 1.0.0 was published under the MIT License, and stays under it.
+
+**The model has another license.** The adapter was trained on `Qwen2.5-3B-Instruct`, which is under the [Qwen Research License](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE): research and evaluation only, with no commercial use unless Alibaba Cloud gives you a license. Built with Qwen.
 
 By [Xue Studios](https://xuestudios.com/). Related projects: [CGRM](https://github.com/JXUE0/CGRM) (the calculator), [CGRM-Canvas](https://github.com/JXUE0/CGRM-Canvas) (plots and pictures from formulas) and [CGRM-Lab](https://github.com/JXUE0/CGRM-Lab) (desktop app).

@@ -1,5 +1,7 @@
 ---
-license: mit
+license: other
+license_name: qwen-research
+license_link: https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE
 base_model: Qwen/Qwen2.5-3B-Instruct
 datasets:
 - XueStudios/CGRM-Sci-Dataset
@@ -17,6 +19,8 @@ tags:
 ---
 
 # CGRM-Sci-LoRA: a small model that hands its math to CGRM
+
+**Built with Qwen.** For research and evaluation only, not for commercial use: see [License](#license).
 
 This adapter teaches `Qwen/Qwen2.5-3B-Instruct` to write a science question as commands for [CGRM](https://github.com/JXUE0/CGRM), which calculates, checks the units and returns the number. The adapter does not calculate anything itself, so use it together with CGRM.
 
@@ -71,6 +75,20 @@ Three passes on an NVIDIA L4 with 4-bit QLoRA. Token accuracy counts pieces of t
 | 1 | 0.2247 | 0.2237 | 91.45% |
 | 2 | 0.1990 | 0.2098 | 91.86% |
 | 3 | 0.1988 | 0.2084 | 91.93% |
+
+## License
+
+The adapter was trained on `Qwen/Qwen2.5-3B-Instruct` and works on top of it, so it is published under the same terms, the [Qwen Research License Agreement](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE):
+
+- **You can** use it, change it and share it for research or evaluation.
+- **For commercial use,** you need a license from Alibaba Cloud.
+- **If you share it,** include the agreement (`LICENSE`) and the `NOTICE` file, and say what you changed.
+
+This page said MIT before. The terms above are the ones that apply.
+
+*Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved.*
+
+What Xue Studios changed: it trained this adapter. The Qwen weights are neither changed nor included here. The code and the data in the [repository](https://github.com/JXUE0/CGRM-Sci-LoRA) have their own license, Apache 2.0.
 
 ## Links
 
