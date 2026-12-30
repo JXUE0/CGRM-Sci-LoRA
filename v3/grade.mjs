@@ -8,6 +8,7 @@ export const VERDICTS = {
   number: "another number",
   refused: "CGRM refused the commands",
   accepted: "gave a number where there is none",
+  none: "wrote no commands",
   unread: "no commands that can be read",
   extra: "calculated where there is nothing to calculate",
   plot: "another plot, or none",
@@ -90,7 +91,8 @@ function gradePlot(want, commands) {
 /** `run` has the commands of the model and the result that stands as the answer, null when it calculated nothing. */
 export function grade({ answer }, { commands, result, unreadable }) {
   if (answer.none) return commands.length ? "extra" : "right";
-  if (unreadable || !commands.length) return "unread";
+  if (unreadable) return "unread";
+  if (!commands.length) return "none";
   if (answer.plot) return gradePlot(answer.plot, commands);
   if (!result) return "unread";
   if (answer.refused) return result.ok ? "accepted" : answer.refused.includes(result.code) && aboutTheQuestion(result) ? "right" : "refused";

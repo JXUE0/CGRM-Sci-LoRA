@@ -8,7 +8,8 @@
  * --prompt v1, v2  the instructions of the older adapters, taken from their data.
  *
  * Other options: --every 8 asks one question of each 8, --parallel 4 asks several at a time, --no-think turns off the
- * reasoning of models that have it, --out FILE says where to save the replies. A key goes in CGRM_BENCH_KEY.
+ * reasoning of models that have it, --out FILE says where to save the replies, --again grades the saved ones without
+ * asking. A key goes in CGRM_BENCH_KEY.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -27,6 +28,7 @@ if (!model || !["web", "proxy", "v1", "v2"].includes(style)) {
 }
 const out = option("out", `v3/results/${model.replace(/[^\w.-]+/g, "_")}-${style}.jsonl`);
 const noThink = process.argv.includes("--no-think");
+const saved = process.argv.includes("--again") && new Map(readFileSync(out, "utf8").split("\n").filter(Boolean).map((l) => [JSON.parse(l).id, JSON.parse(l)]));
 
 async function chat(messages, max_tokens = 700) {
   const body = { model, messages, max_tokens, temperature: 0, ...(noThink ? { chat_template_kwargs: { enable_thinking: false } } : {}) };
@@ -108,13 +110,15 @@ let rows = read("test.jsonl").filter((_, k) => k % Number(option("every", 1)) ==
 // Only the instructions of the proxy can be joined with those of cgrm-figure.
 if (style !== "proxy") rows = rows.filter((r) => r.group !== "plot");
 
+if (saved) rows = rows.filter((r) => saved.has(r.id));
 const graded = [];
 const queue = [...rows];
 async function worker() {
   for (let row; (row = queue.shift()); ) {
     let entry;
     try {
-      const run = await (style === "web" ? askWebsite(row.question) : askWithTags(row));
+      const { id, group, lang, verdict, ...before } = saved ? saved.get(row.id) : {};
+      const run = saved ? before : await (style === "web" ? askWebsite(row.question) : askWithTags(row));
       entry = { id: row.id, group: row.group, lang: row.lang, verdict: grade(row, run), ...run };
     } catch (error) {
       entry = { id: row.id, group: row.group, lang: row.lang, verdict: "failed", error: String(error.message ?? error) };
