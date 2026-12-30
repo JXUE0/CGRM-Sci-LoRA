@@ -122,7 +122,7 @@ calc(g, "en", "I dilute 25 mL of 6 M HCl to 400 mL. What's the final concentrati
 calc(g, "en", "What fraction of the mass of Fe2O3 is iron?", "=> 2*molar_mass(Fe)/molar_mass(Fe2O3)", 2 * 55.845 / M["Fe2O3"])
 calc(g, "en", "Use the Henderson-Hasselbalch equation: pKa 4.76, 0.20 mol/L acetate, 0.12 mol/L acetic acid. pH?",
      "pKa=4.76; A=0.2 mol/L; HA=0.12 mol/L => pKa + log10(A/HA)", 4.76 + log10(0.2 / 0.12))
-calc(g, "es", "¿Cuántos moles hay en 50 g de bicarbonato (NaHCO3)?", "m=50 g => m/molar_mass(NaHCO3)", 50 / M["NaHCO3"], "mol")
+calc(g, "es", "Echo 50 g de bicarbonato (NaHCO3) en un vaso. ¿A cuántos moles equivale?", "m=50 g => m/molar_mass(NaHCO3)", 50 / M["NaHCO3"], "mol")
 calc(g, "es", "Al quemar 1 mol de glucosa se forman 6 mol de CO2. ¿Qué masa de CO2 sale de 200 g de C6H12O6?",
      "m=200 g => 6*m/molar_mass(C6H12O6)*molar_mass(CO2)", 0.2 / M["C6H12O6"] * 6 * M["CO2"], "kg")
 calc(g, "es", "Dime la masa molar del sulfato de aluminio, Al2(SO4)3.", '=> molar_mass("Al2(SO4)3")', M["Al2(SO4)3"] / 1000, "kg/mol")
@@ -347,7 +347,7 @@ no_calculation("en", "Who came up with the idea of entropy?")
 no_calculation("en", "Can you suggest a title for my essay about black holes?")
 no_calculation("en", "Is it normal for ice to float, or is water special?")
 no_calculation("en", "Thanks, that was really helpful!")
-no_calculation("en", "What's the difference between accuracy and precision?")
+no_calculation("en", "What makes a good hypothesis?")
 no_calculation("en", "Rewrite this more politely: 'Send me the lab report today.'")
 no_calculation("es", "¿Por qué el cielo se ve rojo al atardecer?")
 no_calculation("es", "Explícame qué es un isótopo como si tuviera 10 años.")

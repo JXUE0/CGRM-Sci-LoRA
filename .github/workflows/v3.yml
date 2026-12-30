@@ -1,0 +1,63 @@
+name: Version 3 data
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The engine that the data were made with. A new engine can change a result, so it has to be a visible change here.
+  CGRM: c38a6bb
+  CANVAS: 8f5ff7a
+
+jobs:
+  data:
+    name: Answers, plots and overlap
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: lora }
+      - run: |
+          git clone -q https://github.com/JXUE0/CGRM && git -C CGRM checkout -q $CGRM
+          git clone -q https://github.com/JXUE0/CGRM-Canvas && git -C CGRM-Canvas checkout -q $CANVAS
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install scipy
+      - name: The files are what the scripts write
+        working-directory: lora
+        run: |
+          python v3/make_test.py --cgrm-repo ../CGRM
+          python v3/make_train.py --cgrm-repo ../CGRM
+          git diff --exit-code --stat -- v3
+      - name: No test question is in the training data
+        working-directory: lora
+        run: python v3/check_overlap.py
+      - name: Every plot can be drawn
+        run: |
+          cargo build --release --locked --manifest-path CGRM-Canvas/figure/Cargo.toml
+          python lora/v3/check_figures.py --cgrm-figure CGRM-Canvas/figure/target/release/cgrm-figure
+      - name: The grader accepts the right answers and refuses wrong ones
+        working-directory: lora
+        run: node --test v3/grade.test.mjs
+
+  training:
+    name: Training runs, with a tiny model
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers peft trl datasets accelerate bitsandbytes
+      - run: python v3/train.py --model trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 --no-4bit --max-steps 3 --output /tmp/tiny
+      - name: The adapter can be served
+        run: |
+          python v3/serve.py --model trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 --adapter /tmp/tiny &
+          for k in $(seq 60); do sleep 2; curl -sf localhost:8000/v1/chat/completions -H "Content-Type: application/json" \
+            -d '{"messages":[{"role":"user","content":"hi"}],"max_tokens":4}' && exit 0; done; exit 1
