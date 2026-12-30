@@ -24,7 +24,18 @@ Every model output was executed against the real CGRM v1.2.0 `float64` + SI dime
 | **`Qwen2.5-3B-Instruct` (Base, no LoRA)** | 13 / 20 (65.0%) | 4 / 20 (20.0%) | **0 / 20 (`0.0%`)** | 2 / 2 (`100%`) |
 | **`Qwen2.5-3B + CGRM-Sci-LoRA`** | **20 / 20 (`100.0%`)** | **18 / 20 (`90.0%`)** | **16 / 20 (`80.0%`)** | **2 / 2 (`100%`)** |
 
-### Training Curve (NVIDIA L4, 3 Epochs, QLoRA `r=16, alpha=32`, 2,000 Verified Examples)
+### Training Curve — v2 Unified `Sci + Canvas` (`Qwen2.5-Coder-7B-Instruct`, NVIDIA A100 40GB, 3 Epochs, QLoRA `r=32, alpha=64`, 3,200 Bilingual Examples)
+
+| Epoch | Training Loss | Validation Loss | Mean Token Accuracy |
+| :---: | :---: | :---: | :---: |
+| 1 | `0.0538` | `0.0543` | `97.92%` |
+| 2 | `0.0516` | `0.0510` | `98.03%` |
+| **3** | **`0.0508`** | **`0.0506`** | **`98.05%`** |
+
+- **Unseen 6-prompt bilingual smoke test:** **6 / 6 (`100%`)** — exact EN pendulum + RSS, ES O₂ RMS speed, combined RC circuit `assert + eval + Level-2 Canvas`, ES solar system `fbm + orbits + arrow`, ES `d + t` dimensional guardrail, and ES passive conceptual (0 false triggers).
+- **Artifacts:** `162 MB` LoRA adapter (`XueStudios/CGRM-Unified-LoRA-v2`) + `4.68 GB` merged **`Q4_K_M` GGUF** (`XueStudios/CGRM-Unified-7B-v2-GGUF`) ready for local Ollama / `llama.cpp` / **`CGRM-Lab`**.
+
+### Training Curve — v1 `CGRM-Sci-LoRA` (NVIDIA L4, 3 Epochs, QLoRA `r=16, alpha=32`, 2,000 Verified Examples)
 
 | Epoch | Training Loss | Validation Loss | Mean Token Accuracy |
 | :---: | :---: | :---: | :---: |
