@@ -1,6 +1,6 @@
 """Serve a model, with or without an adapter, so that evaluate.mjs can ask it questions.
 
-    python v3/serve.py --model Qwen/Qwen2.5-3B-Instruct --adapter out/cgrm-sci-lora-v3 --port 8000
+    python v3/serve.py --model Qwen/Qwen2.5-Coder-7B-Instruct --adapter out/cgrm-sci-lora-v3 --port 8000
 
 It answers one question at a time at http://localhost:8000/v1/chat/completions, only to this computer.
 """
@@ -16,7 +16,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", default="Qwen/Qwen2.5-3B-Instruct")
+    ap.add_argument("--model", default="Qwen/Qwen2.5-Coder-7B-Instruct")
     ap.add_argument("--adapter", help="folder or Hugging Face name")
     ap.add_argument("--port", type=int, default=8000)
     args = ap.parse_args()

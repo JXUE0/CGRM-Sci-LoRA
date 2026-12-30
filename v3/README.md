@@ -67,7 +67,7 @@ Open [`CGRM_Sci_LoRA_v3_Colab.ipynb`](../CGRM_Sci_LoRA_v3_Colab.ipynb) in Google
 
 ```bash
 pip install -U transformers peft trl datasets bitsandbytes accelerate
-python v3/train.py --model Qwen/Qwen2.5-3B-Instruct --output out/cgrm-sci-lora-v3
+python v3/train.py --model Qwen/Qwen2.5-Coder-7B-Instruct --output out/cgrm-sci-lora-v3
 python v3/serve.py --adapter out/cgrm-sci-lora-v3
 node v3/evaluate.mjs --cgrm-repo ../CGRM --url http://localhost:8000/v1 --model adapter-v3 --prompt proxy
 ```

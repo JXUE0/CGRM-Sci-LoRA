@@ -1,6 +1,6 @@
 """Train the version 3 adapter with 4-bit QLoRA, on an NVIDIA GPU or in Google Colab.
 
-    python v3/train.py --model Qwen/Qwen2.5-3B-Instruct --output out/cgrm-sci-lora-v3
+    python v3/train.py --model Qwen/Qwen2.5-Coder-7B-Instruct --output out/cgrm-sci-lora-v3
 
 The model learns only from what it has to write: the commands and the final sentence. The instructions, the question and
 CGRM's results are shown to it but don't count in the loss.
@@ -32,7 +32,7 @@ def turns(batch: dict) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", default="Qwen/Qwen2.5-3B-Instruct")
+    ap.add_argument("--model", default="Qwen/Qwen2.5-Coder-7B-Instruct")
     ap.add_argument("--output", default="out/cgrm-sci-lora-v3")
     ap.add_argument("--epochs", type=float, default=2)
     ap.add_argument("--rank", type=int, default=16)
