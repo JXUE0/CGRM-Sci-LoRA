@@ -687,8 +687,8 @@ T(g, "", "chi2_test(o,e)", lambda o, e: stats.chisquare(o, e).pvalue,
   ["Recuentos observados {o}, esperados {e}. Prueba chi-cuadrado: ¿p?", "¿Las frecuencias {o} encajan con la teoría, {e}? Bondad de ajuste, valor p.", "Chi-cuadrado de {o} frente a {e}."],
   SAY_P, make="counts", **P)
 T(g, "", "anova(a,b,c)", lambda a, b, c: stats.f_oneway(a, b, c).pvalue,
-  ["Three groups: {a} | {b} | {c}. One-way ANOVA, p-value?", "Compare the means of {a}, of {b} and of {c} all at once.", "ANOVA with samples {a}; {b}; {c}."],
-  ["Tres grupos: {a} | {b} | {c}. ANOVA de un factor, ¿valor p?", "Compara a la vez las medias de {a}, de {b} y de {c}.", "ANOVA con las muestras {a}; {b}; {c}."],
+  ["Three groups: {a} | {b} | {c}. One-way ANOVA, p-value?", "Compare the means of {a}, of {b} and of {c} all at once.", "ANOVA with samples {a} / {b} / {c}."],
+  ["Tres grupos: {a} | {b} | {c}. ANOVA de un factor, ¿valor p?", "Compara a la vez las medias de {a}, de {b} y de {c}.", "ANOVA con las muestras {a} / {b} / {c}."],
   SAY_P, make="three", **P)
 
 # === Yes or no =======================================================================================================
