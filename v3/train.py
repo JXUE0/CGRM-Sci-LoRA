@@ -67,7 +67,7 @@ def main() -> None:
             output_dir=args.output, num_train_epochs=args.epochs, max_steps=args.max_steps, learning_rate=args.lr,
             per_device_train_batch_size=args.batch_size, per_device_eval_batch_size=args.batch_size,
             gradient_accumulation_steps=args.grad_accum, lr_scheduler_type="cosine", warmup_steps=20, logging_steps=10,
-            eval_strategy="epoch", save_strategy="epoch", bf16=bf16, fp16=gpu and not bf16, use_cpu=not gpu,
+            eval_strategy="epoch" if args.max_steps < 0 else "no", save_strategy="epoch", bf16=bf16, fp16=gpu and not bf16, use_cpu=not gpu,
             max_length=args.max_length, report_to="none", seed=2027),
         train_dataset=data["train"], eval_dataset=data["valid"], processing_class=tokenizer,
         peft_config=LoraConfig(r=args.rank, lora_alpha=2 * args.rank, lora_dropout=0.05, bias="none", task_type="CAUSAL_LM",
