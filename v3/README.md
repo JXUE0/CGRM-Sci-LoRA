@@ -2,7 +2,21 @@
 
 Versions 1 and 2 were tested with questions from their own training data: the same wording with other numbers, and in version 2 almost half of them word for word. Version 3 starts with a test that no training data contain. It also covers what CGRM learned since: lists of data, statistics, fits, hypothesis tests, more functions and plots.
 
-RESULTS
+**No small model passes the test without training.** The best one gets 97 of 154, and the published adapter (version 1) gets 33.
+
+| Model | Right, of 154 | English | Spanish | License |
+| :--- | ---: | ---: | ---: | :--- |
+| Qwen3.5-9B, no adapter | 97 (63%) | 56 of 91 | 41 of 63 | Apache 2.0 |
+| Qwen3-4B, no adapter | 72 (47%) | 46 of 91 | 26 of 63 | Apache 2.0 |
+| Qwen2.5-3B-Instruct, no adapter | 49 (32%) | 34 of 91 | 15 of 63 | Qwen Research, not for commercial use |
+| Qwen2.5-3B-Instruct with the version 1 adapter | 33 (21%) | 20 of 91 | 13 of 63 | Qwen Research, not for commercial use |
+
+MORE
+
+The models without an adapter had the website's instructions, and the adapter had its own. The 6 questions about plots are left out, because those instructions don't cover plots. All ran in `llama.cpp`, compressed to 4 bits (the adapter's model, to 8) and without reasoning first. The replies are in [`results/`](results).
+
+- **Where they fail:** units converted by hand on top of CGRM's own conversion, units that CGRM doesn't know (`euros`, `MBq`), and equations written with `=`.
+- **Better instructions could help too:** Qwen3.5-9B wrote no commands in 12 of the 14 questions that CGRM has to refuse. It saw that they had no answer, or gave up. The test counts both as wrong.
 
 ## The test
 
@@ -37,7 +51,7 @@ node v3/evaluate.mjs --cgrm-repo ../CGRM --url http://localhost:1337/v1 --model 
 | `proxy` | What `cgrm proxy` sends. The version 3 data have it, so use it for that adapter. Only this one asks for plots. |
 | `v1`, `v2` | Those of the older adapters. |
 
-Add `--every 8` for a quick look with 20 questions, and `--no-think` for a model that reasons first. Every reply goes to `v3/results`.
+Add `--every 8` for a quick look with 20 questions, `--no-think` for a model that reasons first, and `--again` to grade saved replies. Every reply goes to `v3/results`.
 
 ## The data
 
@@ -63,7 +77,7 @@ python v3/check_overlap.py
 
 ## Train
 
-Open [`CGRM_Sci_LoRA_v3_Colab.ipynb`](../CGRM_Sci_LoRA_v3_Colab.ipynb) in Google Colab with an L4 or A100 GPU. It measures the model without an adapter, trains, and measures it again. On your own NVIDIA GPU:
+Open [`CGRM_Sci_LoRA_v3_Colab.ipynb`](../CGRM_Sci_LoRA_v3_Colab.ipynb) in Google Colab with an L4 or A100 GPU. It measures the model without an adapter, trains, and measures it again. It starts from `Qwen2.5-Coder-7B-Instruct`, the model of version 2, because its Apache 2.0 license allows commercial use and `Qwen2.5-3B-Instruct`'s doesn't. On your own NVIDIA GPU, with 16 GB or more:
 
 ```bash
 pip install -U transformers peft trl datasets bitsandbytes accelerate
