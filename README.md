@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="assets/cgrm-sci-lora-logo.svg" alt="CGRM-Sci-LoRA Logo" width="56" height="56" align="left" style="margin-right: 14px;" />
+</p>
+
 # CGRM-Sci-LoRA
 
 [![HF Adapter](https://img.shields.io/badge/Hugging%20Face-XueStudios%2FCGRM--Sci--LoRA-0F5C5C?style=flat-square)](https://huggingface.co/XueStudios/CGRM-Sci-LoRA)
