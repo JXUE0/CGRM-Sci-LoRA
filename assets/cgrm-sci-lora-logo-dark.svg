@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CGRM-Sci-LoRA">
+  <!-- The gnomon: two vectors from one point -->
+  <path fill="#fff" d="M5 36L29 2L41 12.4L26.6 32.8L44.6 48.4L35 62Z"/>
+  <!-- The area is made of two thin strips: a low-rank adapter -->
+  <path fill="#EDB32E" d="M35.24 31.52L45.8 16.56L50.55 20.68L39.99 35.64ZM43.69 38.84L54.25 23.88L59 28L48.44 42.96Z"/>
+</svg>

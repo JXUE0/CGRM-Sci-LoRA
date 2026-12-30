@@ -1,5 +1,7 @@
 ---
-license: mit
+license: other
+license_name: qwen-research
+license_link: https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE
 base_model: Qwen/Qwen2.5-3B-Instruct
 datasets:
 - XueStudios/CGRM-Sci-Dataset
@@ -16,37 +18,41 @@ tags:
 - cgrm
 ---
 
-# CGRM-Sci-LoRA (Qwen2.5-3B-Instruct Adapter)
+# CGRM-Sci-LoRA: a small model that hands its math to CGRM
 
-**CGRM-Sci-LoRA** is a lightweight LoRA adapter (`r=16, alpha=32`, 59.9 MB) trained on **2,000 CGRM-verified scientific examples** so `Qwen/Qwen2.5-3B-Instruct` acts as a deterministic semantic compiler for the [CGRM v1.2.0](https://github.com/JXUE0/CGRM) `float64` scientific verifier.
+**Built with Qwen.** For research and evaluation only, not for commercial use: see [License](#license).
 
-Instead of guessing physics/chemistry calculations in Chain-of-Thought, the adapter compiles scientific prompts into exact `<cgrm>...</cgrm>` commands (SI units, CODATA 2022 constants, IUPAC 118-element `molar_mass()`, `Cl(0,0,1)` dual error propagation, `solve()`, and `integrate()`) while remaining **passive** (zero `<cgrm>` calls) on conceptual chat.
+This adapter teaches `Qwen/Qwen2.5-3B-Instruct` to write a science question as commands for [CGRM](https://github.com/JXUE0/CGRM), which calculates, checks the units and returns the number. The adapter does not calculate anything itself, so use it together with CGRM.
 
-## Training Metrics (NVIDIA L4, 3 Epochs, 4-bit QLoRA)
+It is a LoRA adapter of 59.9 MB (`r=16`, `alpha=32`), trained on 2,000 questions in English.
 
-| Epoch | Training Loss | Validation Loss | Mean Token Accuracy |
-| :---: | :---: | :---: | :---: |
-| 1 | `0.2247` | `0.2237` | `91.45%` |
-| 2 | `0.1990` | `0.2098` | `91.86%` |
-| 3 | **`0.1988`** | **`0.2084`** | **`91.93%`** |
+## An example
 
-## Head-to-Head Benchmark (AMD Radeon RX 7800 XT, 22 Stratified Unseen Cases across 11 Categories)
+| | |
+| :--- | :--- |
+| Question | A simple pendulum has length L = 88.5 +/- 0.3 cm under standard gravity g_0. Compute its period. |
+| The model writes | `L = 88.5 ± 0.3 cm` and `2*pi*sqrt(L/g_0)`, as JSON between `<cgrm>` and `</cgrm>` |
+| CGRM returns | 1.887518 ± 0.003199 s |
 
-| Model | Valid `<cgrm>` JSON | Exact SI Unit | **Exact `float64` + Guardrails** | Passive (0 False Triggers) |
-| :--- | :---: | :---: | :---: | :---: |
-| **`Qwen2.5-3B-Instruct` (Base, no LoRA)** | 13 / 20 (65.0%) | 4 / 20 (20.0%) | **0 / 20 (`0.0%`)** | 2 / 2 (`100%`) |
-| **`Qwen2.5-3B + CGRM-Sci-LoRA`** | **20 / 20 (`100.0%`)** | **18 / 20 (`90.0%`)** | **16 / 20 (`80.0%`)** | **2 / 2 (`100%`)** |
+## What the test showed
 
-## Unseen Verification Results (Executed Against Real CGRM v1.2.0 Kernel)
+The same 22 questions, with and without the adapter, on an AMD Radeon RX 7800 XT:
 
-| Unseen Prompt | Emitted `<cgrm>` | Real CGRM `float64` Output |
-| :--- | :--- | :--- |
-| Pendulum `L = 88.5 +/- 0.3 cm` under `g_0` | `assert(L, 88.5, err=0.3, unit="cm")` + `2*pi*sqrt(L/g_0)` | **`1.887518 ± 0.003199 s`** (`0.15 ms`) |
-| RMS speed of `O2` at `T = 40 degC` | `assert(T, 40, unit="degC")` + `sqrt(3*R_gas*T/molar_mass(O2))` | **`494.074581 m/s`** (`0.087 ms`) |
-| Dimensional trap `d = 12 m`, `t = 3 s`, `d + t` | `assert(d,12,m)` + `assert(t,3,s)` + `d + t` | **`ERR_DIMENSION_MISMATCH`** (`[m]` vs `[s]`) |
-| Conceptual question (Avogadro constant) | *(none — passive fast-path)* | **0 false triggers** |
+| | Without it | With it |
+| :--- | ---: | ---: |
+| Commands that can be read | 13 of 20 | 20 of 20 |
+| Right unit | 4 of 20 | 18 of 20 |
+| **Right result, or the right refusal** | **0 of 20** | **16 of 20** |
+| No commands when none are needed | 2 of 2 | 2 of 2 |
 
-## Quick Usage
+Read it with four limits in mind:
+
+- **It measures the format.** The model without the adapter was asked for commands and never shown how to write them.
+- **The questions are of known kinds.** The 20 calculations have the wording of the training questions, with other numbers. The two without a calculation appear in the training data word for word.
+- **It is a small test.** There are two questions for each of 11 kinds.
+- **It used the engine of CGRM 1.2.0.** The test hasn't been repeated with a later one.
+
+## Use it
 
 ```python
 import torch
@@ -58,10 +64,34 @@ model = PeftModel.from_pretrained(base, "XueStudios/CGRM-Sci-LoRA")
 tokenizer = AutoTokenizer.from_pretrained("XueStudios/CGRM-Sci-LoRA")
 ```
 
-Run the full interactive loop with the native Rust verifier (`cgrm.exe`) via [`JXUE0/CGRM-Sci-LoRA`](https://github.com/JXUE0/CGRM-Sci-LoRA) (`python demo_local.py`).
+The model expects the system message that it was trained with. `demo_local.py`, in the [repository](https://github.com/JXUE0/CGRM-Sci-LoRA), has it and runs the whole conversation with CGRM.
+
+## Training
+
+Three passes on an NVIDIA L4 with 4-bit QLoRA. Token accuracy counts pieces of text, not right answers.
+
+| Pass | Training loss | Validation loss | Token accuracy |
+| :---: | ---: | ---: | ---: |
+| 1 | 0.2247 | 0.2237 | 91.45% |
+| 2 | 0.1990 | 0.2098 | 91.86% |
+| 3 | 0.1988 | 0.2084 | 91.93% |
+
+## License
+
+The adapter was trained on `Qwen/Qwen2.5-3B-Instruct` and works on top of it, so it is published under the same terms, the [Qwen Research License Agreement](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE):
+
+- **You can** use it, change it and share it for research or evaluation.
+- **For commercial use,** you need a license from Alibaba Cloud.
+- **If you share it,** include the agreement (`LICENSE`) and the `NOTICE` file, and say what you changed.
+
+This page said MIT before. The terms above are the ones that apply.
+
+*Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved.*
+
+What Xue Studios changed: it trained this adapter. The Qwen weights are neither changed nor included here. The code and the data in the [repository](https://github.com/JXUE0/CGRM-Sci-LoRA) have their own license, Apache 2.0.
 
 ## Links
-- **Verifier Core & Rust Binary (`cgrm.exe`):** https://github.com/JXUE0/CGRM
-- **Training & Eval Repo:** https://github.com/JXUE0/CGRM-Sci-LoRA
-- **Verified Dataset:** https://huggingface.co/datasets/XueStudios/CGRM-Sci-Dataset
-- **Live Cloud Arena:** https://cgrm.xuestudios.com/#arena
+
+- [CGRM](https://github.com/JXUE0/CGRM), the calculator
+- [Data, training and test](https://github.com/JXUE0/CGRM-Sci-LoRA)
+- [Dataset](https://huggingface.co/datasets/XueStudios/CGRM-Sci-Dataset)
