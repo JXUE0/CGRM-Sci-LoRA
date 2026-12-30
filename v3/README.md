@@ -16,7 +16,7 @@ Versions 1 and 2 were tested with questions from their own training data: the sa
 
 The models without an adapter had the website's instructions, and the adapter had its own. The 6 questions about plots are left out, because those instructions don't cover plots. All ran in `llama.cpp`, compressed to 4 bits (the adapter's model, to 8) and without reasoning first. The replies are in [`results/`](results).
 
-- **Where they fail:** units converted by hand on top of CGRM's own conversion, units that CGRM doesn't know (`euros`, `MBq`), and equations written with `=`.
+- **Where they fail:** units converted by hand on top of CGRM's own conversion, units that CGRM doesn't know (`euros`, `years`), and equations written with `=`.
 - **Better instructions could help too:** Qwen3.5-9B wrote no commands in 12 of the 14 questions that CGRM has to refuse. It saw that they had no answer, or gave up. The test counts both as wrong.
 
 ## The test
