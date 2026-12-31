@@ -32,7 +32,8 @@ def main() -> None:
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self) -> None:  # noqa: N802
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-            inputs = tokenizer.apply_chat_template(body["messages"], add_generation_prompt=True, return_tensors="pt", return_dict=True).to(device)
+            inputs = tokenizer.apply_chat_template(body["messages"], add_generation_prompt=True, enable_thinking=False,
+                                                   return_tensors="pt", return_dict=True).to(device)
             with torch.no_grad():
                 out = model.generate(**inputs, max_new_tokens=body.get("max_tokens", 700), do_sample=False)
             text = tokenizer.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
