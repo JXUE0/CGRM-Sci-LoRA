@@ -15,21 +15,32 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Sizes
-        run: |
-          for r in Qwen/Qwen2.5-Coder-7B-Instruct Qwen/Qwen3.5-9B; do echo "== $r"; curl -s "https://huggingface.co/api/models/$r" | jq -c '{license:.cardData.license, params:.safetensors, arch:.config.architectures, tags}' ; done
-          for r in Qwen/Qwen2.5-Coder-7B-Instruct-GGUF unsloth/Qwen3.5-9B-GGUF; do echo "== $r"; curl -s "https://huggingface.co/api/models/$r/tree/main" | jq -c '.[]|select(.path|test("q4_k_m|Q4_K_M"))|[.path,.size]'; done
-          curl -s "https://huggingface.co/Qwen/Qwen3.5-9B/raw/main/config.json" | jq -c '.text_config|{layer_types:(.layer_types|unique),hidden_size,num_hidden_layers,model_type}'
-          curl -s "https://huggingface.co/api/models?author=trl-internal-testing&search=tiny-Qwen3&limit=100" | jq -r '.[].id'
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: |
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q transformers peft trl datasets accelerate bitsandbytes
           pip list | grep -iE "^(torch|transformers|peft|trl) "
-      - name: Try to train tiny Qwen3.5 models
+      - name: The chat format of the full-size models
         run: |
-          for m in $(curl -s "https://huggingface.co/api/models?author=trl-internal-testing&search=tiny-Qwen3&limit=100" | jq -r '.[].id' | grep -iE "qwen3[._]5|Qwen3ForCausalLM$"); do
-            echo "=== $m"
-            timeout 500 python v3/train.py --model $m --no-4bit --max-steps 2 --batch-size 1 --grad-accum 1 --output /tmp/t 2>&1 | grep -v "it/s\|Map" | tail -25
-          done
+          pip install -q hf_transfer || true
+          cat > /tmp/t.py <<'P'
+          from transformers import AutoTokenizer
+          for m in ("Qwen/Qwen3.5-9B", "Qwen/Qwen2.5-Coder-7B-Instruct", "trl-internal-testing/tiny-Qwen3_5ForConditionalGeneration-NoThink"):
+              t = AutoTokenizer.from_pretrained(m)
+              q = [{"role": "system", "content": "S"}, {"role": "user", "content": "U"}, {"role": "assistant", "content": "A1"}, {"role": "user", "content": "R"}]
+              p = t.apply_chat_template(q, tokenize=False, add_generation_prompt=True)
+              f = t.apply_chat_template(q + [{"role": "assistant", "content": "A2"}], tokenize=False)
+              print(m, "prefix:", f.startswith(p)); print(repr(p)); print(repr(f))
+          P
+          python /tmp/t.py
+      - name: Train a tiny one, serve it and convert it
+        run: |
+          M=trl-internal-testing/tiny-Qwen3_5ForConditionalGeneration-NoThink
+          python v3/train.py --model $M --no-4bit --max-steps 2 --batch-size 1 --grad-accum 1 --output /tmp/t > /tmp/log 2>&1; tail -3 /tmp/log; cat /tmp/t/adapter_config.json | head -60
+          python -c "
+          from safetensors import safe_open
+          f = safe_open('/tmp/t/adapter_model.safetensors', 'pt'); print(sorted(f.keys())[:40])"
+          python v3/serve.py --model $M --adapter /tmp/t > /tmp/s 2>&1 &
+          for k in $(seq 60); do sleep 2; curl -sf localhost:8000/v1/chat/completions -H "Content-Type: application/json" -d '{"messages":[{"role":"user","content":"hi"}],"max_tokens":4}' && break; done; tail -3 /tmp/s
+          docker run --rm --entrypoint python3 -v /tmp/t:/m ghcr.io/ggml-org/llama.cpp:full /app/convert_lora_to_gguf.py --base-model-id $M --outtype f16 --outfile /m/lora.gguf /m 2>&1 | tail -15
