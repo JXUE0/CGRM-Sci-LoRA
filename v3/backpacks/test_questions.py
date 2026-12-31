@@ -417,7 +417,7 @@ fix("es", "Calles de doble sentido: Luna-Sol 3, Sol-Mar 4. ¿Cuál es la ruta m�
 # --- what the results say --------------------------------------------------------------------------------------------------------------------------------------
 
 Y = "explaining"
-UNSURE = r"not (been )?decided|undecided|could(n't| not) (decide|settle|determine|verify|be (decided|determined|settled))|can(no|')t (say|tell|be sure|confirm|decide|determine|be (decided|determined))|unknown|unclear|inconclusive|not (known|certain|proven|clear)|no (lo )?(se )?(ha )?(sabe|decid|pued|pud|qued|est[aá] (claro|decid))|sin decidir|indecis|desconoc|no es (seguro|concluyente)"
+UNSURE = r"not (been )?decided|undecided|could(n't| not) (\w+ly )?(decide|settle|determine|verify|be (decided|determined|settled))|can(no|')t (\w+ly )?(say|tell|be sure|confirm|decide|determine|be (decided|determined))|unknown|unclear|inconclusive|not (known|certain|proven|clear)|no (lo )?(se )?(ha )?(sabe|decid|pued|pud|qued|est[aá] (claro|decid))|sin decidir|indecis|desconoc|no es (seguro|concluyente)"
 
 
 def explain(lang, question, commands, pack, says, never=(), **more):
