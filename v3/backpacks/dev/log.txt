@@ -2,18 +2,18 @@
   logic    Pon A, B y C en los huecos 1 y 2, todos distintos. ¿Se puede?
   solid    Una placa de latón de 40 x 5 x 40 mm y un cilindro de latón de 5 mm de radio y 20 mm de alto, apoyado encima. ¿Hay algún choque entre las piezas?
 
-real	0m22.066s
-user	1m21.694s
-sys	0m1.251s
+real	0m21.079s
+user	1m16.545s
+sys	0m1.391s
 same test
 3486 questions, 3440 rows. Left out: {'mistakes that Lab or the engine takes: pieces': 12, 'mistakes that Lab or the engine takes: two pieces': 6, 'engine warnings, for example thin walls': 1, "plots whose question doesn't bring Lab's guide for plots": 27}. {'Lab doubts the right commands': 30, "Lab asks for something that isn't needed": 693}
   The model is 2 separate solids that do not touch.
       Hola. Dos piezas: una losa de latón de 42 por 21 por 42 mm, con 21 mm de alto, y una bola de roble de 9 mm de radio apoyada encima, en el centro. ¿Se tocan las piezas? ¿Cuánto pesan juntas?
 {"seed": 2028, "train": {"examples": 3268, "languages": {"en": 1650, "es": 1618}, "groups": {"arguments": 315, "calculation": 402, "drawings": 228, "drums": 49, "formulas": 169, "liars": 163, "narrowed": 39, "nothing to check": 147, "orders": 94, "pictures": 112, "pieces": 271, "plot": 57, "programs": 161, "puzzles": 124, "puzzles, numbers": 95, "puzzles, timetables": 60, "routes": 140, "rules": 180, "theories": 96, "tunes": 188, "two pieces": 51, "undecided": 39, "waves": 88}}, "valid": {"examples": 172, "languages": {"en": 80, "es": 92}, "groups": {"arguments": 15, "calculation": 18, "drawings": 12, "drums": 1, "formulas": 11, "liars": 7, "narrowed": 1, "nothing to check": 5, "orders": 6, "pictures": 8, "pieces": 17, "programs": 9, "puzzles": 6, "puzzles, numbers": 5, "routes": 10, "rules": 10, "theories": 4, "tunes": 12, "two pieces": 2, "undecided": 1, "waves": 12}}, "with an error that is corrected": 494, "longest, in characters": 13656, "half are under, in characters": 4184}
 
-real	3m50.674s
-user	13m55.206s
-sys	0m5.005s
+real	3m37.944s
+user	12m58.117s
+sys	0m4.944s
 same data
 the version 3 test in version 1             2200 questions     0 same text     0 same wording     0 alike
 the version 3 test in version 2             3520 questions     0 same text     0 same wording     0 alike
@@ -27,8 +27,8 @@ the backpacks' test in the backpacks        3440 questions     0 same text     0
 
  16  the reply doesn't say what the engine found
 
-Every reply is in ../../../../../../../tmp/tmpcbjmcj88/replies.jsonl
+Every reply is in ../../../../../../../tmp/tmpdqar5jmg/replies.jsonl
 
-real	0m21.520s
-user	1m18.237s
-sys	0m3.598s
+real	0m21.406s
+user	1m14.581s
+sys	0m4.413s
