@@ -1,8 +1,11 @@
-(cd v3/backpacks/runner && CGRM_LAB=$GITHUB_WORKSPACE/CGRM-Lab timeout 900 cargo test --release 2>&1 | grep -vE "Compiling|Download" | tail -60)
-cat > /tmp/in.jsonl <<'J'
-{"prompt":"Play C4 on a guitar","packs":"all"}
-{"prompt":"It rained, so the street is wet. Is that a valid argument?"}
-{"prompt":"x","packs":"all","rounds":[[{"op":"deduce","facts":["parent(ana, luis)","parent(luis, eva)"],"rules":["grand(X, Z) :- parent(X, Y), parent(Y, Z)"],"query":"grand(ana, ?)"},{"op":"csp","variables":{"A":[1,2,3],"B":[1,2,3]},"constraints":["A < B"]},{"op":"graph","edges":[["A","B",4],["B","C",1]],"directed":false,"start":"A","end":"C"},{"op":"graph","edges":[["a","b"],["b","a"]],"directed":true},{"op":"graph","edges":[["a","b"],["b","c"]],"directed":true},{"op":"theory","axioms":["a -> b"],"theorems":["!b -> !a","b -> a"]},{"op":"hoare","inputs":{"x":[0,20]},"requires":["x > 0"],"program":"let y = x - 1; if (y > 9) { y = 9; } return y;","ensures":["result >= 0","result < old_x"]},{"op":"hoare","inputs":{"x":[0,20]},"requires":[],"program":"let y = x - 1; return y;","ensures":["result >= 0"]},{"op":"sat","formula":"(A <-> !B) && (A || C)"},{"op":"entails","premises":["p -> q","q"],"conclusion":"p"},{"op":"model3d","material":"steel_304","root":{"op":"sphere","radius":10}},{"op":"model3d","root":{"op":"sphere","diameter":10}},{"op":"model3d","parts":[{"name":"base","material":"steel_304","root":{"op":"box","size":[40,10,40]}},{"name":"ball","material":"copper","root":{"op":"sphere","radius":10,"translate":[0,15,0]}}]},{"op":"audio","bpm":120,"tracks":[{"synth":{"engine":"karplus"},"pattern":"A4:4"}]},{"op":"audio","tracks":[{"synth":{"engine":"piano"},"pattern":"A4:4"}]}]]}
-{"prompt":"x","packs":["canvas"],"look":true,"rounds":[[{"op":"canvas","code":"c=circle(x,y,0,0,0.5); r=c; g=0; b=0; alpha=c"}]]}
-J
-$RUNNER_BIN < /tmp/in.jsonl
+pip install -q numpy
+cd v3/backpacks
+python make_test.py
+python - <<'P'
+import json
+from test_questions import ITEMS
+from lab import *
+its=[i for i in ITEMS if i["group"] in("pictures","explaining")]
+for i,a in zip(its,ask(request(i,[i["answer"]["pack"]],[i["commands"]]) for i in its)):
+    print(i["question"]); print("   ",compact(a["results"][0][-1])[:900])
+P
