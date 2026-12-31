@@ -1,4 +1,4 @@
-# Temporary: measures models on GitHub's own computers and saves the replies in v3/results.
+# Temporary: looks at the two candidates for the training.
 name: Measure models
 
 on:
@@ -7,56 +7,29 @@ on:
     paths: [.github/workflows/measure-v3.yml]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  measure:
-    name: ${{ matrix.name }} ${{ matrix.prompts }}
+  probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: qwen2.5-coder-7b-instruct-q4, hf: "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF:Q4_K_M", prompts: "web" }
-          - { name: qwen2.5-coder-7b-instruct-q4, hf: "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF:Q4_K_M", prompts: "proxy" }
-          - { name: qwen3.5-9b-q4, hf: "unsloth/Qwen3.5-9B-GGUF:Q4_K_M", prompts: "proxy", options: "--no-think" }
-          - { name: qwen3-4b-q4, hf: "Qwen/Qwen3-4B-GGUF:Q4_K_M", prompts: "proxy", options: "--no-think" }
-          - { name: qwen2.5-3b-instruct-q4, hf: "Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M", prompts: "proxy" }
-          - { name: llama-3.1-8b-instruct-q4, hf: "bartowski/Meta-Llama-3.1-8B-Instruct-GGUF:Q4_K_M", prompts: "web" }
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-        with: { path: lora }
-      - run: git clone -q https://github.com/Xue-Studios/CGRM && git -C CGRM checkout -q c38a6bb
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - name: Convert the adapter
-        if: matrix.lora
+      - name: Sizes
         run: |
-          mkdir -p models && cd models
-          for f in adapter_config.json adapter_model.safetensors; do curl -sSfLo $f https://huggingface.co/${{ matrix.lora }}/resolve/main/$f; done
-          docker run --rm --entrypoint python3 -v "$PWD:/m" ghcr.io/ggml-org/llama.cpp:full /app/convert_lora_to_gguf.py --base-model-id ${{ matrix.base }} --outtype f16 --outfile /m/lora.gguf /m
-      - name: Start the model
+          for r in Qwen/Qwen2.5-Coder-7B-Instruct Qwen/Qwen3.5-9B; do echo "== $r"; curl -s "https://huggingface.co/api/models/$r" | jq -c '{license:.cardData.license, params:.safetensors, arch:.config.architectures, tags}' ; done
+          for r in Qwen/Qwen2.5-Coder-7B-Instruct-GGUF unsloth/Qwen3.5-9B-GGUF; do echo "== $r"; curl -s "https://huggingface.co/api/models/$r/tree/main" | jq -c '.[]|select(.path|test("q4_k_m|Q4_K_M"))|[.path,.size]'; done
+          curl -s "https://huggingface.co/Qwen/Qwen3.5-9B/raw/main/config.json" | jq -c '.text_config|{layer_types:(.layer_types|unique),hidden_size,num_hidden_layers,model_type}'
+          curl -s "https://huggingface.co/api/models?author=trl-internal-testing&search=tiny-Qwen3&limit=100" | jq -r '.[].id'
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q transformers peft trl datasets accelerate bitsandbytes
+          pip list | grep -iE "^(torch|transformers|peft|trl) "
+      - name: Try to train tiny Qwen3.5 models
         run: |
-          mkdir -p models cache
-          docker run -d --name llm -p 8080:8080 -v "$PWD/models:/m" -v "$PWD/cache:/root/.cache" ghcr.io/ggml-org/llama.cpp:server \
-            -hf "${{ matrix.hf }}" -c 16384 -np 2 -t 4 --jinja --host 0.0.0.0 --port 8080 ${{ matrix.lora && '--lora /m/lora.gguf' || '' }}
-          for k in $(seq 120); do curl -sf localhost:8080/health && exit 0; sleep 5; done
-          docker logs llm | tail -40; exit 1
-      - name: Ask
-        run: |
-          cd lora && mkdir -p v3/results
-          for p in ${{ matrix.prompts }}; do
-            node v3/evaluate.mjs --cgrm-repo ../CGRM --url http://localhost:8080/v1 --model ${{ matrix.name }} --prompt $p ${{ matrix.options }} | tee v3/results/${{ matrix.name }}-$p.txt
+          for m in $(curl -s "https://huggingface.co/api/models?author=trl-internal-testing&search=tiny-Qwen3&limit=100" | jq -r '.[].id' | grep -iE "qwen3[._]5|Qwen3ForCausalLM$"); do
+            echo "=== $m"
+            timeout 500 python v3/train.py --model $m --no-4bit --max-steps 2 --batch-size 1 --grad-accum 1 --output /tmp/t 2>&1 | grep -v "it/s\|Map" | tail -25
           done
-      - name: Save the replies
-        if: always()
-        run: |
-          cd lora
-          docker logs llm 2>&1 | grep -iE "print_timing|eval time|lora|error" | tail -8 || true
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add v3/results
-          git commit -qm "data: replies of ${{ matrix.name }}" || exit 0
-          for k in 1 2 3 4 5; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q && exit 0; sleep $((k * 3)); done
-          exit 1
