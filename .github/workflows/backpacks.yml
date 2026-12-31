@@ -1,0 +1,39 @@
+name: Backpacks data
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The instructions that the data were made with. A change in Lab has to be a visible change here.
+  LAB: a0d74bb1194a94b810c2d9b226c201d75552d54b
+
+jobs:
+  data:
+    name: Answers of the six engines
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: lora }
+      - run: git clone -q https://github.com/Xue-Studios/CGRM-Lab && git -C CGRM-Lab checkout -q $LAB
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install numpy
+      - name: The engines, behind the instructions of Lab
+        working-directory: lora/v3/backpacks/runner
+        run: |
+          cargo test --release --locked
+          cargo build --release --locked
+      - name: The files are what the scripts write
+        working-directory: lora
+        run: |
+          python v3/backpacks/make_test.py
+          python v3/backpacks/make_train.py
+          git diff --exit-code --stat -- v3
+      - name: It talks to a model as Lab does
+        working-directory: lora
+        run: python v3/backpacks/test_lab.py --lab ../CGRM-Lab
