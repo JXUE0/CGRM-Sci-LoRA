@@ -14,18 +14,18 @@ Drawings                          3 of   8   38%
 Attached pictures                 1 of   4   25%
 Choosing, every card in view     13 of  16   81%
 Correcting a command              7 of   8   88%
-Saying what came out              5 of  10   50%
+Saying what came out              8 of  10   80%
 
-In English                       38 of  70   54%
-In Spanish                       23 of  58   40%
-All                              61 of 128   48%
+In English                       40 of  70   57%
+In Spanish                       24 of  58   41%
+All                              64 of 128   50%
 
  25  commands that can't be read
  20  accepted, but it isn't what the question says
   6  the engine refused the command
   6  asked another backpack
-  5  the reply doesn't say what the engine found
   3  wrote no commands
   2  another answer
+  2  the reply doesn't say what the engine found
 
-Every reply is in /home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/results/qwen2.5-coder-7b-instruct-q4.jsonl
+Every reply is in v3/backpacks/results/qwen2.5-coder-7b-instruct-q4.jsonl
