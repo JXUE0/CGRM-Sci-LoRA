@@ -1,0 +1,29 @@
+llama-3.1-8b-instruct-q4, prompt web
+
+motion and energy           6 of  16  38%
+uncertainty                 7 of  11  64%
+chemistry                   2 of  12  17%
+electricity                 3 of  10  30%
+waves and quanta            3 of  10  30%
+heat and fluids             4 of  10  40%
+plain math                  8 of  11  73%
+bits and hex                3 of   4  75%
+growth and decay            2 of   7  29%
+equations and integrals     2 of  10  20%
+summaries of data           3 of   8  38%
+fits                        4 of   7  57%
+statistical tests           4 of   5  80%
+yes or no                   2 of   5  40%
+refusal                    10 of  14  71%
+no calculation             14 of  14  100%
+In English                 47 of  91  52%
+In Spanish                 30 of  63  48%
+All                        77 of 154  50%
+
+ 39  another number
+ 33  CGRM refused the commands
+  1  right number without its unit
+  2  no commands that can be read
+  2  gave a number where there is none
+
+Every reply is in v3/results/llama-3.1-8b-instruct-q4-web.jsonl
