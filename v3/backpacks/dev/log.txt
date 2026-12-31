@@ -1,86 +1,24 @@
-In 11 of them Lab asks for something else after the right commands.
-134 answers checked, and 148 commands with a fault: {'other_question': 115, 'answer': 29, 'refused': 4}
-Lab doesn't choose the backpack by itself in 28 questions:
-  audio    A drum pattern at 100 bpm: kick, hihat, snare, hihat, half a beat each.
-  audio    Two notes on bells with a one-beat rest between them: C5 for two beats, then G5 for two beats. 80 bpm.
-  audio    Toca con arpa las notas La3, Do4 y Mi4 (A3, C4, E4), medio tiempo cada una, a 110 bpm.
-  audio    Ritmo de batería a 140 bpm: bombo, silencio, caja, silencio, un tiempo cada cosa, y repite el patrón dos veces.
-  solid    How much does a steel ball 24 mm across weigh?
-  solid    A solid glass cone, 40 mm across at the base and 60 mm tall, ending in a point: volume and mass?
-  solid    Two pieces: an oak block of 60 x 20 x 60 mm on the ground and a steel cylinder of 15 mm radius and 40 mm height standing on top of it. Do they touch, and what's the total weight?
-  solid    ¿Cuánto pesa un cubo de titanio de 25 mm de lado?
-  solid    Modela un aro de ABS con forma de rosquilla: 30 mm desde el centro hasta el centro del tubo, y el tubo de 16 mm de diámetro. ¿Qué volumen tiene?
-  solid    Necesito un tubo de latón de 100 mm de largo, 20 mm de diámetro exterior y 14 mm de diámetro interior. ¿Cuánto pesa?
-  solid    Quiero imprimir en PETG cinco aletas iguales de 2 x 30 x 40 mm, separadas 10 mm entre sus centros a lo largo de x, sobre una base de 60 x 5 x 40 mm. Volumen total de la pieza.
-  solid    Dos bolas de cobre de 10 mm de radio con los centros a 26 mm uno del otro. ¿Se tocan las piezas? ¿Qué hueco queda?
-  canvas   Chart these readings with a best fit line: time 0, 2, 4, 6 s and level 1.2, 3.1, 5.2, 6.9 cm.
-  canvas   Pon en un gráfico de puntos estas medidas: masa 10, 20, 30 y 50 g; alargamiento 2.1, 3.9, 6.2 y 9.8 mm.
-  solid    What's the weight of a 12 mm radius ball made of titanium?
-  logic    Everyone who trains gets tired, and Leo isn't tired. So Leo didn't train, right?
-  canvas   Pinta un círculo rojo centrado, de radio 0.5, sobre negro.
-  solid    A bronze-colored brass rod, 6 mm in radius and 80 mm long: how heavy is it?
-  audio    Make a 350 Hz sine tone, 2 seconds long.
-  solid    Una esfera de vidrio de 36 mm de diámetro, ¿cuánto pesa la pieza?
-  logic    Hechos: Noa supervisa a Rut y Rut supervisa a Sol. Quien supervisa a alguien, o a quien lo supervisa, es su jefe. ¿De quién es jefa Noa?
-  logic    For every x and y from 0 to 2000, does `return x + y;` give at least x?
-  logic    Facts: Ari follows Bea. Whoever follows someone knows them. Does Bea know Ari?
-  solid    A steel cube of 30 mm and a copper ball of 10 mm radius share the same center, as two separate pieces. Is there a problem with that?
-  logic    Para todo x e y de 0 a 2000, ¿`return x + y;` devuelve al menos y?
-  logic    Hechos: Iván es alumno. Los profesores tienen llave. ¿Tiene llave Iván?
-  logic    Pon A, B y C en los huecos 1 y 2, todos distintos. ¿Se puede?
-  solid    Una placa de latón de 40 x 5 x 40 mm y un cilindro de latón de 5 mm de radio y 20 mm de alto, apoyado encima. ¿Hay algún choque entre las piezas?
-
-real	0m17.540s
-user	1m4.825s
-sys	0m1.158s
-1 of 1342 of 1343 of 1344 of 1345 of 1346 of 1347 of 1348 of 1349 of 13410 of 13411 of 13412 of 13413 of 13414 of 13415 of 13416 of 13417 of 13418 of 13419 of 13420 of 13421 of 13422 of 13423 of 13424 of 13425 of 13426 of 13427 of 13428 of 13429 of 13430 of 13431 of 13432 of 13433 of 13434 of 13435 of 13436 of 13437 of 13438 of 13439 of 13440 of 13441 of 13442 of 13443 of 13444 of 13445 of 13446 of 13447 of 13448 of 13449 of 13450 of 13451 of 13452 of 13453 of 13454 of 13455 of 13456 of 13457 of 13458 of 13459 of 13460 of 13461 of 13462 of 13463 of 13464 of 13465 of 13466 of 13467 of 13468 of 13469 of 13470 of 13471 of 13472 of 13473 of 13474 of 13475 of 13476 of 13477 of 13478 of 13479 of 13480 of 13481 of 13482 of 13483 of 13484 of 13485 of 13486 of 13487 of 13488 of 13489 of 13490 of 13491 of 13492 of 13493 of 13494 of 13495 of 13496 of 13497 of 13498 of 13499 of 134100 of 134101 of 134102 of 134103 of 134104 of 134105 of 134106 of 134107 of 134108 of 134109 of 134110 of 134111 of 134112 of 134113 of 134114 of 134115 of 134116 of 134117 of 134118 of 134119 of 134120 of 134121 of 134122 of 134123 of 134124 of 134125 of 134126 of 134127 of 134128 of 134129 of 134130 of 134131 of 134132 of 134133 of 134134 of 134
-knows
-
-Does it follow?                  10 of  10  100%
-Who is lying                      7 of   7  100%
-Always true, or the same          7 of   7  100%
-Puzzles with conditions           9 of   9  100%
-Facts and rules                   7 of   7  100%
-Routes and orders                 8 of   8  100%
-Axioms and theorems               4 of   4  100%
-Small programs                    5 of   5  100%
-Sound                            12 of  12  100%
-3D pieces                        13 of  13  100%
-Drawings                          8 of   8  100%
-Plots of data and curves          4 of   4  100%
-Attached pictures                 0 of   6    0%
-Choosing, every card in view     16 of  16  100%
-Correcting a command              8 of   8  100%
-Saying what came out              0 of  10    0%
-
-In English                       65 of  73   89%
-In Spanish                       53 of  61   87%
-All                             118 of 134   88%
-
- 16  the reply doesn't say what the engine found
-
-Every reply is in ../../../../../../../tmp/tmpjrar7prc/replies.jsonl
-1 of 1342 of 1343 of 1344 of 1345 of 1346 of 1347 of 1348 of 1349 of 13410 of 13411 of 13412 of 13413 of 13414 of 13415 of 13416 of 13417 of 13418 of 13419 of 13420 of 13421 of 13422 of 13423 of 13424 of 13425 of 13426 of 13427 of 13428 of 13429 of 13430 of 13431 of 13432 of 13433 of 13434 of 13435 of 13436 of 13437 of 13438 of 13439 of 13440 of 13441 of 13442 of 13443 of 13444 of 13445 of 13446 of 13447 of 13448 of 13449 of 13450 of 13451 of 13452 of 13453 of 13454 of 13455 of 13456 of 13457 of 13458 of 13459 of 13460 of 13461 of 13462 of 13463 of 13464 of 13465 of 13466 of 13467 of 13468 of 13469 of 13470 of 13471 of 13472 of 13473 of 13474 of 13475 of 13476 of 13477 of 13478 of 13479 of 13480 of 13481 of 13482 of 13483 of 13484 of 13485 of 13486 of 13487 of 13488 of 13489 of 13490 of 13491 of 13492 of 13493 of 13494 of 13495 of 13496 of 13497 of 13498 of 13499 of 134100 of 134101 of 134102 of 134103 of 134104 of 134105 of 134106 of 134107 of 134108 of 134109 of 134110 of 134111 of 134112 of 134113 of 134114 of 134115 of 134116 of 134117 of 134118 of 134119 of 134120 of 134121 of 134122 of 134123 of 134124 of 134125 of 134126 of 134127 of 134128 of 134129 of 134130 of 134131 of 134132 of 134133 of 134134 of 134
-
-real	0m17.793s
-user	1m3.443s
-sys	0m3.437s
-3486 questions, 3444 rows. Left out: {'mistakes that Lab or the engine takes: pieces': 8, 'mistakes that Lab or the engine takes: two pieces': 6, 'engine warnings, for example thin walls': 1, "plots whose question doesn't bring Lab's guide for plots": 27}. {'Lab doubts the right commands': 34, "Lab asks for something that isn't needed": 695}
+3486 questions, 3440 rows. Left out: {'mistakes that Lab or the engine takes: pieces': 12, 'mistakes that Lab or the engine takes: two pieces': 6, 'engine warnings, for example thin walls': 1, "plots whose question doesn't bring Lab's guide for plots": 27}. {'Lab doubts the right commands': 30, "Lab asks for something that isn't needed": 693}
   The model is 2 separate solids that do not touch.
       Hola. Dos piezas: una losa de latón de 42 por 21 por 42 mm, con 21 mm de alto, y una bola de roble de 9 mm de radio apoyada encima, en el centro. ¿Se tocan las piezas? ¿Cuánto pesan juntas?
-{"seed": 2028, "train": {"examples": 3271, "languages": {"en": 1652, "es": 1619}, "groups": {"arguments": 312, "calculation": 401, "drawings": 226, "drums": 48, "formulas": 170, "liars": 162, "narrowed": 40, "nothing to check": 147, "orders": 91, "pictures": 114, "pieces": 274, "plot": 56, "programs": 163, "puzzles": 126, "puzzles, numbers": 95, "puzzles, timetables": 60, "routes": 141, "rules": 179, "theories": 95, "tunes": 191, "two pieces": 50, "undecided": 39, "waves": 91}}, "valid": {"examples": 173, "languages": {"en": 81, "es": 92}, "groups": {"arguments": 18, "calculation": 19, "drawings": 14, "drums": 2, "formulas": 10, "liars": 8, "nothing to check": 5, "orders": 9, "pictures": 6, "pieces": 18, "plot": 1, "programs": 7, "puzzles": 4, "puzzles, numbers": 5, "routes": 9, "rules": 11, "theories": 5, "tunes": 9, "two pieces": 3, "undecided": 1, "waves": 9}}, "with an error that is corrected": 493, "longest, in characters": 13656, "half are under, in characters": 4189}
+{"seed": 2028, "train": {"examples": 3268, "languages": {"en": 1650, "es": 1618}, "groups": {"arguments": 315, "calculation": 402, "drawings": 228, "drums": 49, "formulas": 169, "liars": 163, "narrowed": 39, "nothing to check": 147, "orders": 94, "pictures": 112, "pieces": 271, "plot": 57, "programs": 161, "puzzles": 124, "puzzles, numbers": 95, "puzzles, timetables": 60, "routes": 140, "rules": 180, "theories": 96, "tunes": 188, "two pieces": 51, "undecided": 39, "waves": 88}}, "valid": {"examples": 172, "languages": {"en": 80, "es": 92}, "groups": {"arguments": 15, "calculation": 18, "drawings": 12, "drums": 1, "formulas": 11, "liars": 7, "narrowed": 1, "nothing to check": 5, "orders": 6, "pictures": 8, "pieces": 17, "programs": 9, "puzzles": 6, "puzzles, numbers": 5, "routes": 10, "rules": 10, "theories": 4, "tunes": 12, "two pieces": 2, "undecided": 1, "waves": 12}}, "with an error that is corrected": 494, "longest, in characters": 13656, "half are under, in characters": 4189}
 
-real	3m1.007s
-user	10m54.758s
-sys	0m4.259s
-
-The test has questions that are in the training data. Reword them.
+real	2m34.891s
+user	9m18.689s
+sys	0m3.124s
 the version 3 test in version 1             2200 questions     0 same text     0 same wording     0 alike
 the version 3 test in version 2             3520 questions     0 same text     0 same wording     0 alike
 the version 3 test in version 3             3510 questions     0 same text     0 same wording     0 alike
-the version 3 test in the backpacks         3444 questions     0 same text     0 same wording     0 alike
+the version 3 test in the backpacks         3440 questions     0 same text     0 same wording     0 alike
 the backpacks' test in version 1            2200 questions     0 same text     0 same wording     0 alike
 the backpacks' test in version 2            3520 questions     0 same text     0 same wording     0 alike
 the backpacks' test in version 3            3510 questions     0 same text     0 same wording     0 alike
-the backpacks' test in the backpacks        3444 questions     0 same text     0 same wording     1 alike
+the backpacks' test in the backpacks        3440 questions     0 same text     0 same wording     0 alike
 
+21 9 [{'contact': 'touching', 'gap': {'unit': 'mm', 'value': 0.0}, 'parts': ['slab', 'ball']}] 2 ['The model is 2 separate solids that do not touch.']
+21 10 [{'contact': 'touching', 'gap': {'unit': 'mm', 'value': 0.0}, 'parts': ['slab', 'ball']}] 2 ['The model is 2 separate solids that do not touch.']
+23 15 [{'contact': 'touching', 'gap': {'unit': 'mm', 'value': 0.0}, 'parts': ['slab', 'ball']}] 1 []
+12 9 [{'contact': 'touching', 'gap': {'unit': 'mm', 'value': 0.0}, 'parts': ['slab', 'ball']}] 1 []
+10 8 [{'contact': 'touching', 'gap': {'unit': 'mm', 'value': 0.0}, 'parts': ['slab', 'ball']}] 1 []
+17 9 [{'contact': 'touching', 'gap': {'unit': 'mm', 'value': 0.0}, 'parts': ['slab', 'ball']}] 1 []
+25 9 [{'contact': 'touching', 'gap': {'unit': 'mm', 'value': 0.0}, 'parts': ['slab', 'ball']}] 1 []
