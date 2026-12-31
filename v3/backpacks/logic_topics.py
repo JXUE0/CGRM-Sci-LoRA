@@ -214,9 +214,9 @@ def arguments(rng: Rng, lang: str) -> dict:
 
 # --- who is lying ---------------------------------------------------------------------------------------------------------
 
-ISLES = {"en": [("knights always tell the truth and knaves always lie", "a knight", "a knave", "On an island, "), ("the blue robots always tell the truth and the red ones always lie", "blue", "red", "In a workshop "),
+ISLES = {"en": [("everyone is either a knight, whose words are all true, or a knave, whose words are all false", "a knight", "a knave", "Island puzzle: "), ("the blue robots always tell the truth and the red ones always lie", "blue", "red", "In a workshop "),
                 ("each player is a villager, who always tells the truth, or a wolf, who always lies", "a villager", "a wolf", "In a game "), ("honest people never lie and liars never tell the truth", "honest", "a liar", "In a village ")],
-         "es": [("los caballeros dicen siempre la verdad y los bribones mienten siempre", "de los caballeros", "de los bribones", "En una isla, "), ("los robots azules dicen siempre la verdad y los rojos mienten siempre", "azul", "rojo", "En un taller, "),
+         "es": [("hay caballeros, que solo dicen cosas ciertas, y bribones, que solo dicen cosas falsas", "de los caballeros", "de los bribones", "Problema de la isla: "), ("los robots azules dicen siempre la verdad y los rojos mienten siempre", "azul", "rojo", "En un taller, "),
                 ("cada jugador es del pueblo, y dice siempre la verdad, o lobo, y miente siempre", "del pueblo", "lobo", "En un juego, "), ("unas personas dicen siempre la verdad y las demás mienten siempre", "de las que dicen la verdad", "de las que mienten", "En un pueblo, ")]}
 
 
@@ -380,7 +380,7 @@ def puzzle(rng: Rng, lang: str, question: str, command: dict) -> dict:
         r = results[-1]
         found = listed([f"{k} = {v}" for k, v in r.get("solution", {}).items()], lang)
         return {"one_solution": (f"There is only one answer: {found}.", f"Solo hay una respuesta: {found}."),
-                "a_solution": (f"This works: {found}. It isn't the only answer.", f"Esto cumple: {found}. No es la única respuesta."),
+                "a_solution": (f"This works: {found}. There can be others.", f"Esto cumple: {found}. Puede haber otras."),
                 "no_solution": ("It can't be done: no assignment meets every condition.", "No se puede: ninguna asignación cumple todas las condiciones.")}[r["verdict"]][not en]
     return logic(question, command, solve_csp(command), say)
 

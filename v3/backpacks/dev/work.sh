@@ -1,6 +1,8 @@
 pip install -q numpy
 cd v3/backpacks
-python make_test.py | head -3
-time python make_train.py
+python make_train.py
+sha256sum train.jsonl valid.jsonl stats.json
+python make_train.py > /dev/null
+sha256sum train.jsonl valid.jsonl stats.json
 cd ../..
-python v3/check_overlap.py -v | head -150
+python v3/check_overlap.py | head -8

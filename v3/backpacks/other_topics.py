@@ -195,7 +195,7 @@ def solids(rng: Rng, lang: str) -> dict:
         a, h = r(14, 30), r(25, 70)
         b = a - r(5, 7)
         root, volume, size = s("subtract", children=[s("cylinder", radius=a, height=h), s("cylinder", radius=b, height=h + 2)]), cylinder(a, h) - cylinder(b, h), [2 * a, h, 2 * a]
-        what = (f"a tube {mm(h)} long, {mm(2 * a)} in outer diameter and {mm(2 * b)} in inner diameter", f"un tubo de {mm(h)} de largo, {mm(2 * a)} de diámetro exterior y {mm(2 * b)} de interior")
+        what = (f"a tube {mm(h)} long, {mm(2 * a)} in outer diameter and {mm(2 * b)} in inner diameter", f"un tubo de {mm(h)} de largo, que mide {mm(2 * a)} por fuera y {mm(2 * b)} por dentro")
     elif kind == "cone":
         a, h = r(12, 35), r(20, 70)
         root, volume, size = s("cone", radius_bottom=a, radius_top=0, height=h), cone(a, 0, h), [2 * a, h, 2 * a]
@@ -341,7 +341,7 @@ def drawings(rng: Rng, lang: str) -> dict:
         w_en, w_es = PAINT[color][:2]
         shape = {"circle": (f"a {w_en} circle of radius {a:g}", f"un círculo {w_es} de radio {number(a, 'es')}"), "square": (f"a {w_en} square with a side of {2 * a:g}", f"un cuadrado {w_es} de lado {number(2 * a, 'es')}"),
                  "rect": (f"a {w_en} rectangle {2 * half:g} wide and {a:g} high", f"un rectángulo {w_es} de {number(2 * half, 'es')} de ancho y {number(a, 'es')} de alto"),
-                 "ring": (f"a {w_en} ring of radius {a:g} and thickness 0.1", f"un anillo {w_es} de radio {number(a, 'es')} y grosor 0,1"), "triangle": (f"a {w_en} triangle pointing up, {2 * a:g} wide and {2 * a:g} high", f"un triángulo {w_es} con la punta hacia arriba, de {number(2 * a, 'es')} de ancho y {number(2 * a, 'es')} de alto")}[kind]
+                 "ring": (f"a {w_en} ring of radius {a:g} and thickness 0.1", f"un anillo {w_es} de radio {number(a, 'es')} con un trazo de 0,1"), "triangle": (f"a {w_en} triangle pointing up, {2 * a:g} wide and {2 * a:g} high", f"un triángulo {w_es} con la punta hacia arriba, de {number(2 * a, 'es')} de ancho y {number(2 * a, 'es')} de alto")}[kind]
         said.append(f"{shape[not en]} {places[not en][k - 1]}".replace("a orange", "an orange"))
         points.append([cx, cy - a, color] if kind == "ring" else [cx, cy, color])
         if kind == "ring":
@@ -402,7 +402,7 @@ def pictures(rng: Rng, lang: str) -> dict:
         wanted.append(({"circle": "circle_disc", "box": "rectangle", "ring": "ring"}[kind], TINTS[color][1]))
     question = pick(rng, "What is in the image that I'm sending you?", "Tell me the shapes and colors of the attached picture.", "I attach a drawing. What does it have, and where?", "Look at this image and describe it.", "How many shapes does my picture have?",
                     "Read the attached diagram: shapes, colors and positions.", "What color is the background of this picture?") if en else pick(rng, "¿Qué hay en la imagen que te mando?", "Dime las formas y los colores de la imagen que adjunto.", "Te adjunto un dibujo. ¿Qué tiene y dónde?",
-                    "Mira esta imagen y descríbela.", "¿Cuántas figuras tiene mi imagen?", "Lee el esquema adjunto: formas, colores y posiciones.", "¿De qué color es el fondo de esta foto?")
+                    "Mira esta imagen y descríbela.", "¿Cuántas figuras tiene mi imagen?", "Lee el esquema adjunto: formas, colores y posiciones.", "¿Qué color tiene el fondo de la foto que adjunto?")
 
     def say(results: list[dict]) -> str:
         r = results[-1]
