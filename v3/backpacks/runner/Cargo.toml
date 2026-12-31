@@ -8,7 +8,7 @@ description = "Holds a turn of CGRM-Lab with a model or with a script, for the d
 
 [dependencies]
 # The same engines as CGRM-Lab. A new one can change an answer, so it has to be a visible change here.
-cgrm = { git = "https://github.com/Xue-Studios/CGRM.git", rev = "c6b139e5f6c6390003f99df4547cb9df28f82dfe" }
+cgrm = { git = "https://github.com/Xue-Studios/CGRM.git", rev = "b195796f64deacda94a4e5d73416fc4c5bf4e1bc" }
 cgrm-figure = { git = "https://github.com/Xue-Studios/CGRM-Canvas.git", rev = "1b7cb9fd810c3dc482587e7d9da15e7000db0221", default-features = false }
 cgrm-3d = { git = "https://github.com/Xue-Studios/CGRM-3D.git", rev = "ba82f8cd079a44a0553d35448ee71d7744c34cad" }
 cgrm-audio = { git = "https://github.com/Xue-Studios/CGRM-Audio.git", rev = "edffb2542d980686aa80085fb2144af8bd2a9dde" }

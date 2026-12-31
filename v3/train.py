@@ -61,7 +61,7 @@ def main() -> None:
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--batch-size", type=int, default=1)
     ap.add_argument("--grad-accum", type=int, default=16)
-    ap.add_argument("--max-length", type=int, default=4096)
+    ap.add_argument("--max-length", type=int, default=5120)
     ap.add_argument("--max-steps", type=int, default=-1, help="stop early, to check that everything runs")
     ap.add_argument("--no-4bit", action="store_true", help="load the model whole, also without a GPU")
     args = ap.parse_args()
