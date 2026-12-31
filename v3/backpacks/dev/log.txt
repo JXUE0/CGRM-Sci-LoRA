@@ -1,224 +1,100 @@
+In 11 of them Lab asks for something else after the right commands.
+134 answers checked, and 148 commands with a fault: {'other_question': 115, 'answer': 29, 'refused': 4}
+Lab doesn't choose the backpack by itself in 28 questions:
+  audio    A drum pattern at 100 bpm: kick, hihat, snare, hihat, half a beat each.
+  audio    Two notes on bells with a one-beat rest between them: C5 for two beats, then G5 for two beats. 80 bpm.
+  audio    Toca con arpa las notas La3, Do4 y Mi4 (A3, C4, E4), medio tiempo cada una, a 110 bpm.
+  audio    Ritmo de batería a 140 bpm: bombo, silencio, caja, silencio, un tiempo cada cosa, y repite el patrón dos veces.
+  solid    How much does a steel ball 24 mm across weigh?
+  solid    A solid glass cone, 40 mm across at the base and 60 mm tall, ending in a point: volume and mass?
+  solid    Two pieces: an oak block of 60 x 20 x 60 mm on the ground and a steel cylinder of 15 mm radius and 40 mm height standing on top of it. Do they touch, and what's the total weight?
+  solid    ¿Cuánto pesa un cubo de titanio de 25 mm de lado?
+  solid    Modela un aro de ABS con forma de rosquilla: 30 mm desde el centro hasta el centro del tubo, y el tubo de 16 mm de diámetro. ¿Qué volumen tiene?
+  solid    Necesito un tubo de latón de 100 mm de largo, 20 mm de diámetro exterior y 14 mm de diámetro interior. ¿Cuánto pesa?
+  solid    Quiero imprimir en PETG cinco aletas iguales de 2 x 30 x 40 mm, separadas 10 mm entre sus centros a lo largo de x, sobre una base de 60 x 5 x 40 mm. Volumen total de la pieza.
+  solid    Dos bolas de cobre de 10 mm de radio con los centros a 26 mm uno del otro. ¿Se tocan las piezas? ¿Qué hueco queda?
+  canvas   Chart these readings with a best fit line: time 0, 2, 4, 6 s and level 1.2, 3.1, 5.2, 6.9 cm.
+  canvas   Pon en un gráfico de puntos estas medidas: masa 10, 20, 30 y 50 g; alargamiento 2.1, 3.9, 6.2 y 9.8 mm.
+  solid    What's the weight of a 12 mm radius ball made of titanium?
+  logic    Everyone who trains gets tired, and Leo isn't tired. So Leo didn't train, right?
+  canvas   Pinta un círculo rojo centrado, de radio 0.5, sobre negro.
+  solid    A bronze-colored brass rod, 6 mm in radius and 80 mm long: how heavy is it?
+  audio    Make a 350 Hz sine tone, 2 seconds long.
+  solid    Una esfera de vidrio de 36 mm de diámetro, ¿cuánto pesa la pieza?
+  logic    Hechos: Noa supervisa a Rut y Rut supervisa a Sol. Quien supervisa a alguien, o a quien lo supervisa, es su jefe. ¿De quién es jefa Noa?
+  logic    For every x and y from 0 to 2000, does `return x + y;` give at least x?
+  logic    Facts: Ari follows Bea. Whoever follows someone knows them. Does Bea know Ari?
+  solid    A steel cube of 30 mm and a copper ball of 10 mm radius share the same center, as two separate pieces. Is there a problem with that?
+  logic    Para todo x e y de 0 a 2000, ¿`return x + y;` devuelve al menos y?
+  logic    Hechos: Iván es alumno. Los profesores tienen llave. ¿Tiene llave Iván?
+  logic    Pon A, B y C en los huecos 1 y 2, todos distintos. ¿Se puede?
+  solid    Una placa de latón de 40 x 5 x 40 mm y un cilindro de latón de 5 mm de radio y 20 mm de alto, apoyado encima. ¿Hay algún choque entre las piezas?
 
-====================================================================================================
-['audio'] ['Backpacks for this question: audio', 'Round 1 of 3: the model writes its commands', 'CGRM audio answered: sound', 'The model writes the explanation', 'The answer has no numbers to compare with the engine.'] None
---- system
-You have deterministic CGRM scientific coprocessors attached.
-STRICT TURN-1 PROTOCOL:
-- NEVER do mental arithmetic, and NEVER output <res> or </res> tags (the runtime injects <res> automatically).
-- Start your Turn-1 visible output IMMEDIATELY with <cgrm>[ and end with ]</cgrm>. No prose or markdown fences before/after.
-- Between the tags goes only a JSON array of commands, each one an object with "op". Numbers are plain digits, never a formula. NEVER write there the reasoning or the answer.
-- Take every value from the question, not from the examples.
-- Keep any internal thinking brief so you emit <cgrm>[...]</cgrm> quickly.
-Available commands:
-[CGRM-Audio]
-Makes a sound and measures it. One command, with one of these forms:
-- a formula of t in seconds, for left l and right r, with duration_s: "math_code":"s = 0.4*sin(tau*440*t) + 0.4*sin(tau*444*t); l = s; r = s"
-- notes as NOTE:BEATS@VOLUME, one after the other, with the names of the question (A3 or La3): "bpm":96,"engine":"karplus","pattern":"A3:1 C4:1 ~:1 E4:2@0.7". ~ is a rest. ONLY notes that sound at the same time go in brackets, as a chord: [A3,C4,E4]:2. A beat lasts 60/bpm seconds.
-- several at once: "tracks":[{"name":"bass","engine":"fm","pattern":"A2:4"},{"name":"wind","math_code":"s = 0.2*noise(300*t,0); l = s; r = s"}]
-engine: karplus (plucked string), fm (bell, piano), subtractive (strings, bass), percussion (kick snare hihat clap tom timpani, and no notes).
-Keep the sum below 1, or all of it is turned down. A formula has only t: give every other name its value first, and end with l = ...; r = ...
-Question: Play on a piano, at 120 bpm, F4 and then E4, half a second each, and an A minor chord of 1 second at the end.
-<cgrm>[{"op":"audio","title":"Two notes and a chord","bpm":120,"engine":"fm","pattern":"F4:1 E4:1 [A3,C4,E4]:2"}]</cgrm>
-Question: Make a 3 s sound of a 200 Hz tone that grows from nothing.
-<cgrm>[{"op":"audio","title":"Growing tone","duration_s":3,"math_code":"s = 0.6*(t/3)*sin(tau*200*t); l = s; r = s"}]</cgrm>
-After the runtime replies with <res>...</res>, write your clear, well-structured scientific answer in the SAME language as the user's prompt (e.g., Spanish if asked in Spanish, English if asked in English) using ONLY the numbers and verdicts of the results, with their units. Say what "notes" says the result assumes, and pass on every WARNING.
---- user
-Play C4 and E4 on a guitar, one beat each at 120 bpm
---- assistant
-<cgrm>[{"op":"audio","title":"Two notes","bpm":120,"engine":"karplus","pattern":"C4:1 E4:1"}]</cgrm>
---- user
-Results of the CGRM engine:
-<res>[{"duration":{"unit":"s","value":2.5},"kind":"audio","last_note_ends":{"unit":"s","value":1.0},"ok":true,"other_frequencies":{"unit":"Hz","value":[1318.55,659.19,261.46,988.85]},"peak_dbfs":-10.97,"strongest_frequency":{"is":"the note of 329.6 Hz","unit":"Hz","value":329.46},"verdict":"sound","warnings":[],"wavelength_in_air":{"unit":"m","value":1.0411}}]</res>
-Now answer me in the SAME language as my question. Start with the answer itself, without repeating my question, and then add what helps to understand it (theory, equations or steps if I asked for them). Use ONLY the numbers, units and verdicts above, and don't list the ones that I didn't ask for. The results are only about the commands as you wrote them: if a command left out something of my question, say so. Do NOT emit <cgrm> or <res> tags.
---- assistant
-(later)
-====================================================================================================
-['sci', 'solid'] ['Backpacks for this question: sci, solid', 'Round 1 of 3: the model writes its commands', 'CGRM solid answered: solid', 'The model writes the explanation', 'The answer has no numbers to compare with the engine.'] None
---- system
-You have deterministic CGRM scientific coprocessors attached.
-STRICT TURN-1 PROTOCOL:
-- NEVER do mental arithmetic, and NEVER output <res> or </res> tags (the runtime injects <res> automatically).
-- Start your Turn-1 visible output IMMEDIATELY with <cgrm>[ and end with ]</cgrm>. No prose or markdown fences before/after.
-- Between the tags goes only a JSON array of commands, each one an object with "op". Numbers are plain digits, never a formula. NEVER write there the reasoning or the answer.
-- Take every value from the question, not from the examples.
-- Keep any internal thinking brief so you emit <cgrm>[...]</cgrm> quickly.
-Available commands:
-[CGRM-3D]
-Builds a solid in millimeters and measures its volume, mass, balance and collisions. The mass and the volume of a solid come from here, NEVER from eval or from a density of yours. One command:
-- one piece: "material" and "root", which is a shape or an operation
-- several that touch, fit or collide: all in the "parts" of ONE command, each with name, material and root. Solids in separate commands never meet.
-Shapes: box size [x,y,z] | sphere diameter | cylinder diameter, height | cone radius_bottom, radius_top, height | torus major_radius, minor_radius | capsule radius, height (its round ends add a radius at each side) | hex_prism radius (from the center to a flat side), height | strut from, to, radius
-y is up: the thickness of a plate is the y of its box, and a cylinder stands along y.
-Every shape has its middle at 0,0,0 until it takes translate [x,y,z] or rotate_deg [x,y,z]. A box 60 wide goes from x = -30 to x = 30, so a hole 12 from its edge is at x = 18 or -18.
-Operations, with children: union | subtract (the first minus the rest: make each hole longer than the piece, and for a hollow piece take a smaller one from inside it) | intersect | polar_array count, array_radius, axis | linear_array count, step [x,y,z] | mirror axis
-Materials: pla petg abs aluminum_6061 (aluminio) steel_304 (acero) titanium_ti64 (titanio) copper (cobre) brass (latón) carbon_fiber oak_wood (roble) glass (vidrio) water (agua) silicon
-[CGRM-Sci]
-Only for a calculation that the backpack above can't make. Bind each value, and then write the formula with its names: [{"op":"assert","s":"L","r":"v","o":145,"err":0.4,"unit":"cm"},{"op":"eval","code":"2*pi*sqrt(L/g_0)"}]
-Question: A PLA plate measures 60 x 40 mm and is 8 mm thick. It has a hole of 10 mm, 12 mm from one of its short edges. What does it weigh?
-<cgrm>[{"op":"solid","title":"Plate","material":"pla","root":{"op":"subtract","children":[{"op":"box","size":[60,8,40]},{"op":"cylinder","diameter":10,"height":20,"translate":[18,0,0]}]}}]</cgrm>
-After the runtime replies with <res>...</res>, write your clear, well-structured scientific answer in the SAME language as the user's prompt (e.g., Spanish if asked in Spanish, English if asked in English) using ONLY the numbers and verdicts of the results, with their units. Say what "notes" says the result assumes, and pass on every WARNING.
---- user
-What does a steel ball of 20 mm weigh in 3D?
---- assistant
-<cgrm>[{"op":"solid","title":"Ball","material":"steel_304","root":{"op":"sphere","diameter":20}}]</cgrm>
---- user
-Results of the CGRM engine:
-<res>[{"center_of_mass_xyz":{"unit":"mm","value":[0.0,0.0,0.0]},"closed":true,"density_g_cm3":7.93,"inertia_xyz":{"unit":"kg*m^2","value":[1.329e-6,1.329e-6,1.329e-6]},"kind":"solid","mass":{"unit":"g","value":33.22},"material":"steel_304","means":"The solid was built, and these numbers were measured on its exact shape.","ok":true,"pieces":1,"size_xyz":{"unit":"mm","value":[20.0,20.0,20.0]},"surface":{"unit":"mm^2","value":1256.0},"verdict":"solid","volume":{"unit":"cm^3","value":4.189},"volume_uncertainty_pct":0.0031,"warnings":[]}]</res>
-Now answer me in the SAME language as my question. Start with the answer itself, without repeating my question, and then add what helps to understand it (theory, equations or steps if I asked for them). Use ONLY the numbers, units and verdicts above, and don't list the ones that I didn't ask for. The results are only about the commands as you wrote them: if a command left out something of my question, say so. Do NOT emit <cgrm> or <res> tags.
---- assistant
-(later)
-====================================================================================================
-['canvas'] ['Backpacks for this question: canvas', 'Round 1 of 3: the model writes its commands', 'CGRM-Canvas drew the canvas in 7.3 ms', 'The model writes the explanation'] None
---- system
-You have deterministic CGRM scientific coprocessors attached.
-STRICT TURN-1 PROTOCOL:
-- NEVER do mental arithmetic, and NEVER output <res> or </res> tags (the runtime injects <res> automatically).
-- Start your Turn-1 visible output IMMEDIATELY with <cgrm>[ and end with ]</cgrm>. No prose or markdown fences before/after.
-- Between the tags goes only a JSON array of commands, each one an object with "op". Numbers are plain digits, never a formula. NEVER write there the reasoning or the answer.
-- Take every value from the question, not from the examples.
-- NEVER substitute ASCII art for CGRM-Canvas. 'labels' is a separate top-level JSON field on the canvas command object, NEVER inside the 'code' string.
-- Keep any internal thinking brief so you emit <cgrm>[...]</cgrm> quickly.
-Available commands:
-[CGRM-Canvas]
-- Render deterministic 16:9 float64 technical diagram or math plot: {"op":"canvas","code":"<shader DSL>","labels":[{"text":"L=1.45m","x":0.2,"y":-0.1,"color":"#5EEAD4","scale":1.0}]}
-Coords: x in [-aspect, +aspect] (aspect~1.78), y in [-1, 1]; constants pi, tau, e; any scalar asserted via CGRM-Sci is also in scope.
-Level-2 Vector/SDF primitives (return [0,1] masks): circle(x,y,cx,cy,r), ring(x,y,cx,cy,r,w), rect(x,y,cx,cy,hw,hh), ellipse(x,y,cx,cy,rx,ry), line(x,y,x1,y1,x2,y2,w), arrow(x,y,x1,y1,x2,y2,w), tri(x,y,x1,y1,x2,y2,x3,y3), grid(x,y,step,w), axes(x,y,w).
-Math & procedural helpers: noise(x,y), fbm(x,y), sqrt, sin, cos, tan, exp, log, abs, min, max, atan2, hypot, mod, fract, clamp, smoothstep, mix.
-Optional 'labels' array stamps crisp deterministic text/scientific symbols (±, π, °, µ, Ω, τ, Δ, λ, →, ², ³, √) at normalized (x,y) coordinates.
-Give every name its value before you use it, and end with the color: r = ...; g = ...; b = ... all three, in [0,1], separated by ';'. A radius is rad, never r. Keep code concise (<= 36 statements).
-Example (canvas): <cgrm>[{"op":"canvas","code":"rad=hypot(x,y); sun=circle(x,y,0,0,0.16); o1=ring(x,y,0,0,0.38,0.008); p1=circle(x,y,0.38,0,0.05); r=clamp(sun+0.25*o1+0.9*p1,0,1); g=clamp(0.78*sun+0.35*o1+0.55*p1,0,1); b=clamp(0.18*sun+0.6*o1+0.95*p1,0,1)","labels":[{"text":"Sun","x":0,"y":-0.25,"color":"#FDE047","scale":1.0}]}]</cgrm>
-After the runtime replies with <res>...</res>, write your clear, well-structured scientific answer in the SAME language as the user's prompt (e.g., Spanish if asked in Spanish, English if asked in English) using ONLY the numbers and verdicts of the results, with their units. Say what "notes" says the result assumes, and pass on every WARNING.
---- user
-Draw a red circle on black
---- assistant
-<cgrm>[{"op":"canvas","code":"m=circle(x,y,0,0,0.5); r=m; g=0; b=0"}]</cgrm>
---- user
-Results of the CGRM engine:
-<res>[{"kind":"canvas","ok":true}]</res>
-Now answer me in the SAME language as my question. Start with the answer itself, without repeating my question, and then add what helps to understand it (theory, equations or steps if I asked for them). Use ONLY the numbers, units and verdicts above, and don't list the ones that I didn't ask for. The results are only about the commands as you wrote them: if a command left out something of my question, say so. Do NOT emit <cgrm> or <res> tags.
---- assistant
-(later)
-====================================================================================================
-['sci'] ['Backpacks for this question: sci, canvas, logic, audio, solid, picture', 'Round 1 of 3: the model writes its commands', 'CGRM-Sci calculated a scalar result', 'No command made the drawing, so Lab asks the model for it', 'Round 2 of 3: the model writes its commands', 'Model emitted <cgrm>[]</cgrm> — switching to direct answer.', 'The model writes the explanation', 'The answer has no numbers to compare with the engine.'] None
---- system
-You have deterministic CGRM scientific coprocessors attached.
-STRICT TURN-1 PROTOCOL:
-- NEVER do mental arithmetic, and NEVER output <res> or </res> tags (the runtime injects <res> automatically).
-- Start your Turn-1 visible output IMMEDIATELY with <cgrm>[ and end with ]</cgrm>. No prose or markdown fences before/after.
-- Between the tags goes only a JSON array of commands, each one an object with "op". Numbers are plain digits, never a formula. NEVER write there the reasoning or the answer.
-- Take every value from the question, not from the examples.
-- NEVER substitute ASCII art for CGRM-Canvas. 'labels' is a separate top-level JSON field on the canvas command object, NEVER inside the 'code' string.
-- Keep any internal thinking brief so you emit <cgrm>[...]</cgrm> quickly.
-Available commands:
-[CGRM-Logic]
-Checks true/false statements exactly. Not for algebra or calculus.
-- Name each statement with letters and _ taken from the question, always written the same way. Operators: ! && || ^ -> <->
-- A statement and its opposite are ONE name: if down is that it is down, then that it is up is !down.
-- Write only what the question gives. NEVER add the answer as a premise, and NEVER write the verdict yourself.
-- entails: does a conclusion follow from what is given
-- sat: find who is lying, or a case where everything holds. X says S is (X <-> (S)), one for each that speaks, joined with &&
-- is a formula always true: {"op":"tautology","formula":"(p -> q) || (q -> p)"}
-- are two conditions the same. Copy each one as the question writes it, even if it looks wrong: {"op":"equivalent","lhs":"(a && b) || (a && c)","rhs":"a && (b || c)"}
-- place whole numbers under conditions, with the possible values of each variable. The variables are the people or things, and the values are their places. Use == != < <= > >= + - * abs(): {"op":"csp","variables":{"Rosa":[1,2,3,4],"Tom":[1,2,3,4],"Ivo":[1,2,3,4]},"all_different":[["Rosa","Tom","Ivo"]],"constraints":["Tom < Rosa","Ivo == Rosa + 2"]}
-- what follows from facts and rules. Names in lower case, variables X, Y, ? for the unknown. No negation or comparisons, and one rule for each case: {"op":"deduce","facts":["manages(bruno, carla)","manages(carla, diego)"],"rules":["above(X, Y) :- manages(X, Y)","above(X, Z) :- manages(X, Y), above(Y, Z)"],"query":"above(?, diego)"}
-- shortest route, with start and end. An edge is [from, to, length]: {"op":"graph","edges":[["P","Q",3],["Q","R",2],["P","R",7]],"directed":false,"start":"P","end":"R"}
-- an order, or the cycle that makes it impossible. An edge is [what comes first, what comes after], with no start or end: {"op":"graph","edges":[["walls","roof"],["base","walls"]],"directed":true}
-- axioms, and the theorems that should follow from them, in order: {"op":"theory","axioms":["a -> b","b -> c"],"lemmas":["a -> c"],"theorems":["!c -> !a"]}
-- does a small whole-number program keep its promises for every input in a range. Use old_x and result in ensures. Even is result % 2 == 0: {"op":"hoare","inputs":{"n":[1,20]},"program":"let k = n - 1; if (k > 9) { k = 9; } return k;","ensures":["result <= 9","result < old_n"]}
-[CGRM-Audio]
-Makes a sound and measures it. One command, with one of these forms:
-- a formula of t in seconds, for left l and right r, with duration_s: "math_code":"s = 0.4*sin(tau*440*t) + 0.4*sin(tau*444*t); l = s; r = s"
-- notes as NOTE:BEATS@VOLUME, one after the other, with the names of the question (A3 or La3): "bpm":96,"engine":"karplus","pattern":"A3:1 C4:1 ~:1 E4:2@0.7". ~ is a rest. ONLY notes that sound at the same time go in brackets, as a chord: [A3,C4,E4]:2. A beat lasts 60/bpm seconds.
-- several at once: "tracks":[{"name":"bass","engine":"fm","pattern":"A2:4"},{"name":"wind","math_code":"s = 0.2*noise(300*t,0); l = s; r = s"}]
-engine: karplus (plucked string), fm (bell, piano), subtractive (strings, bass), percussion (kick snare hihat clap tom timpani, and no notes).
-Keep the sum below 1, or all of it is turned down. A formula has only t: give every other name its value first, and end with l = ...; r = ...
-[CGRM-3D]
-Builds a solid in millimeters and measures its volume, mass, balance and collisions. The mass and the volume of a solid come from here, NEVER from eval or from a density of yours. One command:
-- one piece: "material" and "root", which is a shape or an operation
-- several that touch, fit or collide: all in the "parts" of ONE command, each with name, material and root. Solids in separate commands never meet.
-Shapes: box size [x,y,z] | sphere diameter | cylinder diameter, height | cone radius_bottom, radius_top, height | torus major_radius, minor_radius | capsule radius, height (its round ends add a radius at each side) | hex_prism radius (from the center to a flat side), height | strut from, to, radius
-y is up: the thickness of a plate is the y of its box, and a cylinder stands along y.
-Every shape has its middle at 0,0,0 until it takes translate [x,y,z] or rotate_deg [x,y,z]. A box 60 wide goes from x = -30 to x = 30, so a hole 12 from its edge is at x = 18 or -18.
-Operations, with children: union | subtract (the first minus the rest: make each hole longer than the piece, and for a hollow piece take a smaller one from inside it) | intersect | polar_array count, array_radius, axis | linear_array count, step [x,y,z] | mirror axis
-Materials: pla petg abs aluminum_6061 (aluminio) steel_304 (acero) titanium_ti64 (titanio) copper (cobre) brass (latón) carbon_fiber oak_wood (roble) glass (vidrio) water (agua) silicon
-[CGRM-Inverse]
-Reads a picture that comes with the question. You can't ask for one: when there is one, it is already read in <picture>.
-[CGRM-Sci]
-- Bind value with SI unit & optional error: {"op":"assert","s":"L","r":"v","o":145,"err":0.4,"unit":"cm"}
-- Evaluate in exact float64/SI: {"op":"eval","code":"2*pi*sqrt(L/g_0)"}
-- Names are case-sensitive: M and m are two variables. Write each name exactly as you declared it.
-- degC and K are absolute temperatures. For a change in temperature use delta_degC or delta_K.
-Built-in SI constants (read-only): pi, c_0, h_planck, hbar, k_B, N_A, R_gas, e_charge, G_grav, g_0, m_e, m_p, eps_0, mu_0, sigma_sb. Built-in functions: molar_mass(N2), solve(expr,var,x0), integrate(expr,var,a,b), sqrt, exp, log (natural), log10, sin, cos, tan, asin, acos, atan, atan2(y,x), sinh, cosh, tanh, gamma, erf, abs, min, max. Angles are in radians.
-Declare each quantity of the question with assert, then write one eval with its formula for each result that it asks for.
-- Copy numbers and units as the question gives them. CGRM converts them, so NEVER write a conversion factor such as 1000, 60 or 3600.
-- "err" only when the question gives an uncertainty. CGRM adds the uncertainty to every result, so NEVER write a formula for it.
-- "unit" only when the question gives one. Leave it out for plain numbers, counts and money.
-- Write the calculation even when the units do not match. CGRM refuses it with the reason.
-- A name has letters, digits and _, so write T_half and not t1/2. Powers are **, and ^ is the bitwise xor.
-[CGRM-Canvas]
-- Render deterministic 16:9 float64 technical diagram or math plot: {"op":"canvas","code":"<shader DSL>","labels":[{"text":"L=1.45m","x":0.2,"y":-0.1,"color":"#5EEAD4","scale":1.0}]}
-Coords: x in [-aspect, +aspect] (aspect~1.78), y in [-1, 1]; constants pi, tau, e; any scalar asserted via CGRM-Sci is also in scope.
-Level-2 Vector/SDF primitives (return [0,1] masks): circle(x,y,cx,cy,r), ring(x,y,cx,cy,r,w), rect(x,y,cx,cy,hw,hh), ellipse(x,y,cx,cy,rx,ry), line(x,y,x1,y1,x2,y2,w), arrow(x,y,x1,y1,x2,y2,w), tri(x,y,x1,y1,x2,y2,x3,y3), grid(x,y,step,w), axes(x,y,w).
-Math & procedural helpers: noise(x,y), fbm(x,y), sqrt, sin, cos, tan, exp, log, abs, min, max, atan2, hypot, mod, fract, clamp, smoothstep, mix.
-Optional 'labels' array stamps crisp deterministic text/scientific symbols (±, π, °, µ, Ω, τ, Δ, λ, →, ², ³, √) at normalized (x,y) coordinates.
-Give every name its value before you use it, and end with the color: r = ...; g = ...; b = ... all three, in [0,1], separated by ';'. A radius is rad, never r. Keep code concise (<= 36 statements).
-Question: Every pilot has a licence. Omar has no licence. Does it follow that Omar is not a pilot?
-<cgrm>[{"op":"entails","premises":["pilot -> licence","!licence"],"conclusion":"!pilot"}]</cgrm>
-Question: Knights tell the truth and knaves lie. P says: at least one of us is a knave. Q says: P is not a knight. What are P and Q?
-<cgrm>[{"op":"sat","formula":"(P <-> (!P || !Q)) && (Q <-> !P)"}]</cgrm>
-Question: Play on a piano, at 120 bpm, F4 and then E4, half a second each, and an A minor chord of 1 second at the end.
-<cgrm>[{"op":"audio","title":"Two notes and a chord","bpm":120,"engine":"fm","pattern":"F4:1 E4:1 [A3,C4,E4]:2"}]</cgrm>
-Question: Make a 3 s sound of a 200 Hz tone that grows from nothing.
-<cgrm>[{"op":"audio","title":"Growing tone","duration_s":3,"math_code":"s = 0.6*(t/3)*sin(tau*200*t); l = s; r = s"}]</cgrm>
-Question: A PLA plate measures 60 x 40 mm and is 8 mm thick. It has a hole of 10 mm, 12 mm from one of its short edges. What does it weigh?
-<cgrm>[{"op":"solid","title":"Plate","material":"pla","root":{"op":"subtract","children":[{"op":"box","size":[60,8,40]},{"op":"cylinder","diameter":10,"height":20,"translate":[18,0,0]}]}}]</cgrm>
-Example (math): <cgrm>[{"op":"assert","s":"L","r":"v","o":145,"err":0.4,"unit":"cm"},{"op":"eval","code":"2*pi*sqrt(L/g_0)"}]</cgrm>
-Question: A block of 20 +/- 0.5 g takes up 8 +/- 0.1 cm^3. Find its density in kg/m^3.
-<cgrm>[{"op":"assert","s":"m","r":"v","o":20,"err":0.5,"unit":"g"},{"op":"assert","s":"V","r":"v","o":8,"err":0.1,"unit":"cm^3"},{"op":"eval","code":"m/V"}]</cgrm>
-Question: A colony of 90 cells triples every 40 min. How many cells are there after 2 h?
-<cgrm>[{"op":"assert","s":"N0","r":"v","o":90},{"op":"assert","s":"step","r":"v","o":40,"unit":"min"},{"op":"assert","s":"t","r":"v","o":2,"unit":"h"},{"op":"eval","code":"N0*3**(t/step)"}]</cgrm>
-Example (canvas): <cgrm>[{"op":"canvas","code":"rad=hypot(x,y); sun=circle(x,y,0,0,0.16); o1=ring(x,y,0,0,0.38,0.008); p1=circle(x,y,0.38,0,0.05); r=clamp(sun+0.25*o1+0.9*p1,0,1); g=clamp(0.78*sun+0.35*o1+0.55*p1,0,1); b=clamp(0.18*sun+0.6*o1+0.95*p1,0,1)","labels":[{"text":"Sun","x":0,"y":-0.25,"color":"#FDE047","scale":1.0}]}]</cgrm>
-After the runtime replies with <res>...</res>, write your clear, well-structured scientific answer in the SAME language as the user's prompt (e.g., Spanish if asked in Spanish, English if asked in English) using ONLY the numbers and verdicts of the results, with their units. Say what "notes" says the result assumes, and pass on every WARNING.
---- user
-What is 3 m times 4 m?
---- assistant
-<cgrm>[{"op":"eval","code":"3*4"}]</cgrm>
---- user
-<res>[{"kind":"scalar","ok":true,"value":12.0}]</res>
-If my question also asks for a drawing, no command has made it yet: send it now in <cgrm>[...]</cgrm> and STOP. If it doesn't, write only <cgrm>[]</cgrm>.
---- assistant
-<cgrm>[]</cgrm>
---- user
-Then write the answer now, in the SAME language as my question, with the results above if there are any. Do NOT emit tags or commands.
---- assistant
-(later)
-====================================================================================================
-['logic'] ['Backpacks for this question: logic', 'Round 1 of 3: the model writes its commands', 'CGRM logic answered: always_true', 'The model writes the explanation', 'The answer has no numbers to compare with the engine.'] None
---- system
-You have deterministic CGRM scientific coprocessors attached.
-STRICT TURN-1 PROTOCOL:
-- NEVER do mental arithmetic, and NEVER output <res> or </res> tags (the runtime injects <res> automatically).
-- Start your Turn-1 visible output IMMEDIATELY with <cgrm>[ and end with ]</cgrm>. No prose or markdown fences before/after.
-- Between the tags goes only a JSON array of commands, each one an object with "op". Numbers are plain digits, never a formula. NEVER write there the reasoning or the answer.
-- Take every value from the question, not from the examples.
-- Keep any internal thinking brief so you emit <cgrm>[...]</cgrm> quickly.
-Available commands:
-[CGRM-Logic]
-Checks true/false statements exactly. Not for algebra or calculus.
-- Name each statement with letters and _ taken from the question, always written the same way. Operators: ! && || ^ -> <->
-- A statement and its opposite are ONE name: if down is that it is down, then that it is up is !down.
-- Write only what the question gives. NEVER add the answer as a premise, and NEVER write the verdict yourself.
-- tautology: is a formula always true
-Question: Is it always true that p gives q or q gives p?
-<cgrm>[{"op":"tautology","formula":"(p -> q) || (q -> p)"}]</cgrm>
-After the runtime replies with <res>...</res>, write your clear, well-structured scientific answer in the SAME language as the user's prompt (e.g., Spanish if asked in Spanish, English if asked in English) using ONLY the numbers and verdicts of the results, with their units. Say what "notes" says the result assumes, and pass on every WARNING.
---- user
-Is it always true that p or not p?
---- assistant
-<cgrm>[{"op":"tautology","formula":"p || !p"}]</cgrm>
---- user
-Results of the CGRM engine:
-<res>[{"kind":"logic","means":"It is true in every case.","notes":["Checked as written in the command. Whether the command says the same as the question is not checked."],"ok":true,"verdict":"always_true"}]</res>
-Now answer me in the SAME language as my question. Start with the answer itself, without repeating my question, and then add what helps to understand it (theory, equations or steps if I asked for them). Use ONLY the numbers, units and verdicts above, and don't list the ones that I didn't ask for. The results are only about the commands as you wrote them: if a command left out something of my question, say so. Do NOT emit <cgrm> or <res> tags.
---- assistant
-(later)
+2 faults:
+b073: A solid glass cone, 40 mm across at the base and 60 mm tall, ending in
+    [['The files cut a corner or a tip short: they measure 59.32 mm along y, and the shape 60.00 mm. Raise resolution (now 76, up to 256).']]
+b074: Design a brass hexagonal bar, 8 mm from the center to each flat side a
+    [['The files cut a corner or a tip short: they measure 18.25 mm along x, and the shape 18.47 mm. Raise resolution (now 76, up to 256).']]
+
+real	0m17.457s
+user	1m4.882s
+sys	0m1.160s
+1 of 1282 of 1283 of 1284 of 1285 of 1286 of 1287 of 1288 of 1289 of 12810 of 12811 of 12812 of 12813 of 12814 of 12815 of 12816 of 12817 of 12818 of 12819 of 12820 of 12821 of 12822 of 12823 of 12824 of 12825 of 12826 of 12827 of 12828 of 12829 of 12830 of 12831 of 12832 of 12833 of 12834 of 12835 of 12836 of 12837 of 12838 of 12839 of 12840 of 12841 of 12842 of 12843 of 12844 of 12845 of 12846 of 12847 of 12848 of 12849 of 12850 of 12851 of 12852 of 12853 of 12854 of 12855 of 12856 of 12857 of 12858 of 12859 of 12860 of 12861 of 12862 of 12863 of 12864 of 12865 of 12866 of 12867 of 12868 of 12869 of 12870 of 12871 of 12872 of 12873 of 12874 of 12875 of 12876 of 12877 of 12878 of 12879 of 12880 of 12881 of 12882 of 12883 of 12884 of 12885 of 12886 of 12887 of 12888 of 12889 of 12890 of 12891 of 12892 of 12893 of 12894 of 12895 of 12896 of 12897 of 12898 of 12899 of 128100 of 128101 of 128102 of 128103 of 128104 of 128105 of 128106 of 128107 of 128108 of 128109 of 128110 of 128111 of 128112 of 128113 of 128114 of 128115 of 128116 of 128117 of 128118 of 128119 of 128120 of 128121 of 128122 of 128123 of 128124 of 128125 of 128126 of 128127 of 128128 of 128
+knows
+
+Does it follow?                  10 of  10  100%
+Who is lying                      7 of   7  100%
+Always true, or the same          7 of   7  100%
+Puzzles with conditions           9 of   9  100%
+Facts and rules                   7 of   7  100%
+Routes and orders                 8 of   8  100%
+Axioms and theorems               4 of   4  100%
+Small programs                    5 of   5  100%
+Sound                            12 of  12  100%
+3D pieces                         0 of  13    0%
+Drawings                          8 of   8  100%
+Attached pictures                 0 of   4    0%
+Choosing, every card in view     15 of  16   94%
+Correcting a command              6 of   8   75%
+Saying what came out              0 of  10    0%
+
+In English                       54 of  70   77%
+In Spanish                       44 of  58   76%
+All                              98 of 128   77%
+
+ 19  asked another backpack
+ 10  the reply doesn't say what the engine found
+  1  wrote no commands
+
+Every reply is in ../../../../../../../tmp/tmpdd4uhkr5/replies.jsonl
+Traceback (most recent call last):
+  File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/test_lab.py", line 57, in <module>
+    main()
+  File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/test_lab.py", line 49, in main
+    assert e["verdict"] == ("words" if e["group"] in ("explaining", "pictures") else "right"), e
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'id': 'b070', 'group': 'solids', 'lang': 'en', 'verdict': 'other_tool', 'said': [['<cgrm>[{"op":"model3d","material":"steel_304","root":{"op":"sphere","radius":12}}]</cgrm>', 23], ['<cgrm>[{"op":"model3d","material":"steel_304","root":{"op":"sphere","radius":12}}]</cgrm>', 23], ['<cgrm>[{"op":"model3d","material":"steel_304","root":{"op":"sphere","radius":12}}]</cgrm>', 23], ['<cgrm>[{"op":"model3d","material":"steel_304","root":{"op":"sphere","radius":12}}]</cgrm>', 23]], 'log': ['Backpacks for this question: sci, solid', 'Round 1 of 3: the model writes its commands', 'The engine refused a command in round 1, so the model corrects it', 'Round 2 of 3: the model writes its commands', 'The engine refused a command in round 2, so the model corrects it', 'Round 3 of 3: the model writes its commands', 'The model writes the explanation'], 'results': [[{'code': 'ERR_UNSUPPORTED_OP', 'error': "There is no operation 'model3d' here. The operations are: assert, eval, query, state, solid.", 'hint': 'A function such as mean or sqrt goes in the code of an eval: {"op":"eval","code":"mean(m)"}.', 'ok': False}], [{'code': 'ERR_UNSUPPORTED_OP', 'error': "There is no operation 'model3d' here. The operations are: assert, eval, query, state, solid.", 'hint': 'A function such as mean or sqrt goes in the code of an eval: {"op":"eval","code":"mean(m)"}.', 'ok': False}], [{'code': 'ERR_UNSUPPORTED_OP', 'error': "There is no operation 'model3d' here. The operations are: assert, eval, query, state, solid.", 'hint': 'A function such as mean or sqrt goes in the code of an eval: {"op":"eval","code":"mean(m)"}.', 'ok': False}]]}
+
+real	0m1.848s
+user	0m5.323s
+sys	0m0.924s
+Traceback (most recent call last):
+  File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/make_train.py", line 254, in <module>
+    main()
+  File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/make_train.py", line 225, in main
+    rows.append(row(item, answer))
+                ^^^^^^^^^^^^^^^^^
+TypeError: row() missing 1 required positional argument: 'results'
+
+real	2m59.579s
+user	10m53.436s
+sys	0m4.310s
+the version 3 test in version 1             2200 questions     0 same text     0 same wording     0 alike
+the version 3 test in version 2             3520 questions     0 same text     0 same wording     0 alike
+the version 3 test in version 3             3510 questions     0 same text     0 same wording     0 alike
+the version 3 test in the backpacks         3378 questions     0 same text     0 same wording     0 alike
+the backpacks' test in version 1            2200 questions     0 same text     0 same wording     0 alike
+the backpacks' test in version 2            3520 questions     0 same text     0 same wording     0 alike
+the backpacks' test in version 3            3510 questions     0 same text     0 same wording     0 alike
+the backpacks' test in the backpacks        3378 questions     0 same text     0 same wording     0 alike
+
