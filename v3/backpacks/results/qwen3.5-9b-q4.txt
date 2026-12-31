@@ -1,0 +1,31 @@
+qwen3.5-9b-q4
+
+Does it follow?                   0 of  10    0%
+Who is lying                      0 of   7    0%
+Always true, or the same          1 of   7   14%
+Puzzles with conditions           3 of   9   33%
+Facts and rules                   5 of   7   71%
+Routes and orders                 3 of   8   38%
+Axioms and theorems               1 of   4   25%
+Small programs                    5 of   5  100%
+Sound                             5 of  12   42%
+3D pieces                         6 of  13   46%
+Drawings                          1 of   8   12%
+Attached pictures                 4 of   4  100%
+Choosing, every card in view     11 of  16   69%
+Correcting a command              8 of   8  100%
+Saying what came out              9 of  10   90%
+
+In English                       34 of  70   49%
+In Spanish                       28 of  58   48%
+All                              62 of 128   48%
+
+ 40  commands that can't be read
+ 14  accepted, but it isn't what the question says
+  5  the engine refused the command
+  3  asked another backpack
+  2  wrote commands where there is nothing to check
+  1  another answer
+  1  the reply doesn't say what the engine found
+
+Every reply is in /home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/results/qwen3.5-9b-q4.jsonl
