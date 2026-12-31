@@ -21,7 +21,6 @@ jobs:
         with: { path: lora }
       - run: |
           git clone -q https://github.com/Xue-Studios/CGRM-Lab && cd CGRM-Lab
-          git fetch -q origin 27d0976fc2c3b0ad5f2ec5a6ed7a9e2b3b3ab0b2 2>/dev/null || true
           git checkout -q 27d0976
       - uses: actions/cache@v4
         with:

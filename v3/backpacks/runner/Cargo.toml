@@ -15,6 +15,7 @@ cgrm-logic = { git = "https://github.com/Xue-Studios/CGRM-Logic.git", rev = "af6
 cgrm-audio = { git = "https://github.com/Xue-Studios/CGRM-Audio.git", rev = "214966435346fcc5b3a4b913f390bad0492798b2" }
 cgrm-3d = { git = "https://github.com/Xue-Studios/CGRM-3D.git", rev = "e454e2d9446b951e69934cf4e47d67d9b6147990" }
 cgrm-inverse = { git = "https://github.com/Xue-Studios/CGRM-Inverse.git", rev = "0c830d033389417a96490694e628618e307124b7" }
+png = "0.17"
 rayon = "1.10"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
