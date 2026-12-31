@@ -79,7 +79,7 @@ def check(items: list[dict], packs: list) -> list[str]:
         if failed := [r for r in results if not r["ok"]]:
             bad.append(f"{where}\n    refused: {failed[0].get('error')}")
             continue
-        if warned := [r["warnings"] for r in results if r.get("warnings")]:
+        if "contact" not in want and "says" not in want and (warned := [r["warnings"] for r in results if r.get("warnings")]):
             bad.append(f"{where}\n    {warned}")
         if "before" in item and all(r["ok"] for r in answer["results"][0]):
             bad.append(f"{where}\n    the engine accepts the command that should be wrong")

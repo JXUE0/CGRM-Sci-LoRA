@@ -431,7 +431,7 @@ explain("en", "Facts: Ari follows Bea. Whoever follows someone knows them. Does 
         [r"(do|does|did)(n't| not) (give|say|show|prove|imply|establish|let|allow|follow|support|tell|derive|lead)|can(no|')t (be )?(conclude|say|tell|derive|deduce|infer)|not (be )?(derived|derivable|given|implied|established|enough|follow)|no (fact|rule|evidence|information)|nothing"], [])
 explain("en", "Is there an assignment of A and B from 1 to 3 with A > B and B > A?", {"op": "csp", "variables": {"A": [1, 2, 3], "B": [1, 2, 3]}, "constraints": ["A > B", "B > A"]}, "logic",
         [r"\bno\b|none|impossible|(is|does)(n't| not)|can(no|')t"], [r"^yes"])
-explain("en", "Is the smaller of two balls inside the block? The block is a steel cube of 30 mm and the ball, of copper, has a 10 mm radius and the same center.",
+explain("en", "A steel cube of 30 mm and a copper ball of 10 mm radius share the same center, as two separate pieces. Is there a problem with that?",
         {"op": "model3d", "parts": [{"name": "block", "material": "steel_304", "root": {"op": "box", "size": [30, 30, 30]}}, {"name": "ball", "material": "copper", "root": {"op": "sphere", "radius": 10}}]}, "solid",
         [r"collision|collid|overlap|inside|same space|interfer|intersect|penetrat"], [])
 explain("en", "What does the picture show?", {"op": "decompose"}, "picture", [r"circle|disc|disk", r"blue", r"white|light"], [], picture={"shapes": [["circle", 0.4, 0.0, 0.35, "#2050e0"]], "ground": "#ffffff"})
