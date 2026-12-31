@@ -14,9 +14,9 @@ tags:
 
 # CGRM-Sci-Dataset: science questions written as CGRM commands
 
-2,200 questions in English, 2,000 for training and 200 for testing. Each one has the commands that answer it, the result that [CGRM](https://github.com/JXUE0/CGRM) calculated and a short final answer.
+2,200 questions in English, 2,000 for training and 200 for testing. Each one has the commands that answer it, the result that [CGRM](https://github.com/Xue-Studios/CGRM) calculated and a short final answer.
 
-It trained [CGRM-Sci-LoRA](https://huggingface.co/XueStudios/CGRM-Sci-LoRA). The program that makes it is in the [repository](https://github.com/JXUE0/CGRM-Sci-LoRA).
+It trained [CGRM-Sci-LoRA](https://huggingface.co/XueStudios/CGRM-Sci-LoRA). The program that makes it is in the [repository](https://github.com/Xue-Studios/CGRM-Sci-LoRA).
 
 ## What it covers
 
