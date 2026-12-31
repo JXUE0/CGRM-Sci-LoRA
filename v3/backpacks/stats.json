@@ -1,0 +1,72 @@
+{
+  "seed": 2028,
+  "train": {
+    "examples": 5941,
+    "languages": {
+      "en": 2993,
+      "es": 2948
+    },
+    "groups": {
+      "arguments": 314,
+      "calculation": 2595,
+      "drawings": 227,
+      "drums": 49,
+      "formulas": 171,
+      "liars": 162,
+      "narrowed": 37,
+      "no answer exists": 320,
+      "nothing to check": 306,
+      "orders": 95,
+      "pictures": 117,
+      "pieces": 269,
+      "plot": 54,
+      "programs": 151,
+      "puzzles": 122,
+      "puzzles, numbers": 97,
+      "puzzles, timetables": 56,
+      "routes": 144,
+      "rules": 181,
+      "theories": 97,
+      "tunes": 190,
+      "two pieces": 51,
+      "undecided": 39,
+      "waves": 97
+    }
+  },
+  "valid": {
+    "examples": 313,
+    "languages": {
+      "en": 159,
+      "es": 154
+    },
+    "groups": {
+      "arguments": 16,
+      "calculation": 135,
+      "drawings": 13,
+      "drums": 1,
+      "formulas": 9,
+      "liars": 8,
+      "narrowed": 3,
+      "no answer exists": 16,
+      "nothing to check": 14,
+      "orders": 5,
+      "pictures": 3,
+      "pieces": 19,
+      "plot": 3,
+      "programs": 19,
+      "puzzles": 8,
+      "puzzles, numbers": 3,
+      "puzzles, timetables": 4,
+      "routes": 6,
+      "rules": 9,
+      "theories": 3,
+      "tunes": 10,
+      "two pieces": 2,
+      "undecided": 1,
+      "waves": 3
+    }
+  },
+  "with an error that is corrected": 494,
+  "longest, in characters": 13656,
+  "half are under, in characters": 4169
+}

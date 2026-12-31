@@ -1,0 +1,32 @@
+qwen2.5-3b-instruct-q4
+
+Does it follow?                   0 of  10    0%
+Who is lying                      0 of   7    0%
+Always true, or the same          0 of   7    0%
+Puzzles with conditions           4 of   9   44%
+Facts and rules                   0 of   7    0%
+Routes and orders                 4 of   8   50%
+Axioms and theorems               0 of   4    0%
+Small programs                    3 of   5   60%
+Sound                             4 of  12   33%
+3D pieces                         6 of  13   46%
+Drawings                          0 of   8    0%
+Plots of data and curves          4 of   4  100%
+Attached pictures                 2 of   6   33%
+Choosing, every card in view      9 of  16   56%
+Correcting a command              5 of   8   62%
+Saying what came out              5 of  10   50%
+
+In English                       29 of  73   40%
+In Spanish                       17 of  61   28%
+All                              46 of 134   34%
+
+ 39  wrote no commands
+ 21  accepted, but it isn't what the question says
+ 10  the engine refused the command
+  9  the reply doesn't say what the engine found
+  7  another answer
+  1  asked another backpack
+  1  wrote commands where there is nothing to check
+
+Every reply is in v3/backpacks/results/qwen2.5-3b-instruct-q4.jsonl

@@ -4,8 +4,10 @@
  *     node v3/evaluate.mjs --cgrm-repo ../CGRM --url http://localhost:1337/v1 --model NAME --prompt web
  *
  * --prompt web     the website's instructions, with worked examples and one second try. Best for a model with no adapter.
- * --prompt proxy   what `cgrm proxy` sends. The version 3 data have it, so use it for that adapter.
+ * --prompt proxy   what `cgrm proxy` sends, as the data of this folder have it.
  * --prompt v1, v2  the instructions of the older adapters, taken from their data.
+ *
+ * To ask them with the instructions of CGRM-Lab, as the adapter is trained: backpacks/evaluate.py --calculations.
  *
  * Other options: --every 8 asks one question of each 8, --parallel 4 asks several at a time, --no-think turns off the
  * reasoning of models that have it, --out FILE says where to save the replies, --again grades the saved ones without

@@ -1,12 +1,12 @@
 {
   "seed": 2027,
-  "topics": 190,
+  "topics": 193,
   "train": {
-    "examples": 3268,
-    "wordings": 1070,
+    "examples": 3318,
+    "wordings": 1088,
     "languages": {
-      "en": 1660,
-      "es": 1608
+      "en": 1681,
+      "es": 1637
     },
     "groups": {
       "bits and hex": 84,
@@ -17,23 +17,23 @@
       "growth and decay": 132,
       "heat and fluids": 219,
       "motion and energy": 384,
-      "no calculation": 160,
+      "no calculation": 168,
       "plain math": 312,
       "plot": 84,
       "refusal": 336,
       "statistical tests": 84,
       "summaries of data": 183,
-      "uncertainty": 204,
+      "uncertainty": 246,
       "waves and quanta": 195,
       "yes or no": 63
     }
   },
   "valid": {
-    "examples": 200,
-    "wordings": 72,
+    "examples": 192,
+    "wordings": 68,
     "languages": {
       "en": 78,
-      "es": 122
+      "es": 114
     },
     "groups": {
       "bits and hex": 6,
@@ -44,7 +44,7 @@
       "growth and decay": 12,
       "heat and fluids": 15,
       "motion and energy": 12,
-      "no calculation": 32,
+      "no calculation": 24,
       "plain math": 12,
       "plot": 6,
       "refusal": 12,

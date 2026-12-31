@@ -120,7 +120,9 @@ To train it, open [`CGRM_Unified_LoRA_v2_Colab.ipynb`](CGRM_Unified_LoRA_v2_Cola
 <details>
 <summary><strong>A third version, ready to train</strong></summary>
 
-[`v3/`](v3/README.md) has new data and a test of 160 questions that no training data contain. Version 1 gets 33 of the 154 without plots. Nobody has trained version 3 yet.
+[`v3/`](v3/README.md) has new data and a test of 160 questions that no training data contain. Version 1 gets 33 of the 154 without plots.
+
+[`v3/backpacks/`](v3/backpacks/README.md) teaches a model to use the backpacks of [CGRM-Lab](https://github.com/Xue-Studios/CGRM-Lab): calculations, logic, sound, 3D pieces, drawings and pictures. It has 5,941 examples and a second test, of 134 questions. Nobody has trained version 3 yet.
 
 </details>
 

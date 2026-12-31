@@ -129,7 +129,7 @@ calc(g, "es", "Dime la masa molar del sulfato de aluminio, Al2(SO4)3.", '=> mola
 calc(g, "es", "Tengo 3 L de una disolución con 12,6 g de KMnO4. ¿Cuál es su concentración molar?",
      "V=3 L; m=12.6 g => m/molar_mass(KMnO4)/V", 12.6 / M["KMnO4"] / 3e-3, "mol/m^3")
 calc(g, "es", "Con la ecuación de Arrhenius, calcula k a 310 K si A = 2,5e11 1/s y la energía de activación es 72 kJ/mol.",
-     "A=2.5e11 1/s; Ea=72 kJ/mol; T=310 K => A*exp(-Ea/(R_gas*T))", 2.5e11 * exp(-72000 / (R * 310)), "Hz")
+     "A=2.5e11 1/s; Ea=72 kJ/mol; T=310 K => A*exp(-Ea/(R_gas*T))", 2.5e11 * exp(-72000 / (R * 310)), "1/s")
 calc(g, "es", "Un vino tiene 95 g de etanol (C2H5OH) por litro. ¿Cuántos mol/L son?",
      "g=95 g/L => g/molar_mass(C2H5OH)", 95 / M["C2H5OH"] * 1000, "mol/m^3")
 
@@ -140,14 +140,14 @@ calc(g, "en", "Three resistors in parallel: 220 ohm, 330 ohm and 470 ohm. Equiva
 calc(g, "en", "My kettle is rated 2200 W at 230 V. What current does it draw?", "P=2200 W; V=230 V => P/V", 2200 / 230, "A")
 calc(g, "en", "How much energy is stored in a 470 uF capacitor charged to 35 V?", "C=470 uF; V=35 V => C*V**2/2", 470e-6 * 35**2 / 2, "J")
 calc(g, "en", "Resonant frequency of an LC circuit with 2.2 mH and 47 nF?", "L=2.2 mH; C=47 nF => 1/(2*pi*sqrt(L*C))",
-     1 / (2 * pi * sqrt(2.2e-3 * 47e-9)), "Hz")
+     1 / (2 * pi * sqrt(2.2e-3 * 47e-9)), "1/s")
 calc(g, "en", "Two point charges, 3 uC and 5 uC, sit 20 cm apart in vacuum. With what force do they repel?",
      "q1=3 uC; q2=5 uC; r=20 cm => q1*q2/(4*pi*eps_0*r**2)", KC * 15e-12 / 0.04, "N")
 calc(g, "en", "Magnetic field 4 cm away from a long straight wire carrying 12 A?", "I=12 A; r=4 cm => mu_0*I/(2*pi*r)",
      si.mu_0 * 12 / (2 * pi * 0.04), "T")
 calc(g, "es", "Un cable de cobre de 25 m y 1,5 mm² de sección tiene una resistividad de 1,72e-8 ohm·m. ¿Cuál es su resistencia?",
      "L=25 m; S=1.5 mm^2; rho=1.72e-8 ohm*m => rho*L/S", 1.72e-8 * 25 / 1.5e-6, "ohm")
-calc(g, "es", "¿Cuántos electrones por segundo pasan por un hilo que lleva 2 mA?", "I=2 mA => I/e_charge", 2e-3 / QE, "Hz")
+calc(g, "es", "¿Cuántos electrones por segundo pasan por un hilo que lleva 2 mA?", "I=2 mA => I/e_charge", 2e-3 / QE, "1/s")
 calc(g, "es", "Mi radiador de 1500 W está encendido 5 horas al día durante 30 días. Si el kW·h cuesta 0,18 euros, ¿cuántos euros pago?",
      "P=1500 W; t=5 h; n=30; u=1 kW*h; c=0.18 => P*t*n/u*c", 1.5 * 150 * 0.18)
 calc(g, "es", "Un condensador de 10 uF se carga a través de 68 kohm con una pila de 9 V. ¿Qué tensión tiene al cabo de 0,5 s?",
@@ -287,7 +287,7 @@ calc(g, "en", "A drone's height after 0, 1, 2, 3 and 4 s was 1.0, 9.1, 13.2, 12.
      np.polyfit([0, 1, 2, 3, 4], [1.0, 9.1, 13.2, 12.9, 8.8], 2)[0], "m/s^2")
 calc(g, "en", "Coffee above room temperature: 60, 44, 33, 24 and 18 (kelvin difference) at 0, 5, 10, 15 and 20 min. Fit D = A*exp(-k*t). What is k?",
      "t=[0,5,10,15,20] min; D=[60,44,33,24,18] delta_K; A0=60 delta_K; k0=0.06 1/min => f=fit_curve(D,A*exp(-k*t),A=A0,k=k0) => f_k",
-     optimize.curve_fit(lambda t, a, k: a * np.exp(-k * t), [0, 5, 10, 15, 20], [60, 44, 33, 24, 18], (60, 0.06), xtol=1e-13)[0][1] / 60, "Hz",
+     optimize.curve_fit(lambda t, a, k: a * np.exp(-k * t), [0, 5, 10, 15, 20], [60, 44, 33, 24, 18], (60, 0.06), xtol=1e-13)[0][1] / 60, "1/s",
      tolerance=1e-3, also=[{"value": optimize.curve_fit(lambda t, a, k: a * np.exp(-k * t), [0, 5, 10, 15, 20], [60, 44, 33, 24, 18], (60, 0.06), xtol=1e-13)[0][1], "unit": "1"}])
 calc(g, "es", "He medido la corriente 0,10, 0,21, 0,29, 0,41 y 0,50 A con tensiones de 1, 2, 3, 4 y 5 V. Ajusta una recta de V frente a I y dame la resistencia (la pendiente).",
      "I=[0.10,0.21,0.29,0.41,0.50] A; V=[1,2,3,4,5] V => f=fit_line(I,V) => f_slope",

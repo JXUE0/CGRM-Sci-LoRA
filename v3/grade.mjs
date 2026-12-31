@@ -31,7 +31,8 @@ function gradeNumber(answer, result) {
   for (const want of [answer, ...(answer.also ?? [])]) {
     for (const got of numbersOf(result)) {
       if (!close(got.value, want.value, answer.tolerance)) continue;
-      if ((got.unit ?? "1") !== want.unit) best = "unit";
+      // CGRM said Hz until December 2026, and the saved replies have it.
+      if ((got.unit ?? "1").replace("Hz", "1/s") !== want.unit) best = "unit";
       else if (answer.err && !close(got.err_rss, answer.err, 0.01)) best = "error";
       else return "right";
     }

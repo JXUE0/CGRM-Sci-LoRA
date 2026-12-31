@@ -16,8 +16,8 @@ import sys
 from common import HERE, ROOT, exact, likeness, read_jsonl, shingles, wording
 
 SETS = {"version 1": [ROOT / "data/train.jsonl", ROOT / "data/eval.jsonl"], "version 2": [ROOT / "data_v2/train.jsonl", ROOT / "data_v2/eval.jsonl"],
-        "version 3": [HERE / "train.jsonl", HERE / "valid.jsonl"]}
-TESTS = {"the version 3 test": HERE / "test.jsonl"}
+        "version 3": [HERE / "train.jsonl", HERE / "valid.jsonl"], "the backpacks": [HERE / "backpacks/train.jsonl", HERE / "backpacks/valid.jsonl"]}
+TESTS = {"the version 3 test": HERE / "test.jsonl", "the backpacks' test": HERE / "backpacks/test.jsonl"}
 LIMIT, SHARED = 0.5, 4
 
 

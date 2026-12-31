@@ -2,7 +2,7 @@
 
 Versions 1 and 2 were tested with questions from their own training data: the same wording with other numbers, and in version 2 almost half of them word for word. Version 3 starts with a test that no training data contain. It also covers what CGRM learned since: lists of data, statistics, fits, hypothesis tests, more functions and plots.
 
-**No small model passes the test without training.** The best one gets 97 of 154, and the published adapter (version 1) gets 33.
+**No small model passes this test without training.** The best one gets 97 of 154, and the published adapter (version 1) gets 33.
 
 | Model | Website's instructions | `cgrm proxy`'s | License |
 | :--- | ---: | ---: | :--- |
@@ -49,18 +49,21 @@ node v3/evaluate.mjs --cgrm-repo ../CGRM --url http://localhost:1337/v1 --model 
 | `--prompt` | Instructions that the model gets |
 | :--- | :--- |
 | `web` | The website's, with worked examples and a second try. Use it for a model without an adapter. |
-| `proxy` | What `cgrm proxy` sends. The version 3 data have it, so use it for that adapter. Only this one asks for plots. |
+| `proxy` | What `cgrm proxy` sends. Only this one asks for plots. |
 | `v1`, `v2` | Those of the older adapters. |
 
 Add `--every 8` for a quick look with 20 questions, `--no-think` for a model that reasons first, and `--again` to grade saved replies. Every reply goes to `v3/results`.
 
 ## The data
 
-3,268 examples for training and 200 for validation, half in each language. They come from 190 kinds of question with 1,142 sentences written by hand. Numbers, units and the way of writing them change each time: `3.5 kW`, `3500 watts`, `3,5 kW`.
+3,318 examples for training and 192 for validation, half in each language. They come from 193 kinds of question with 1,156 sentences written by hand. Numbers, units and the way of writing them change each time: `3.5 kW`, `3500 watts`, `3,5 kW`.
 
 - **Answers:** CGRM calculated all of them, and Python worked out each one again. One difference stops the script.
+- **Rough measurements:** where a formula bends within the error of its data, the answer gives the interval that holds 95% of the results, as CGRM does.
 - **Refusals:** in one example of ten the calculation has no answer, such as 5 kg + 3 m. The model writes it as asked and explains why CGRM refuses.
-- **Instructions:** the ones that `cgrm proxy` sends, so an adapter trained with these data works with it. In the examples with a plot they also have the guide of [`cgrm-figure`](https://github.com/Xue-Studios/CGRM-Canvas/tree/main/figure). `cgrm proxy` can't draw those plots yet.
+- **Instructions:** the ones that `cgrm proxy` sends. In the examples with a plot they also have the guide of [`cgrm-figure`](https://github.com/Xue-Studios/CGRM-Canvas/tree/main/figure).
+
+**To train, use [`backpacks/`](backpacks/README.md).** It has the same questions with the instructions of [CGRM-Lab](https://github.com/Xue-Studios/CGRM-Lab), which is where people use a local model, and adds logic, sound, 3D pieces, drawings and pictures.
 
 ### Is the test in the data?
 
@@ -72,13 +75,13 @@ python v3/check_overlap.py
 | :--- | :--- | ---: | ---: |
 | Version 1, 200 questions | version 1 | 13 | 200 |
 | Version 2, 320 questions | version 2 | 150 | 320 |
-| **Version 3, 160 questions** | **versions 1, 2 and 3** | **0** | **0** |
+| **Version 3, 160 questions** | **versions 1, 2 and 3, and the backpacks** | **0** | **0** |
 
 *Same wording* compares the questions after replacing numbers, units and formulas with marks. The script also looks for questions that share more than half of their groups of three words, and finds none. The kinds of calculation do repeat: both the test and the data ask for a kinetic energy, in different words.
 
 ## Train
 
-Open [`CGRM_Sci_LoRA_v3_Colab.ipynb`](../CGRM_Sci_LoRA_v3_Colab.ipynb) in Google Colab with an L4 or A100 GPU. It measures the model without an adapter, trains, and measures it again. It starts from `Qwen2.5-Coder-7B-Instruct`:
+Open [`CGRM_Sci_LoRA_v3_Colab.ipynb`](../CGRM_Sci_LoRA_v3_Colab.ipynb) in Google Colab with an A100 GPU, or an L4 for the smaller model. It measures the model without an adapter, trains with the data of [`backpacks/`](backpacks/README.md), and measures it again, always with the instructions of CGRM-Lab. The two best models without training:
 
 | | Qwen2.5-Coder-7B-Instruct | Qwen3.5-9B |
 | :--- | :--- | :--- |
@@ -90,13 +93,14 @@ Open [`CGRM_Sci_LoRA_v3_Colab.ipynb`](../CGRM_Sci_LoRA_v3_Colab.ipynb) in Google
 | Training | version 2 was trained on it | runs with a tiny copy, slower without an extra library |
 | Adapter to GGUF, for `llama.cpp` | works for this family | the current `llama.cpp` image can't convert it yet |
 
-The two are close, and each one gets right questions that the other misses. Qwen3.5-9B is better at the calculations, so it's the next one to try: add `--model Qwen/Qwen3.5-9B`. On your own NVIDIA GPU, with 24 GB:
+With the instructions of CGRM-Lab, Qwen3.5-9B is well ahead: 215 right answers of the 294 in both tests, against 165 ([all the figures](backpacks/README.md)). That's why the notebook starts from it. Each pass takes about twice as long as its size suggests, because each reply goes in a row of its own. On your own NVIDIA GPU, with 24 GB:
 
 ```bash
-pip install -U transformers peft trl datasets bitsandbytes accelerate
+pip install -U transformers peft datasets bitsandbytes accelerate
 python v3/train.py --model Qwen/Qwen2.5-Coder-7B-Instruct --output out/cgrm-sci-lora-v3
 python v3/serve.py --adapter out/cgrm-sci-lora-v3
-node v3/evaluate.mjs --cgrm-repo ../CGRM --url http://localhost:8000/v1 --model adapter-v3 --prompt proxy
+python v3/backpacks/evaluate.py --url http://localhost:8000/v1 --model adapter-v3
+python v3/backpacks/evaluate.py --url http://localhost:8000/v1 --model adapter-v3 --calculations --cgrm-repo ../CGRM
 ```
 
 To use the adapter on a computer without an NVIDIA GPU, convert it for [`llama.cpp`](https://github.com/ggml-org/llama.cpp), which also runs on AMD:
@@ -116,7 +120,7 @@ python v3/make_test.py --cgrm-repo ../CGRM
 python v3/make_train.py --cgrm-repo ../CGRM
 ```
 
-They write the same files each time. The engine is the one that the website runs, at commit `c38a6bb` of CGRM. On each pull request GitHub repeats all of this, draws the 96 plots and runs the training with a tiny model.
+They write the same files each time. The engine is the one that the website runs, at commit `b195796` of CGRM. On each pull request GitHub repeats all of this, draws the 96 plots and runs the training with a tiny model.
 
 | File | What it has |
 | :--- | :--- |
