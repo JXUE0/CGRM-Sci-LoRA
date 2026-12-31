@@ -134,6 +134,8 @@ def calculations(rng: random.Random) -> list[dict]:
 def wrong_answer(item: dict, answer: dict) -> str | None:
     """Why the engines don't agree with Python, if they don't."""
     results = answer["results"][-1]
+    if not item["commands"]:
+        return None
     if refused := next((r for r in results if not r["ok"]), None):
         return f"refused: {refused.get('error')}"
     if item["group"] == "calculation":
