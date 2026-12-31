@@ -1,122 +1,44 @@
-128 answers checked, and 93 commands with a fault: {'other_question': 75, 'right': 2, 'answer': 10, 'refused': 6}
+128 answers checked, and 142 commands with a fault: {'other_question': 111, 'answer': 29, 'refused': 2}
 Lab doesn't choose the backpack by itself in 8 questions:
   logic    Everyone who trains gets tired, and Leo isn't tired. So Leo didn't train, right?
   canvas   Pinta un círculo rojo centrado, de radio 0.5, sobre negro.
   logic    Hechos: Noa supervisa a Rut y Rut supervisa a Sol. Quien supervisa a alguien, o a quien lo supervisa, es su jefe. ¿De quién es jefa Noa?
-  logic    For every x and y from 0 to 2000000, does `return x + y;` give at least x?
+  logic    For every x and y from 0 to 2000, does `return x + y;` give at least x?
   logic    Facts: Ari follows Bea. Whoever follows someone knows them. Does Bea know Ari?
-  logic    Para todo x e y de 0 a 2000000, ¿`return x + y;` devuelve al menos y?
+  logic    Para todo x e y de 0 a 2000, ¿`return x + y;` devuelve al menos y?
   logic    Hechos: Iván es alumno. Los profesores tienen llave. ¿Tiene llave Iván?
   logic    Pon A, B y C en los huecos 1 y 2, todos distintos. ¿Se puede?
 
-42 faults:
-b058: Play D4, F#4 and A4 one after another on a guitar, one beat each, at 9
-    refused: Not decided in 8 seconds. Make it smaller.
-b059: I need a G major chord (G3, B3, D4) held for four beats on a piano, te
-    refused: Not decided in 8 seconds. Make it smaller.
-b060: Make a pure 523 Hz tone that lasts 3 seconds.
-    refused: Not decided in 8 seconds. Make it smaller.
-b061: A drum pattern at 100 bpm: kick, hihat, snare, hihat, half a beat each
-    refused: Not decided in 8 seconds. Make it smaller.
-b062: Let me hear 300 Hz and 306 Hz sounding together for 4 seconds, so I ca
-    refused: Not decided in 8 seconds. Make it smaller.
-b063: Bass and melody together at 120 bpm: a string bass holds E2 for four b
-    refused: Not decided in 8 seconds. Make it smaller.
-b064: Two notes on bells with a one-beat rest between them: C5 for two beats
-    refused: Not decided in 8 seconds. Make it smaller.
-b065: Toca con arpa las notas La3, Do4 y Mi4 (A3, C4, E4), medio tiempo cada
-    refused: Not decided in 8 seconds. Make it smaller.
-b066: Genera un tono puro de 250 Hz durante 2 segundos y medio.
-    refused: Not decided in 8 seconds. Make it smaller.
-b067: Quiero oír un acorde de re menor (D4, F4, A4) de tres tiempos con un s
-    refused: Not decided in 8 seconds. Make it smaller.
-b068: Un tono de 600 Hz que se apaga poco a poco (caída exponencial de razón
-    refused: Not decided in 8 seconds. Make it smaller.
-b069: Ritmo de batería a 140 bpm: bombo, silencio, caja, silencio, un tiempo
-    refused: Not decided in 8 seconds. Make it smaller.
-b070: How much does a steel ball 24 mm across weigh?
-    refused: Not decided in 8 seconds. Make it smaller.
-b071: Model a copper washer: outer diameter 30 mm, hole of 14 mm, 3 mm thick
-    refused: Not decided in 8 seconds. Make it smaller.
-b072: I want to print in PLA a plate of 80 x 50 x 6 mm with a hole 10 mm in 
-    refused: Not decided in 8 seconds. Make it smaller.
-b073: A solid glass cone, 40 mm across at the base and 60 mm tall, ending in
-    refused: Not decided in 8 seconds. Make it smaller.
-b074: Design a brass hexagonal bar, 8 mm from the center to each flat side a
-    refused: Not decided in 8 seconds. Make it smaller.
-b075: A flange in aluminum: a disc 90 mm in diameter and 8 mm thick, with si
-    refused: Not decided in 8 seconds. Make it smaller.
-b077: ¿Cuánto pesa un cubo de titanio de 25 mm de lado?
-    refused: Not decided in 8 seconds. Make it smaller.
-b078: Modela un aro de ABS con forma de rosquilla: 50 mm desde el centro has
-    the grader says: answer. {"kind": "model3d", "mass": {"unit": "g", "value": 36.46}, "material": "abs", "ok": true, "separate_pieces": 1, "size_mm": [111.9, 12.0, 111.9], "volume": {"unit": "cm^3", "value": 35.05}, "warnings": ["Thin details for this grid (cell 1.69 mm, thinnest piece 12.00 mm): volume, mass and surface can be off by up to 2%. Raise resolution (now 76, up to 256)."], "watertight": true}
-b079: Necesito un tubo de latón de 100 mm de largo, 20 mm de diámetro exteri
-    refused: Not decided in 8 seconds. Make it smaller.
-b081: Una cápsula de silicio: un cilindro de 5 mm de radio y 20 mm de alto c
-    refused: Not decided in 8 seconds. Make it smaller.
+2 faults:
 b082: Dos bolas de cobre de 10 mm de radio con los centros a 26 mm uno del o
-    refused: Not decided in 8 seconds. Make it smaller.
-b089: Dibuja un anillo rojo de radio 0.5 sobre un fondo transparente.
-    the grader says: other_question. {"bytes": 48, "height": 270, "kind": "canvas", "labels": 0, "ok": true, "render_ms": 5.15, "sha256": "ef55cce6adf95a1e2b987474ddb8c6d781428deda4a92b44662e18a1d5aafaf6", "width": 480}
-b091: Which shapes are in this picture, and what color is each?
-    refused: Not decided in 8 seconds. Make it smaller.
-b092: Describe the logo I attached so I can draw it again.
-    refused: Not decided in 8 seconds. Make it smaller.
-b093: ¿Qué se ve en la imagen adjunta?
-    refused: Not decided in 8 seconds. Make it smaller.
-b094: ¿De qué color es el fondo de la imagen y qué figura hay encima?
-    refused: Not decided in 8 seconds. Make it smaller.
-b096: What's the weight of a 12 mm radius ball made of titanium?
-    refused: Not decided in 8 seconds. Make it smaller.
-b098: I'd like to listen to E4, D4, C4 on a harp, one beat each, 100 bpm.
-    refused: Not decided in 8 seconds. Make it smaller.
-b111: A bronze-colored brass rod, 6 mm in radius and 80 mm long: how heavy i
-    refused: Not decided in 8 seconds. Make it smaller.
-b112: Play A3 for two beats on a guitar at 70 bpm.
-    refused: Not decided in 8 seconds. Make it smaller.
-b114: Make a 350 Hz sine tone, 2 seconds long.
-    refused: Not decided in 8 seconds. Make it smaller.
-b116: Una esfera de vidrio de 36 mm de diámetro, ¿cuánto pesa la pieza?
-    refused: Not decided in 8 seconds. Make it smaller.
-b119: For every x and y from 0 to 2000000, does `return x + y;` give at leas
-    refused: Input 'x' range span exceeds 2000 per variable.
+    [['The model is 2 separate solids that do not touch.']]
 b122: Is the smaller of two balls inside the block? The block is a steel cub
-    refused: Not decided in 8 seconds. Make it smaller.
-b123: What does the picture show?
-    refused: Not decided in 8 seconds. Make it smaller.
-b124: Para todo x e y de 0 a 2000000, ¿`return x + y;` devuelve al menos y?
-    refused: Input 'x' range span exceeds 2000 per variable.
-b127: ¿Qué frecuencia suena más fuerte y cuánto dura el sonido?
-    refused: Not decided in 8 seconds. Make it smaller.
-b128: ¿Qué hay en la imagen?
-    refused: Not decided in 8 seconds. Make it smaller.
-b006: the grader takes a wrong command. [{"op": "entails", "premises": ["up", "!up"], "conclusion": "(cheese) && extra"}]
-b035: the grader takes a wrong command. [{"op": "deduce", "facts": ["viewer(joel)"], "rules": ["can_publish(X) :- editor(X)"], "query": "can_publish(joel)"}]
+    [['Some parts overlap: total mass, volume and inertia count the shared space twice.']]
 Which shapes are in this picture, and what color is each?
-    {"code":"ERR_BACKPACK","error":"Not decided in 8 seconds. Make it smaller.","ok":false}
+    {"background":"#101418","kind":"decompose","notes":["The center is (0,0) and 1 is half the height; x to the right, y down."],"occlusions":[],"ok":true,"relations":[],"shapes":[{"area_pct":8.9,"color":"#DF3030","radius":0.449,"shape":"circle_disc","x":0.0,"y":0.0}]}
 Describe the logo I attached so I can draw it again.
-    {"code":"ERR_BACKPACK","error":"Not decided in 8 seconds. Make it smaller.","ok":false}
+    {"background":"#FFFFFF","kind":"decompose","notes":["The center is (0,0) and 1 is half the height; x to the right, y down."],"occlusions":[],"ok":true,"relations":[],"shapes":[{"angle_deg":0.0,"area_pct":5.3,"color":"#2070E0","radius":0.306,"shape":"rectangle","short_radius":0.306,"x":-0.5,"y":0.0},{"area_pct":4.0,"color":"#F0C123","radius":0.3,"shape":"circle_disc","x":0.597,"y":0.0}]}
 ¿Qué se ve en la imagen adjunta?
-    {"code":"ERR_BACKPACK","error":"Not decided in 8 seconds. Make it smaller.","ok":false}
+    {"background":"#F4F4F4","kind":"decompose","notes":["The center is (0,0) and 1 is half the height; x to the right, y down."],"occlusions":[],"ok":true,"relations":[],"shapes":[{"area_pct":8.4,"color":"#33B162","inner_radius":0.52,"radius":0.678,"shape":"ring","x":0.0,"y":0.0}]}
 ¿De qué color es el fondo de la imagen y qué figura hay encima?
-    {"code":"ERR_BACKPACK","error":"Not decided in 8 seconds. Make it smaller.","ok":false}
-For every x and y from 0 to 2000000, does `return x + y;` give at least x?
-    {"code":"ERR_BACKPACK","error":"Input 'x' range span exceeds 2000 per variable.","ok":false,"usage":"{\"op\":\"hoare\",\"inputs\":{\"x\":[0,20]},\"requires\":[\"x > 0\"],\"program\":\"let y = x - 1; if (y > 9) { y = 9; } return y;\",\"ensures\":[\"result >= 0\",\"result < old_x\"]}"}
+    {"background":"#202060","kind":"decompose","notes":["The center is (0,0) and 1 is half the height; x to the right, y down."],"occlusions":[],"ok":true,"relations":[],"shapes":[{"angle_deg":0.0,"area_pct":14.1,"color":"#F08020","radius":0.5,"shape":"rectangle","short_radius":0.5,"x":0.0,"y":0.0}]}
+For every x and y from 0 to 2000, does `return x + y;` give at least x?
+    {"kind":"logic","means":"Not decided: the range is too large to try it all.","notes":["Checked as written in the command. Whether the command says the same as the question is not checked."],"ok":true,"range":{"x":"0 … 2000","y":"0 … 2000"},"tried":"25 / 4004001","verdict":"unknown"}
 Facts: Ari follows Bea. Whoever follows someone knows them. Does Bea know Ari?
     {"kind":"logic","means":"These facts and rules don't give it. That doesn't make it false.","notes":["Checked as written in the command. Whether the command says the same as the question is not checked."],"ok":true,"steps":["knows(ari, bea), from follows(ari, bea)"],"verdict":"not_derived"}
 Is there an assignment of A and B from 1 to 3 with A > B and B > A?
     {"kind":"logic","means":"No assignment meets every condition.","notes":["Checked as written in the command. Whether the command says the same as the question is not checked."],"ok":true,"verdict":"no_solution"}
 Is the smaller of two balls inside the block? The block is a steel cube of 30 mm and the ball, of copper, has a 10 mm radius and the same center.
-    {"code":"ERR_BACKPACK","error":"Not decided in 8 seconds. Make it smaller.","ok":false}
+    {"contacts":[{"between":["block","ball"],"gap_mm":-25.0,"status":"collision"}],"kind":"model3d","mass":{"unit":"g","value":251.6},"ok":true,"parts":[{"mass_g":214.1,"material":"steel_304","name":"block"},{"mass_g":37.51,"material":"copper","name":"ball"}],"separate_pieces":1,"size_mm":[30.0,30.0,30.0],"stands_without_falling":true,"volume":{"unit":"cm^3","value":27.0},"warnings":["Some parts overlap: total mass, volume and inertia count the shared space twice."],"watertight":true}
 What does the picture show?
-    {"code":"ERR_BACKPACK","error":"Not decided in 8 seconds. Make it smaller.","ok":false}
-Para todo x e y de 0 a 2000000, ¿`return x + y;` devuelve al menos y?
-    {"code":"ERR_BACKPACK","error":"Input 'x' range span exceeds 2000 per variable.","ok":false,"usage":"{\"op\":\"hoare\",\"inputs\":{\"x\":[0,20]},\"requires\":[\"x > 0\"],\"program\":\"let y = x - 1; if (y > 9) { y = 9; } return y;\",\"ensures\":[\"result >= 0\",\"result < old_x\"]}"}
+    {"background":"#FFFFFF","kind":"decompose","notes":["The center is (0,0) and 1 is half the height; x to the right, y down."],"occlusions":[],"ok":true,"relations":[],"shapes":[{"area_pct":5.5,"color":"#2151E0","radius":0.352,"shape":"circle_disc","x":0.402,"y":0.0}]}
+Para todo x e y de 0 a 2000, ¿`return x + y;` devuelve al menos y?
+    {"kind":"logic","means":"Not decided: the range is too large to try it all.","notes":["Checked as written in the command. Whether the command says the same as the question is not checked."],"ok":true,"range":{"x":"0 … 2000","y":"0 … 2000"},"tried":"25 / 4004001","verdict":"unknown"}
 Hechos: Iván es alumno. Los profesores tienen llave. ¿Tiene llave Iván?
     {"check_the_names":"profesor with 1 argument(s). Check the names.","kind":"logic","means":"These facts and rules don't give it. That doesn't make it false.","notes":["Checked as written in the command. Whether the command says the same as the question is not checked."],"ok":true,"verdict":"not_derived"}
 Pon A, B y C en los huecos 1 y 2, todos distintos. ¿Se puede?
     {"kind":"logic","means":"No assignment meets every condition.","notes":["Checked as written in the command. Whether the command says the same as the question is not checked."],"ok":true,"verdict":"no_solution"}
 ¿Qué frecuencia suena más fuerte y cuánto dura el sonido?
-    {"code":"ERR_BACKPACK","error":"Not decided in 8 seconds. Make it smaller.","ok":false}
+    {"duration":{"unit":"s","value":2.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[440.0],"strongest_frequency":{"unit":"Hz","value":440.0},"tracks":1}
 ¿Qué hay en la imagen?
-    {"code":"ERR_BACKPACK","error":"Not decided in 8 seconds. Make it smaller.","ok":false}
+    {"background":"#101010","kind":"decompose","notes":["The center is (0,0) and 1 is half the height; x to the right, y down."],"occlusions":[],"ok":true,"relations":[],"shapes":[{"angle_deg":0.0,"area_pct":8.5,"color":"#30C050","radius":0.389,"shape":"rectangle","short_radius":0.389,"x":0.0,"y":0.0}]}
