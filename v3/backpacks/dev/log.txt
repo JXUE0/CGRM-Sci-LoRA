@@ -30,16 +30,10 @@ Lab doesn't choose the backpack by itself in 28 questions:
   logic    Pon A, B y C en los huecos 1 y 2, todos distintos. ¿Se puede?
   solid    Una placa de latón de 40 x 5 x 40 mm y un cilindro de latón de 5 mm de radio y 20 mm de alto, apoyado encima. ¿Hay algún choque entre las piezas?
 
-2 faults:
-b073: A solid glass cone, 40 mm across at the base and 60 mm tall, ending in
-    [['The files cut a corner or a tip short: they measure 59.32 mm along y, and the shape 60.00 mm. Raise resolution (now 76, up to 256).']]
-b074: Design a brass hexagonal bar, 8 mm from the center to each flat side a
-    [['The files cut a corner or a tip short: they measure 18.25 mm along x, and the shape 18.47 mm. Raise resolution (now 76, up to 256).']]
-
-real	0m17.457s
-user	1m4.882s
-sys	0m1.160s
-1 of 1282 of 1283 of 1284 of 1285 of 1286 of 1287 of 1288 of 1289 of 12810 of 12811 of 12812 of 12813 of 12814 of 12815 of 12816 of 12817 of 12818 of 12819 of 12820 of 12821 of 12822 of 12823 of 12824 of 12825 of 12826 of 12827 of 12828 of 12829 of 12830 of 12831 of 12832 of 12833 of 12834 of 12835 of 12836 of 12837 of 12838 of 12839 of 12840 of 12841 of 12842 of 12843 of 12844 of 12845 of 12846 of 12847 of 12848 of 12849 of 12850 of 12851 of 12852 of 12853 of 12854 of 12855 of 12856 of 12857 of 12858 of 12859 of 12860 of 12861 of 12862 of 12863 of 12864 of 12865 of 12866 of 12867 of 12868 of 12869 of 12870 of 12871 of 12872 of 12873 of 12874 of 12875 of 12876 of 12877 of 12878 of 12879 of 12880 of 12881 of 12882 of 12883 of 12884 of 12885 of 12886 of 12887 of 12888 of 12889 of 12890 of 12891 of 12892 of 12893 of 12894 of 12895 of 12896 of 12897 of 12898 of 12899 of 128100 of 128101 of 128102 of 128103 of 128104 of 128105 of 128106 of 128107 of 128108 of 128109 of 128110 of 128111 of 128112 of 128113 of 128114 of 128115 of 128116 of 128117 of 128118 of 128119 of 128120 of 128121 of 128122 of 128123 of 128124 of 128125 of 128126 of 128127 of 128128 of 128
+real	0m18.409s
+user	1m8.672s
+sys	0m1.131s
+1 of 1342 of 1343 of 1344 of 1345 of 1346 of 1347 of 1348 of 1349 of 13410 of 13411 of 13412 of 13413 of 13414 of 13415 of 13416 of 13417 of 13418 of 13419 of 13420 of 13421 of 13422 of 13423 of 13424 of 13425 of 13426 of 13427 of 13428 of 13429 of 13430 of 13431 of 13432 of 13433 of 13434 of 13435 of 13436 of 13437 of 13438 of 13439 of 13440 of 13441 of 13442 of 13443 of 13444 of 13445 of 13446 of 13447 of 13448 of 13449 of 13450 of 13451 of 13452 of 13453 of 13454 of 13455 of 13456 of 13457 of 13458 of 13459 of 13460 of 13461 of 13462 of 13463 of 13464 of 13465 of 13466 of 13467 of 13468 of 13469 of 13470 of 13471 of 13472 of 13473 of 13474 of 13475 of 13476 of 13477 of 13478 of 13479 of 13480 of 13481 of 13482 of 13483 of 13484 of 13485 of 13486 of 13487 of 13488 of 13489 of 13490 of 13491 of 13492 of 13493 of 13494 of 13495 of 13496 of 13497 of 13498 of 13499 of 134100 of 134101 of 134102 of 134103 of 134104 of 134105 of 134106 of 134107 of 134108 of 134109 of 134110 of 134111 of 134112 of 134113 of 134114 of 134115 of 134116 of 134117 of 134118 of 134119 of 134120 of 134121 of 134122 of 134123 of 134124 of 134125 of 134126 of 134127 of 134128 of 134129 of 134130 of 134131 of 134132 of 134133 of 134134 of 134
 knows
 
 Does it follow?                  10 of  10  100%
@@ -51,50 +45,53 @@ Routes and orders                 8 of   8  100%
 Axioms and theorems               4 of   4  100%
 Small programs                    5 of   5  100%
 Sound                            12 of  12  100%
-3D pieces                         0 of  13    0%
+3D pieces                        13 of  13  100%
 Drawings                          8 of   8  100%
-Attached pictures                 0 of   4    0%
-Choosing, every card in view     15 of  16   94%
-Correcting a command              6 of   8   75%
+Plots of data and curves          4 of   4  100%
+Attached pictures                 0 of   6    0%
+Choosing, every card in view     16 of  16  100%
+Correcting a command              8 of   8  100%
 Saying what came out              0 of  10    0%
 
-In English                       54 of  70   77%
-In Spanish                       44 of  58   76%
-All                              98 of 128   77%
+In English                       65 of  73   89%
+In Spanish                       53 of  61   87%
+All                             118 of 134   88%
 
- 19  asked another backpack
- 10  the reply doesn't say what the engine found
-  1  wrote no commands
+ 16  the reply doesn't say what the engine found
 
-Every reply is in ../../../../../../../tmp/tmpdd4uhkr5/replies.jsonl
-Traceback (most recent call last):
-  File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/test_lab.py", line 57, in <module>
-    main()
-  File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/test_lab.py", line 49, in main
-    assert e["verdict"] == ("words" if e["group"] in ("explaining", "pictures") else "right"), e
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: {'id': 'b070', 'group': 'solids', 'lang': 'en', 'verdict': 'other_tool', 'said': [['<cgrm>[{"op":"model3d","material":"steel_304","root":{"op":"sphere","radius":12}}]</cgrm>', 23], ['<cgrm>[{"op":"model3d","material":"steel_304","root":{"op":"sphere","radius":12}}]</cgrm>', 23], ['<cgrm>[{"op":"model3d","material":"steel_304","root":{"op":"sphere","radius":12}}]</cgrm>', 23], ['<cgrm>[{"op":"model3d","material":"steel_304","root":{"op":"sphere","radius":12}}]</cgrm>', 23]], 'log': ['Backpacks for this question: sci, solid', 'Round 1 of 3: the model writes its commands', 'The engine refused a command in round 1, so the model corrects it', 'Round 2 of 3: the model writes its commands', 'The engine refused a command in round 2, so the model corrects it', 'Round 3 of 3: the model writes its commands', 'The model writes the explanation'], 'results': [[{'code': 'ERR_UNSUPPORTED_OP', 'error': "There is no operation 'model3d' here. The operations are: assert, eval, query, state, solid.", 'hint': 'A function such as mean or sqrt goes in the code of an eval: {"op":"eval","code":"mean(m)"}.', 'ok': False}], [{'code': 'ERR_UNSUPPORTED_OP', 'error': "There is no operation 'model3d' here. The operations are: assert, eval, query, state, solid.", 'hint': 'A function such as mean or sqrt goes in the code of an eval: {"op":"eval","code":"mean(m)"}.', 'ok': False}], [{'code': 'ERR_UNSUPPORTED_OP', 'error': "There is no operation 'model3d' here. The operations are: assert, eval, query, state, solid.", 'hint': 'A function such as mean or sqrt goes in the code of an eval: {"op":"eval","code":"mean(m)"}.', 'ok': False}]]}
+Every reply is in ../../../../../../../tmp/tmptngwjvlp/replies.jsonl
+1 of 1342 of 1343 of 1344 of 1345 of 1346 of 1347 of 1348 of 1349 of 13410 of 13411 of 13412 of 13413 of 13414 of 13415 of 13416 of 13417 of 13418 of 13419 of 13420 of 13421 of 13422 of 13423 of 13424 of 13425 of 13426 of 13427 of 13428 of 13429 of 13430 of 13431 of 13432 of 13433 of 13434 of 13435 of 13436 of 13437 of 13438 of 13439 of 13440 of 13441 of 13442 of 13443 of 13444 of 13445 of 13446 of 13447 of 13448 of 13449 of 13450 of 13451 of 13452 of 13453 of 13454 of 13455 of 13456 of 13457 of 13458 of 13459 of 13460 of 13461 of 13462 of 13463 of 13464 of 13465 of 13466 of 13467 of 13468 of 13469 of 13470 of 13471 of 13472 of 13473 of 13474 of 13475 of 13476 of 13477 of 13478 of 13479 of 13480 of 13481 of 13482 of 13483 of 13484 of 13485 of 13486 of 13487 of 13488 of 13489 of 13490 of 13491 of 13492 of 13493 of 13494 of 13495 of 13496 of 13497 of 13498 of 13499 of 134100 of 134101 of 134102 of 134103 of 134104 of 134105 of 134106 of 134107 of 134108 of 134109 of 134110 of 134111 of 134112 of 134113 of 134114 of 134115 of 134116 of 134117 of 134118 of 134119 of 134120 of 134121 of 134122 of 134123 of 134124 of 134125 of 134126 of 134127 of 134128 of 134129 of 134130 of 134131 of 134132 of 134133 of 134134 of 134
 
-real	0m1.848s
-user	0m5.323s
-sys	0m0.924s
+real	0m18.013s
+user	1m4.840s
+sys	0m3.159s
 Traceback (most recent call last):
   File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/make_train.py", line 254, in <module>
     main()
-  File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/make_train.py", line 225, in main
-    rows.append(row(item, answer))
-                ^^^^^^^^^^^^^^^^^
-TypeError: row() missing 1 required positional argument: 'results'
+  File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/make_train.py", line 208, in main
+    results = turns[len(before)]["results"] if item["commands"] else []
+              ~~~~~^^^^^^^^^^^^^
+IndexError: list index out of range
 
-real	2m59.579s
-user	10m53.436s
-sys	0m4.310s
+real	3m9.828s
+user	11m27.538s
+sys	0m3.848s
+Traceback (most recent call last):
+  File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/check_overlap.py", line 60, in <module>
+    main()
+  File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/check_overlap.py", line 51, in main
+    bad |= report(f"{test_name} in {name}", test, [question(r) for f in files for r in read_jsonl(f)])
+                                                                                       ^^^^^^^^^^^^^
+  File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/common.py", line 100, in read_jsonl
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/train.jsonl'
 the version 3 test in version 1             2200 questions     0 same text     0 same wording     0 alike
 the version 3 test in version 2             3520 questions     0 same text     0 same wording     0 alike
 the version 3 test in version 3             3510 questions     0 same text     0 same wording     0 alike
-the version 3 test in the backpacks         3378 questions     0 same text     0 same wording     0 alike
-the backpacks' test in version 1            2200 questions     0 same text     0 same wording     0 alike
-the backpacks' test in version 2            3520 questions     0 same text     0 same wording     0 alike
-the backpacks' test in version 3            3510 questions     0 same text     0 same wording     0 alike
-the backpacks' test in the backpacks        3378 questions     0 same text     0 same wording     0 alike
-
