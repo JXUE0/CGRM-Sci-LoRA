@@ -286,8 +286,11 @@ def solids(rng: Rng, lang: str) -> dict:
         m = results[-1]
         dims = " × ".join(number(v, lang) for v in m["size_xyz"]["value"])
         v, g = number(m["volume"]["value"], lang), number(m["mass"]["value"], lang)
-        return (pick(rng, f"In {stuff} it weighs about {g} g. Its volume is {v} cm³ and it measures {dims} mm.", f"About {g} g of {stuff}: {v} cm³, in a piece of {dims} mm.") if en
-                else pick(rng, f"En {stuff} pesa unos {g} g. Tiene un volumen de {v} cm³ y mide {dims} mm.", f"Unos {g} g de {stuff}: {v} cm³, en una pieza de {dims} mm."))
+        text = (pick(rng, f"In {stuff} it weighs {g} g. Its volume is {v} cm³ and it measures {dims} mm.", f"{g} g of {stuff}: {v} cm³, in a piece of {dims} mm.") if en
+                else pick(rng, f"En {stuff} pesa {g} g. Tiene un volumen de {v} cm³ y mide {dims} mm.", f"{g} g de {stuff}: {v} cm³, en una pieza de {dims} mm."))
+        if any(w.startswith("The files ") for w in m["warnings"]):
+            text += " The files to print it are a little rougher at its edges or tip; a higher resolution fixes that." if en else " Los archivos para imprimirla son algo más toscos en los bordes o en la punta; con más resolución se arregla."
+        return text
     return {"question": question, "commands": [command], "answer": want, "say": say}
 
 

@@ -11,7 +11,7 @@ import copy
 import json
 from collections import Counter
 
-from grade import grade
+from grade import grade, worth_telling
 from lab import HERE, packs_for, ran, run
 from solve import solve_csp, solve_graph, solve_theory, solve_truth, derived
 from test_questions import ITEMS
@@ -85,7 +85,7 @@ def check(items: list[dict], packs: list) -> list[str]:
         if failed := [r for r in results if not r["ok"]]:
             bad.append(f"{where}\n    refused: {failed[0].get('error')}")
             continue
-        if "contact" not in want and "says" not in want and (warned := [r["warnings"] for r in results if r.get("warnings")]):
+        if "contact" not in want and "says" not in want and (warned := [w for r in results for w in worth_telling(r)]):
             bad.append(f"{where}\n    {warned}")
         if "before" in item and all(r["ok"] for r in answer["rounds"][0]["results"]):
             bad.append(f"{where}\n    the engine accepts the command that should be wrong")

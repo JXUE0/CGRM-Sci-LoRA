@@ -21,7 +21,7 @@ from collections import Counter, defaultdict
 import logic_topics
 import no_topics
 import other_topics
-from grade import grade
+from grade import grade, worth_telling
 from lab import HERE, LATER, compact, packs_for, ran, run, tagged
 
 sys.path.append(str(HERE.parent))
@@ -210,9 +210,9 @@ def main() -> None:
             # The engine takes this mistake, so there is nothing to correct.
             dropped[f"mistakes that the engine accepts: {item['group']}"] += 1
             continue
-        if any(r.get("warnings") for r in results) and not item.get("warns"):
+        if any(worth_telling(r) for r in results) and not item.get("warns"):
             dropped["engine warnings, for example thin walls"] += 1
-            examples.setdefault(str(next(r["warnings"] for r in results if r.get("warnings")))[:150], item["question"])
+            examples.setdefault(next(worth_telling(r) for r in results if worth_telling(r))[0][:150], item["question"])
             continue
         if item["group"] == "plot" and "[Data plots and curves" not in answer["messages"][0]["content"]:
             dropped["plots whose question doesn't bring Lab's guide for plots"] += 1
@@ -222,7 +222,7 @@ def main() -> None:
             continue
         extra["Lab doubts the right commands"] += any("doubts" in line for line in answer["log"])
         extra["Lab asks for something that isn't needed"] += any("asks the model for it" in line for line in answer["log"])
-        rows.append(row(item, answer))
+        rows.append(row(item, answer, results))
     print(f"{len(items)} questions, {len(rows)} rows. Left out: {dict(dropped)}. {dict(extra)}")
     for text, question in examples.items():
         print(f"  {text}\n      {question}")

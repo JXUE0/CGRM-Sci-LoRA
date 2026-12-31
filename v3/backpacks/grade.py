@@ -162,6 +162,11 @@ def grade_solid(command: dict, result: dict, want: dict) -> str:
     return "right"
 
 
+def worth_telling(result: dict) -> list[str]:
+    """The warnings about the answer. The files to print a solid can be a little rougher than the numbers, which are exact."""
+    return [w for w in result.get("warnings", []) if not w.startswith("The files ")]
+
+
 GRID = (65, 37)
 COLORS = {
     "red": lambda r, g, b: r > 0.5 and g < 0.45 * r and b < 0.45 * r,
