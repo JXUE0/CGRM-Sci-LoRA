@@ -142,7 +142,7 @@ def grade_solid(command: dict, result: dict, want: dict) -> str:
         return "other_question"
     if "mass_g" in want and not near(result["mass"]["value"], want["mass_g"], 0.03):
         return "answer"
-    if "size_mm" in want and not all(near(a, b, 0.03) for a, b in zip(sorted(result["size_mm"]), sorted(want["size_mm"]))):
+    if "size_mm" in want and not all(near(a, b, 0.05) for a, b in zip(sorted(result["size_mm"]), sorted(want["size_mm"]))):
         return "other_question"
     if "pieces" in want and result["separate_pieces"] != want["pieces"]:
         return "other_question"

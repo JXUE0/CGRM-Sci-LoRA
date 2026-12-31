@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import random
 import re
 import sys
@@ -139,7 +140,8 @@ def wrong_answer(item: dict, answer: dict) -> str | None:
     if refused := next((r for r in results if not r["ok"]), None):
         return f"refused: {refused.get('error')}"
     if item["group"] == "calculation":
-        same = all(a.get("value") == b.get("value") and a.get("unit") == b.get("unit") for a, b in zip(results, item["old"]))
+        # The proxy and Lab have the same engine in two languages, so the last digit can differ.
+        same = all(a.get("unit") == b.get("unit") and math.isclose(a.get("value") or 0, b.get("value") or 0, rel_tol=1e-9) for a, b in zip(results, item["old"]))
         return None if same else "another value than in the version 3 data"
     if item["group"] == "pictures":
         found = sorted((f["shape"], other_topics.tint(f["color"], True)) for f in results[-1]["shapes"])
@@ -153,6 +155,11 @@ def wrong_answer(item: dict, answer: dict) -> str | None:
     return None if got == "right" else got
 
 
+def same_each_time(result: dict) -> dict:
+    """The times that the engines took change on each run. Fixed here, the data come out the same."""
+    return {k: {"latency_ms": 0.002, "render_ms": 8.0}.get(k, v) for k, v in result.items()}
+
+
 def row(item: dict, answer: dict) -> dict:
     messages = [{"role": "system", "content": answer["system"]}, {"role": "user", "content": item["question"]}]
     learn = []
@@ -162,7 +169,7 @@ def row(item: dict, answer: dict) -> dict:
             learn.append(len(messages))
         messages.append({"role": "assistant", "content": text})
 
-    results = answer["results"]
+    results = [[same_each_time(r) for r in round_] for round_ in answer["results"]]
     if not item["commands"]:
         write("<cgrm>[]</cgrm>")
         messages.append({"role": "user", "content": NOTHING})
