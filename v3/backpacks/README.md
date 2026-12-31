@@ -32,25 +32,34 @@ You need Rust, Python with NumPy, [CGRM-Lab](https://github.com/Xue-Studios/CGRM
 
 ```bash
 git clone https://github.com/Xue-Studios/CGRM-Lab ../CGRM-Lab
-git -C ../CGRM-Lab fetch -q origin e66c62c5eae113c7a5ae56bd6be138745e6393ca && git -C ../CGRM-Lab checkout -q FETCH_HEAD
+git -C ../CGRM-Lab checkout -q e66c62c
 cargo build --release --locked --manifest-path v3/backpacks/runner/Cargo.toml
 python v3/backpacks/evaluate.py --url http://localhost:1337/v1 --model NAME
 ```
+
+Add `--calculations --cgrm-repo ../CGRM` to ask the 160 questions of [`v3/test.jsonl`](../test.jsonl) in the same way. They are only about numbers, and need Node 22 and a clone of [CGRM](https://github.com/Xue-Studios/CGRM) at `b195796`.
 
 Add `--every 8` for a quick look with 17 questions, and `--again` to grade saved replies. Turn off the reasoning of a model in its server. Every reply goes to `v3/backpacks/results`.
 
 ## The data
 
-@@TRAIN@@ examples for training and @@VALID@@ for validation, half in each language.
+5,941 examples for training and 313 for validation, half in each language.
 
 | Backpack | Examples |
 | :--- | ---: |
-@@TABLE@@
+| Calculations, also those with no answer | 2,915 |
+| CGRM-Logic | 1,666 |
+| CGRM-Audio | 336 |
+| CGRM-3D | 320 |
+| CGRM-Canvas | 281 |
+| CGRM-Inverse | 117 |
+| None: the model answers in words | 306 |
 
 - **Answers:** the engines gave all of them, and Python solved each question again without them. It tries every case in logic, turns notes into times and pitches, and uses the formula of each solid. One difference stops the script.
-- **Errors:** in @@FIXED@@ examples the first command has a mistake, the engine explains it, and the model learns only the corrected one.
-- **Honest answers:** "not decided" stays "not decided", and "the facts don't say so" doesn't become "no".
-- **The turn:** Lab holds it, at commit `e66c62c`, so every message is one that Lab sends. It also asks if something is missing when nothing is, and the model learns to say no. In one example of five every backpack is in view.
+- **Errors:** in 494 examples the first command has a mistake, the engine explains it, and the model learns only the corrected one.
+- **Calculations:** they are the questions of [version 3](../README.md#the-data), asked again through Lab.
+- **Honest answers:** "not decided" stays "not decided", "the facts don't say so" doesn't become "no", and 5 kg + 3 m has no result.
+- **The turn:** Lab holds it, at commit `e66c62c`, so every message is one that Lab sends. It also asks if something is missing when nothing is, and the model learns to say no. In about one example of four every backpack is in view.
 - **Transparency:** only `alpha` makes a drawing transparent, as in Lab and in CGRM-Canvas.
 
 No question of the test is in the data: none has the same text or the same wording, and none shares more than half of its groups of three words with an example. `python v3/check_overlap.py` measures it. The kinds of question do repeat, in other words.
@@ -69,6 +78,6 @@ They write the same files each time, and GitHub repeats it on each pull request.
 | `test_questions.py`, `make_test.py` | The questions of the test with their answers, and the check of both the answers and the grader. |
 | `logic_topics.py`, `other_topics.py`, `no_topics.py`, `make_train.py` | The kinds of question, those that need no backpack, and the script that joins them. |
 | `solve.py` | The same questions solved in Python. |
-| `grade.py`, `evaluate.py` | How a command is graded, and the test of a model. |
+| `grade.py`, `grade_calculations.mjs`, `evaluate.py` | How a command is graded, and the test of a model. |
 | `lab.py`, `test_lab.py` | The way to the runner, and a check with a model that is always right. |
 | `runner/` | Lab's own code with the six engines, in Rust. It holds a turn with a model or with a script. |

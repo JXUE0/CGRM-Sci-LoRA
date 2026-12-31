@@ -49,7 +49,7 @@ node v3/evaluate.mjs --cgrm-repo ../CGRM --url http://localhost:1337/v1 --model 
 | `--prompt` | Instructions that the model gets |
 | :--- | :--- |
 | `web` | The website's, with worked examples and a second try. Use it for a model without an adapter. |
-| `proxy` | What `cgrm proxy` sends. The version 3 data have it, so use it for that adapter. Only this one asks for plots. |
+| `proxy` | What `cgrm proxy` sends. Only this one asks for plots. |
 | `v1`, `v2` | Those of the older adapters. |
 
 Add `--every 8` for a quick look with 20 questions, `--no-think` for a model that reasons first, and `--again` to grade saved replies. Every reply goes to `v3/results`.
@@ -61,7 +61,9 @@ Add `--every 8` for a quick look with 20 questions, `--no-think` for a model tha
 - **Answers:** CGRM calculated all of them, and Python worked out each one again. One difference stops the script.
 - **Rough measurements:** where a formula bends within the error of its data, the answer gives the interval that holds 95% of the results, as CGRM does.
 - **Refusals:** in one example of ten the calculation has no answer, such as 5 kg + 3 m. The model writes it as asked and explains why CGRM refuses.
-- **Instructions:** the ones that `cgrm proxy` sends, so an adapter trained with these data works with it. In the examples with a plot they also have the guide of [`cgrm-figure`](https://github.com/Xue-Studios/CGRM-Canvas/tree/main/figure). `cgrm proxy` can't draw those plots yet.
+- **Instructions:** the ones that `cgrm proxy` sends. In the examples with a plot they also have the guide of [`cgrm-figure`](https://github.com/Xue-Studios/CGRM-Canvas/tree/main/figure).
+
+**To train, use [`backpacks/`](backpacks/README.md).** It has the same questions with the instructions of [CGRM-Lab](https://github.com/Xue-Studios/CGRM-Lab), which is where people use a local model, and adds logic, sound, 3D pieces, drawings and pictures.
 
 ### Is the test in the data?
 
@@ -79,7 +81,7 @@ python v3/check_overlap.py
 
 ## Train
 
-Open [`CGRM_Sci_LoRA_v3_Colab.ipynb`](../CGRM_Sci_LoRA_v3_Colab.ipynb) in Google Colab with an L4 or A100 GPU. It measures the model without an adapter, trains, and measures it again. It starts from `Qwen2.5-Coder-7B-Instruct`:
+Open [`CGRM_Sci_LoRA_v3_Colab.ipynb`](../CGRM_Sci_LoRA_v3_Colab.ipynb) in Google Colab with an L4 or A100 GPU. It measures the model without an adapter, trains with the data of [`backpacks/`](backpacks/README.md), and measures it again, always with the instructions of CGRM-Lab. It starts from `Qwen2.5-Coder-7B-Instruct`:
 
 | | Qwen2.5-Coder-7B-Instruct | Qwen3.5-9B |
 | :--- | :--- | :--- |
@@ -97,7 +99,8 @@ The two are close, and each one gets right questions that the other misses. Qwen
 pip install -U transformers peft datasets bitsandbytes accelerate
 python v3/train.py --model Qwen/Qwen2.5-Coder-7B-Instruct --output out/cgrm-sci-lora-v3
 python v3/serve.py --adapter out/cgrm-sci-lora-v3
-node v3/evaluate.mjs --cgrm-repo ../CGRM --url http://localhost:8000/v1 --model adapter-v3 --prompt proxy
+python v3/backpacks/evaluate.py --url http://localhost:8000/v1 --model adapter-v3
+python v3/backpacks/evaluate.py --url http://localhost:8000/v1 --model adapter-v3 --calculations --cgrm-repo ../CGRM
 ```
 
 To use the adapter on a computer without an NVIDIA GPU, convert it for [`llama.cpp`](https://github.com/ggml-org/llama.cpp), which also runs on AMD:

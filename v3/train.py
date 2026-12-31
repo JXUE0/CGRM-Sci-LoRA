@@ -2,7 +2,8 @@
 
     python v3/train.py --model Qwen/Qwen2.5-Coder-7B-Instruct --output out/cgrm-sci-lora-v3
 
-It takes the data of the calculations and those of the backpacks. Give --data v3 or --data v3/backpacks for only one of them.
+It takes the data of v3/backpacks, which have the calculations and the backpacks with the instructions of CGRM-Lab. --data v3 takes the
+calculations with the instructions of `cgrm proxy` instead.
 
 The model learns only from what it has to write: the commands and the final sentence. The instructions, the question and
 CGRM's results are shown to it but don't count in the loss.
@@ -55,7 +56,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", default="Qwen/Qwen2.5-Coder-7B-Instruct")
     ap.add_argument("--output", default="out/cgrm-sci-lora-v3")
-    ap.add_argument("--data", type=Path, nargs="+", default=[HERE, HERE / "backpacks"], help="folders with train.jsonl and valid.jsonl")
+    ap.add_argument("--data", type=Path, nargs="+", default=[HERE / "backpacks"], help="folders with train.jsonl and valid.jsonl")
     ap.add_argument("--epochs", type=float, default=2)
     ap.add_argument("--rank", type=int, default=16)
     ap.add_argument("--lr", type=float, default=2e-4)

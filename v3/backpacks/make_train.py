@@ -267,7 +267,7 @@ def main() -> None:
     write_jsonl(HERE / "valid.jsonl", valid)
     sizes = sorted(sum(len(m["content"]) for m in r["messages"]) for r in rows)
     stats = {"seed": SEED, **{name: {"examples": len(some), "languages": dict(sorted(Counter(r["lang"] for r in some).items())), "groups": dict(sorted(Counter(r["group"] for r in some).items()))} for name, some in (("train", train), ("valid", valid))},
-             "with an error that is corrected": sum(any("returned ok=false" in m["content"] or "could not be read" in m["content"] for m in r["messages"]) for r in rows), "longest, in characters": sizes[-1], "half are under, in characters": sizes[len(sizes) // 2]}
+             "with an error that is corrected": sum(any("returned ok=false" in m["content"] or "could not be read" in m["content"] for m in r["messages"]) for r in rows if r["group"] != "no answer exists"), "longest, in characters": sizes[-1], "half are under, in characters": sizes[len(sizes) // 2]}
     (HERE / "stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(stats, ensure_ascii=False))
 
