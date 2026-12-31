@@ -1,0 +1,68 @@
+# Temporary: measures models on GitHub's own computers and saves the replies in v3/backpacks/results.
+name: Measure the backpacks
+
+on:
+  push:
+    branches: [claude/sci-lora-backpacks-wuvr8g]
+    paths: [.github/workflows/backpacks-measure.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  measure:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: qwen2.5-coder-7b-instruct-q4, hf: "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF:Q4_K_M" }
+          - { name: qwen3.5-9b-q4, hf: "unsloth/Qwen3.5-9B-GGUF:Q4_K_M", options: "--no-think" }
+          - { name: qwen3-4b-q4, hf: "Qwen/Qwen3-4B-GGUF:Q4_K_M", options: "--no-think" }
+          - { name: qwen2.5-3b-instruct-q4, hf: "Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M" }
+          - { name: llama-3.1-8b-instruct-q4, hf: "bartowski/Meta-Llama-3.1-8B-Instruct-GGUF:Q4_K_M" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: lora }
+      - run: |
+          git clone -q https://github.com/Xue-Studios/CGRM-Lab && cd CGRM-Lab
+          git checkout -q 27d0976
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            lora/v3/backpacks/runner/target
+          key: runner-${{ hashFiles('lora/v3/backpacks/runner/Cargo.toml', 'lora/v3/backpacks/runner/build.rs', 'lora/v3/backpacks/runner/src/**') }}
+          restore-keys: runner-
+      - name: Build
+        working-directory: lora/v3/backpacks/runner
+        run: CGRM_LAB=$GITHUB_WORKSPACE/CGRM-Lab cargo build --release 2>&1 | tail -3
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q numpy
+      - name: Start the model
+        run: |
+          mkdir -p cache
+          docker run -d --name llm -p 8080:8080 -v "$PWD/cache:/root/.cache" ghcr.io/ggml-org/llama.cpp:server \
+            -hf "${{ matrix.hf }}" -c 16384 -np 2 -t 4 --jinja --host 0.0.0.0 --port 8080
+          for k in $(seq 120); do curl -sf localhost:8080/health && exit 0; sleep 5; done
+          docker logs llm | tail -40; exit 1
+      - name: Ask
+        run: |
+          cd lora && mkdir -p v3/backpacks/results
+          set -o pipefail
+          python v3/backpacks/evaluate.py --url http://localhost:8080/v1 --model ${{ matrix.name }} ${{ matrix.options }} | tee v3/backpacks/results/${{ matrix.name }}.txt
+      - name: Save the replies
+        if: always()
+        run: |
+          cd lora
+          docker logs llm 2>&1 | grep -iE "print_timing|eval time|error" | tail -8 || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add v3/backpacks/results
+          git commit -qm "data: replies of ${{ matrix.name }} about the backpacks" || exit 0
+          for k in 1 2 3 4 5; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q && exit 0; sleep $((k * 3)); done
+          exit 1
