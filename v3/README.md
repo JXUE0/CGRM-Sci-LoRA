@@ -56,9 +56,10 @@ Add `--every 8` for a quick look with 20 questions, `--no-think` for a model tha
 
 ## The data
 
-3,268 examples for training and 200 for validation, half in each language. They come from 190 kinds of question with 1,142 sentences written by hand. Numbers, units and the way of writing them change each time: `3.5 kW`, `3500 watts`, `3,5 kW`.
+3,318 examples for training and 192 for validation, half in each language. They come from 193 kinds of question with 1,156 sentences written by hand. Numbers, units and the way of writing them change each time: `3.5 kW`, `3500 watts`, `3,5 kW`.
 
 - **Answers:** CGRM calculated all of them, and Python worked out each one again. One difference stops the script.
+- **Rough measurements:** where a formula bends within the error of its data, the answer gives the interval that holds 95% of the results, as CGRM does.
 - **Refusals:** in one example of ten the calculation has no answer, such as 5 kg + 3 m. The model writes it as asked and explains why CGRM refuses.
 - **Instructions:** the ones that `cgrm proxy` sends, so an adapter trained with these data works with it. In the examples with a plot they also have the guide of [`cgrm-figure`](https://github.com/Xue-Studios/CGRM-Canvas/tree/main/figure). `cgrm proxy` can't draw those plots yet.
 
@@ -72,7 +73,7 @@ python v3/check_overlap.py
 | :--- | :--- | ---: | ---: |
 | Version 1, 200 questions | version 1 | 13 | 200 |
 | Version 2, 320 questions | version 2 | 150 | 320 |
-| **Version 3, 160 questions** | **versions 1, 2 and 3** | **0** | **0** |
+| **Version 3, 160 questions** | **versions 1, 2 and 3, and the backpacks** | **0** | **0** |
 
 *Same wording* compares the questions after replacing numbers, units and formulas with marks. The script also looks for questions that share more than half of their groups of three words, and finds none. The kinds of calculation do repeat: both the test and the data ask for a kinetic energy, in different words.
 
@@ -116,7 +117,7 @@ python v3/make_test.py --cgrm-repo ../CGRM
 python v3/make_train.py --cgrm-repo ../CGRM
 ```
 
-They write the same files each time. The engine is the one that the website runs, at commit `c38a6bb` of CGRM. On each pull request GitHub repeats all of this, draws the 96 plots and runs the training with a tiny model.
+They write the same files each time. The engine is the one that the website runs, at commit `b195796` of CGRM. On each pull request GitHub repeats all of this, draws the 96 plots and runs the training with a tiny model.
 
 | File | What it has |
 | :--- | :--- |
