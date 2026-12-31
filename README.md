@@ -118,6 +118,13 @@ To train it, open [`CGRM_Unified_LoRA_v2_Colab.ipynb`](CGRM_Unified_LoRA_v2_Cola
 </details>
 
 <details>
+<summary><strong>A third version, ready to train</strong></summary>
+
+[`v3/`](v3/README.md) has new data and a test of 160 questions that no training data contain. Version 1 gets 33 of the 154 without plots. Nobody has trained version 3 yet.
+
+</details>
+
+<details>
 <summary><strong>What each file does</strong></summary>
 
 | File | What it does |

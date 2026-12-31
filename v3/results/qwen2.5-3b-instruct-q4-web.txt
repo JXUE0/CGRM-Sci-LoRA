@@ -1,0 +1,31 @@
+qwen2.5-3b-instruct-q4, prompt web
+
+motion and energy           2 of  16  13%
+uncertainty                 3 of  11  27%
+chemistry                   1 of  12  8%
+electricity                 4 of  10  40%
+waves and quanta            4 of  10  40%
+heat and fluids             2 of  10  20%
+plain math                  6 of  11  55%
+bits and hex                2 of   4  50%
+growth and decay            2 of   7  29%
+equations and integrals     0 of  10  0%
+summaries of data           4 of   8  50%
+fits                        1 of   7  14%
+statistical tests           1 of   5  20%
+yes or no                   2 of   5  40%
+refusal                     3 of  14  21%
+no calculation             12 of  14  86%
+In English                 34 of  91  37%
+In Spanish                 15 of  63  24%
+All                        49 of 154  32%
+
+ 38  another number
+ 53  CGRM refused the commands
+  1  right number without its unit
+  2  no commands that can be read
+  7  wrote no commands
+  2  gave a number where there is none
+  2  calculated where there is nothing to calculate
+
+Every reply is in v3/results/qwen2.5-3b-instruct-q4-web.jsonl

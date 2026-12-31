@@ -1,0 +1,58 @@
+{
+  "seed": 2027,
+  "topics": 190,
+  "train": {
+    "examples": 3268,
+    "wordings": 1070,
+    "languages": {
+      "en": 1660,
+      "es": 1608
+    },
+    "groups": {
+      "bits and hex": 84,
+      "chemistry": 243,
+      "electricity": 279,
+      "equations and integrals": 153,
+      "fits": 153,
+      "growth and decay": 132,
+      "heat and fluids": 219,
+      "motion and energy": 384,
+      "no calculation": 160,
+      "plain math": 312,
+      "plot": 84,
+      "refusal": 336,
+      "statistical tests": 84,
+      "summaries of data": 183,
+      "uncertainty": 204,
+      "waves and quanta": 195,
+      "yes or no": 63
+    }
+  },
+  "valid": {
+    "examples": 200,
+    "wordings": 72,
+    "languages": {
+      "en": 78,
+      "es": 122
+    },
+    "groups": {
+      "bits and hex": 6,
+      "chemistry": 21,
+      "electricity": 9,
+      "equations and integrals": 9,
+      "fits": 9,
+      "growth and decay": 12,
+      "heat and fluids": 15,
+      "motion and energy": 12,
+      "no calculation": 32,
+      "plain math": 12,
+      "plot": 6,
+      "refusal": 12,
+      "statistical tests": 6,
+      "summaries of data": 15,
+      "uncertainty": 12,
+      "waves and quanta": 9,
+      "yes or no": 3
+    }
+  }
+}
