@@ -22,7 +22,7 @@ All                        97 of 154  63%
 
  15  another number
  18  CGRM refused the commands
- 23  no commands that can be read
+ 23  wrote no commands
   1  right number without its unit
 
 Every reply is in v3/results/qwen3.5-9b-q4-web.jsonl

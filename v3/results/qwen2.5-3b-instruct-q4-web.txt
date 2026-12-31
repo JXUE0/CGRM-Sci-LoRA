@@ -23,7 +23,8 @@ All                        49 of 154  32%
  38  another number
  53  CGRM refused the commands
   1  right number without its unit
-  9  no commands that can be read
+  2  no commands that can be read
+  7  wrote no commands
   2  gave a number where there is none
   2  calculated where there is nothing to calculate
 

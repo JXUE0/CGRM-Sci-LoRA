@@ -4,20 +4,20 @@ Versions 1 and 2 were tested with questions from their own training data: the sa
 
 **No small model passes the test without training.** The best one gets 97 of 154, and the published adapter (version 1) gets 33.
 
-| Model | Right, of 154 | English | Spanish | License |
-| :--- | ---: | ---: | ---: | :--- |
-| Qwen3.5-9B, no adapter | 97 (63%) | 56 of 91 | 41 of 63 | Apache 2.0 |
-| Qwen2.5-Coder-7B-Instruct, no adapter* | 91 (59%) | 56 of 91 | 35 of 63 | Apache 2.0 |
-| Qwen3-4B, no adapter | 72 (47%) | 46 of 91 | 26 of 63 | Apache 2.0 |
-| Qwen2.5-3B-Instruct, no adapter | 49 (32%) | 34 of 91 | 15 of 63 | Qwen Research, not for commercial use |
-| Qwen2.5-3B-Instruct with the version 1 adapter | 33 (21%) | 20 of 91 | 13 of 63 | Qwen Research, not for commercial use |
+| Model | Website's instructions | `cgrm proxy`'s | License |
+| :--- | ---: | ---: | :--- |
+| Qwen3.5-9B | 97 (63%) | 60 (39%) | Apache 2.0 |
+| Qwen2.5-Coder-7B-Instruct | 93 (60%) | 61 (40%) | Apache 2.0 |
+| Llama-3.1-8B-Instruct | 77 (50%) | | Llama 3.1 Community |
+| Qwen3-4B | 72 (47%) | 34 (22%) | Apache 2.0 |
+| Qwen2.5-3B-Instruct | 49 (32%) | 27 (18%) | Qwen Research, not for commercial use |
+| Qwen2.5-3B-Instruct with the version 1 adapter | 33 (21%), with its own instructions | | The same |
 
-\* Measured before three of the questions were reworded.
+Right answers of the 154 questions without plots, because the website's instructions don't cover the 6 plots. All the models ran in `llama.cpp`, compressed to 4 bits (the adapter's, to 8) and without reasoning first. The replies are in [`results/`](results).
 
-The models without an adapter had the website's instructions, and the adapter had its own. The 6 questions about plots are left out, because those instructions don't cover plots. All ran in `llama.cpp`, compressed to 4 bits (the adapter's model, to 8) and without reasoning first. The replies are in [`results/`](results).
-
-- **Where they fail:** units converted by hand on top of CGRM's own conversion, units that CGRM doesn't know (`euros`, `years`), and equations written with `=`.
-- **Better instructions could help too:** Qwen3.5-9B wrote no commands in 12 of the 14 questions that CGRM has to refuse. It saw that they had no answer, or gave up. The test counts both as wrong.
+- **Where they fail:** formulas from physics and chemistry, units converted by hand on top of CGRM's own conversion, and units that CGRM doesn't know (`euros`, `years`).
+- **Better instructions aren't enough:** the website's already forbid those conversions and show an example of a sum that CGRM has to refuse. Qwen3.5-9B still wrote no commands in 12 of the 14 questions of that kind.
+- **What an adapter has to beat:** 61 with the instructions of `cgrm proxy`, and 97 to be worth more than Qwen3.5-9B on its own.
 
 ## The test
 
@@ -78,13 +78,32 @@ python v3/check_overlap.py
 
 ## Train
 
-Open [`CGRM_Sci_LoRA_v3_Colab.ipynb`](../CGRM_Sci_LoRA_v3_Colab.ipynb) in Google Colab with an L4 or A100 GPU. It measures the model without an adapter, trains, and measures it again. It starts from `Qwen2.5-Coder-7B-Instruct`, the model of version 2, because its Apache 2.0 license allows commercial use and `Qwen2.5-3B-Instruct`'s doesn't. On your own NVIDIA GPU, with 16 GB or more:
+Open [`CGRM_Sci_LoRA_v3_Colab.ipynb`](../CGRM_Sci_LoRA_v3_Colab.ipynb) in Google Colab with an L4 or A100 GPU. It measures the model without an adapter, trains, and measures it again. It starts from `Qwen2.5-Coder-7B-Instruct`:
+
+| | Qwen2.5-Coder-7B-Instruct | Qwen3.5-9B |
+| :--- | :--- | :--- |
+| Commercial use | yes, Apache 2.0 | yes, Apache 2.0 |
+| Calculations right without training, of 126 | 68 | 82 |
+| Refusals right, of 14 | 11 | 1 |
+| Size at 4 bits, to use it | 4.7 GB | 5.7 GB |
+| Size before compressing, to download and test it | 15.2 GB | 19.3 GB |
+| Training | version 2 was trained on it | runs with a tiny copy, slower without an extra library |
+| Adapter to GGUF, for `llama.cpp` | works for this family | the current `llama.cpp` image can't convert it yet |
+
+The two are close, and each one gets right questions that the other misses. Qwen3.5-9B is better at the calculations, so it's the next one to try: add `--model Qwen/Qwen3.5-9B`. On your own NVIDIA GPU, with 24 GB:
 
 ```bash
 pip install -U transformers peft trl datasets bitsandbytes accelerate
 python v3/train.py --model Qwen/Qwen2.5-Coder-7B-Instruct --output out/cgrm-sci-lora-v3
 python v3/serve.py --adapter out/cgrm-sci-lora-v3
 node v3/evaluate.mjs --cgrm-repo ../CGRM --url http://localhost:8000/v1 --model adapter-v3 --prompt proxy
+```
+
+To use the adapter on a computer without an NVIDIA GPU, convert it for [`llama.cpp`](https://github.com/ggml-org/llama.cpp), which also runs on AMD:
+
+```bash
+python convert_lora_to_gguf.py --base-model-id Qwen/Qwen2.5-Coder-7B-Instruct --outtype f16 --outfile lora-v3.gguf out/cgrm-sci-lora-v3
+llama-server -hf Qwen/Qwen2.5-Coder-7B-Instruct-GGUF:Q4_K_M --lora lora-v3.gguf -c 16384 --port 8000
 ```
 
 The model learns only from the commands and the final sentence. In versions 1 and 2 the instructions, the question and CGRM's results counted in the loss too, so their figures can't be compared with these. The training code has run with a tiny model only, to check that it works.
