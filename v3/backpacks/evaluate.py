@@ -8,7 +8,7 @@ The model gets the backpacks that Lab chooses, plus the one that the question ne
 Lab doesn't turn off the reasoning of a model that has it: that is an option of the server. With llama.cpp it is
 --reasoning-budget 0 --chat-template-kwargs '{"enable_thinking":false}'.
 
-Other options: --every 8 asks one question of each 8, --parallel 4 asks several at a time, --out FILE says where to save the
+Other options: --every 8 asks one question of each 8 (--first 1 starts at the second), --parallel 4 asks several at a time, --out FILE says where to save the
 replies, --again grades the saved ones without asking. A key goes in CGRM_BENCH_KEY.
 """
 from __future__ import annotations
@@ -56,11 +56,12 @@ def main() -> None:
     ap.add_argument("--model", required=True)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--every", type=int, default=1)
+    ap.add_argument("--first", type=int, default=0)
     ap.add_argument("--parallel", type=int, default=1)
     ap.add_argument("--again", action="store_true")
     args = ap.parse_args()
     out = args.out or HERE / "results" / f"{re.sub(r'[^A-Za-z0-9_.-]+', '_', args.model)}.jsonl"
-    items = [json.loads(line) for line in (HERE / "test.jsonl").read_text(encoding="utf-8").splitlines()][::args.every]
+    items = [json.loads(line) for line in (HERE / "test.jsonl").read_text(encoding="utf-8").splitlines()][args.first::args.every]
     saved = {e["id"]: e for e in map(json.loads, out.read_text(encoding="utf-8").splitlines())} if args.again else {}
     if args.again:
         items = [i for i in items if "said" in saved.get(i["id"], {})]
