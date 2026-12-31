@@ -1,17 +1,49 @@
-Traceback (most recent call last):
-  File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/make_train.py", line 226, in <module>
-    main()
-  File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/make_train.py", line 196, in main
-    if fault := wrong_answer(item, answer):
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/make_train.py", line 149, in wrong_answer
-    if got == "right" and item["answer"].get("verdict", results[-1].get("verdict")) != results[-1].get("verdict"):
-                                                        ~~~~~~~^^^^
-IndexError: list index out of range
+3402 questions, 3368 rows. Left out: {'mistakes that the engine accepts': 21, 'engine warnings, for example thin walls': 3}
+pieces: Modela un cono en punta con la base de 4,4 cm de diámetro y 6,5 cm de alto, en roble. ¿Cuánto pesa?
+    other_question
+    [{"op":"model3d","material":"oak_wood","root":{"op":"cone","radius_bottom":22,"radius_top":0,"height":65}}]
+    [{"kind":"model3d","mass":{"unit":"g","value":24.66},"material":"oak_wood","ok":true,"separate_pieces":1,"size_mm":[43.59,63.03,43.59],"volume":{"unit":"cm^3","value":32.88},"watertight":true}]
+calculation: Depreciation: $11225, minus 8% a year, 6 years.
+    another value than in the version 3 data
+    [{"op":"eval","code":"11225*(1-8/100)**6"}]
+    [{"kind":"scalar","latency_ms":0.0072,"ok":true,"value":6806.334890086401}]
+calculation: Población 556945, crecimiento anual 2.6 %. ¿Cuánta gente hay a los 19 años?
+    another value than in the version 3 data
+    [{"op":"eval","code":"556945*(1+2.6/100)**19"}]
+    [{"kind":"scalar","latency_ms":0.0038,"ok":true,"value":907010.1855694023}]
+calculation: Deberes: Dos cuerpos, de 890000000 kg y 4.2e24 gramos, están a 14000000 m uno del otro. ¿Con qué fuerza se atraen?
+    another value than in the version 3 data
+    [{"op":"assert","s":"m1","r":"v","o":890000000,"unit":"kg"},{"op":"assert","s":"m2","r":"v","o":4.2e+24,"unit":"g"},{"op":"assert","s":"r","r":"v","o":14000000,"unit":"m"},{"op":"eval","code":"G_grav*m1*m2/r**2"}]
+    [{"entity":"m1","kind":"scalar","latency_ms":0.0009,"ok":true,"relation":"v","unit":"kg","value":890000000.0},{"entity":"m2","kind":"scalar","latency_ms":0.0011,"ok":true,"relation":"v","unit":"kg","value":4.2000000000000005e+21},{"entity":"r","kind":"scalar","latency_ms":0.001,"ok":true,"relation":"v","unit":"m","value":14000000.0},{"err_max":28.607142857142858,"err_rss":28.607142857142858,"error
+calculation: For a report: Orbital period around a mass of 9.8e26 g at a distance of 85000000 m.
+    another value than in the version 3 data
+    [{"op":"assert","s":"M","r":"v","o":9.8e+26,"unit":"g"},{"op":"assert","s":"a","r":"v","o":85000000,"unit":"m"},{"op":"eval","code":"2*pi*sqrt(a**3/(G_grav*M))"}]
+    [{"entity":"M","kind":"scalar","latency_ms":0.0016,"ok":true,"relation":"v","unit":"kg","value":9.799999999999999e+23},{"entity":"a","kind":"scalar","latency_ms":0.0013,"ok":true,"relation":"v","unit":"m","value":85000000.0},{"err_max":6.841445899089237,"err_rss":6.841445899089237,"error_budget":{"G_grav":6.841445899089237},"kind":"dual","latency_ms":0.0078,"ok":true,"partials":{"G_grav":-45609639
+calculation: A laser pointer gives 90.0 mW at 405 nanometres. How many photons leave it each second?
+    another value than in the version 3 data
+    [{"op":"assert","s":"P","r":"v","o":90.0,"unit":"mW"},{"op":"assert","s":"l","r":"v","o":405,"unit":"nm"},{"op":"eval","code":"P*l/(h_planck*c_0)"}]
+    [{"entity":"P","kind":"scalar","latency_ms":0.001,"ok":true,"relation":"v","unit":"W","value":0.09},{"entity":"l","kind":"scalar","latency_ms":0.0008,"ok":true,"relation":"v","unit":"m","value":4.0500000000000004e-07},{"kind":"scalar","latency_ms":0.0033,"ok":true,"unit":"Hz","value":1.8349354888693178e+17}]
+calculation: Para un informe: Tiro de un trineo a lo largo de 21,5 m con una cuerda a 63 grados del suelo y una fuerza de 357 N. ¿Trabajo?
+    another value than in the version 3 data
+    [{"op":"assert","s":"F","r":"v","o":357,"unit":"N"},{"op":"assert","s":"d","r":"v","o":21.5,"unit":"m"},{"op":"assert","s":"a","r":"v","o":63,"unit":"deg"},{"op":"eval","code":"F*d*cos(a)"}]
+    [{"entity":"F","kind":"scalar","latency_ms":0.0013,"ok":true,"relation":"v","unit":"N","value":357.0},{"entity":"d","kind":"scalar","latency_ms":0.0012,"ok":true,"relation":"v","unit":"m","value":21.5},{"entity":"a","kind":"scalar","latency_ms":0.0012,"ok":true,"relation":"v","unit":"1","value":1.0995574287564276},{"kind":"scalar","latency_ms":0.003,"ok":true,"unit":"J","value":3484.6040807508916}
+calculation: Quick question: Matter wavelength of a particle of 3.8e-24 g at 4400 m/s.
+    another value than in the version 3 data
+    [{"op":"assert","s":"m","r":"v","o":3.8e-24,"unit":"g"},{"op":"assert","s":"v","r":"v","o":4400,"unit":"m/s"},{"op":"eval","code":"h_planck/(m*v)"}]
+    [{"entity":"m","kind":"scalar","latency_ms":0.0013,"ok":true,"relation":"v","unit":"kg","value":3.7999999999999986e-27},{"entity":"v","kind":"scalar","latency_ms":0.0013,"ok":true,"relation":"v","unit":"m/s","value":4400.0},{"kind":"scalar","latency_ms":0.0036,"ok":true,"unit":"m","value":3.962960616028709e-11}]
+calculation: La señal 19,7, 16,8, 13,1, 10,4 y 8,1 se apaga en x = 0,75, 1, 1,5, 2, 2,5 minutos. Ajusta A e^(-k x) y da la constante k.
+    another value than in the version 3 data
+    [{"op":"assert","s":"x","r":"v","o":[0.75,1,1.5,2,2.5],"unit":"min"},{"op":"assert","s":"y","r":"v","o":[19.7,16.8,13.1,10.4,8.1]},{"op":"eval","code":"f=fit_curve(y,A*exp(-k*x),A=max(y),k=1/max(x))"},{"op":"eval","code":"f_k"}]
+    [{"entity":"x","kind":"list","latency_ms":0.0015,"max":150.0,"min":45.0,"n":5,"ok":true,"relation":"v","unit":"s"},{"entity":"y","kind":"list","latency_ms":0.0016,"max":19.7,"min":8.1,"n":5,"ok":true,"relation":"v"},{"bound_vars":{"f_A":{"err_rss":0.6055515194259443,"value":28.42353655241137},"f_df":3.0,"f_k":{"err_rss":0.0002725825897001901,"unit":"Hz","value":0.008464451294058668},"f_residual_st
+calculation: Ayúdame con esto. Un fármaco se elimina con k = 0,222 1/h. De 260,5 unidades, ¿cuántas quedan tras 23,0 h?
+    another value than in the version 3 data
+    [{"op":"assert","s":"A","r":"v","o":260.5},{"op":"assert","s":"k","r":"v","o":0.222,"unit":"1/h"},{"op":"assert","s":"t","r":"v","o":23.0,"unit":"h"},{"op":"eval","code":"A*exp(-k*t)"}]
+    [{"entity":"A","kind":"scalar","latency_ms":0.0014,"ok":true,"relation":"v","value":260.5},{"entity":"k","kind":"scalar","latency_ms":0.0015,"ok":true,"relation":"v","unit":"Hz","value":6.166666666666667e-05},{"entity":"t","kind":"scalar","latency_ms":0.0012,"ok":true,"relation":"v","unit":"s","value":82800.0},{"kind":"scalar","latency_ms":0.0034,"ok":true,"value":1.578701795989939}]
+10 answers differ. Nothing was written.
 
-real	0m46.243s
-user	1m43.172s
-sys	0m6.141s
+real	0m34.865s
+user	1m18.889s
+sys	0m4.936s
 the version 3 test in version 1             2200 questions     0 same text     0 same wording     0 alike
 the version 3 test in version 2             3520 questions     0 same text     0 same wording     0 alike
 the version 3 test in version 3             3468 questions     0 same text     0 same wording     0 alike
