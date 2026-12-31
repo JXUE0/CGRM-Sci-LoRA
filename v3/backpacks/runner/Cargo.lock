@@ -24,6 +24,7 @@ dependencies = [
  "cgrm-figure",
  "cgrm-inverse",
  "cgrm-logic",
+ "png",
  "rayon",
  "serde",
  "serde_json",
