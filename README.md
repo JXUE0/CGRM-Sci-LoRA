@@ -7,13 +7,13 @@
 
 # CGRM-Sci-LoRA: a small model that hands its math to CGRM
 
-It teaches a small language model, `Qwen2.5-3B-Instruct`, to write a science question as commands. [CGRM](https://github.com/JXUE0/CGRM) runs them and returns the number.
+It teaches a small language model, `Qwen2.5-3B-Instruct`, to write a science question as commands. [CGRM](https://github.com/Xue-Studios/CGRM) runs them and returns the number.
 
 <img src="assets/pendulum.png" alt="A pendulum is 88.5 ± 0.3 cm long. What is its period? The small model writes two commands, and CGRM calculates 1.888 ± 0.003 seconds" width="600" />
 
 *A question from its first tests, in fewer words.*
 
-**[Adapter](https://huggingface.co/XueStudios/CGRM-Sci-LoRA)** | **[Dataset](https://huggingface.co/datasets/XueStudios/CGRM-Sci-Dataset)** | **[CGRM](https://github.com/JXUE0/CGRM)** | [Apache License 2.0](LICENSE), [not the model](#license)
+**[Adapter](https://huggingface.co/XueStudios/CGRM-Sci-LoRA)** | **[Dataset](https://huggingface.co/datasets/XueStudios/CGRM-Sci-Dataset)** | **[CGRM](https://github.com/Xue-Studios/CGRM)** | [Apache License 2.0](LICENSE), [not the model](#license)
 
 The adapter is a 60 MB file that goes on top of the model. This repository has the data, the training, the test and a demo.
 
@@ -21,12 +21,12 @@ The adapter is a 60 MB file that goes on top of the model. This repository has t
 
 ## Try it
 
-You need Python, [CGRM](https://github.com/JXUE0/CGRM) beside this folder and, to wait less, a GPU. The first run downloads the 3B model, whose license allows [research and evaluation only](#license).
+You need Python, [CGRM](https://github.com/Xue-Studios/CGRM) beside this folder and, to wait less, a GPU. The first run downloads the 3B model, whose license allows [research and evaluation only](#license).
 
 ```bash
-git clone https://github.com/JXUE0/CGRM
+git clone https://github.com/Xue-Studios/CGRM
 pip install ./CGRM
-git clone https://github.com/JXUE0/CGRM-Sci-LoRA && cd CGRM-Sci-LoRA
+git clone https://github.com/Xue-Studios/CGRM-Sci-LoRA && cd CGRM-Sci-LoRA
 pip install -r requirements.txt
 python demo_local.py
 ```
@@ -101,7 +101,7 @@ Token accuracy counts pieces of text, not right answers.
 <details>
 <summary><strong>A second version, in progress</strong></summary>
 
-Version 2 starts from `Qwen2.5-Coder-7B-Instruct`, understands English and Spanish, and also writes drawings for [CGRM-Lab](https://github.com/JXUE0/CGRM-Lab). It has 3,200 questions for training and 320 for testing, in [`data_v2/`](data_v2/dataset_stats.json). The adapter isn't public.
+Version 2 starts from `Qwen2.5-Coder-7B-Instruct`, understands English and Spanish, and also writes drawings for [CGRM-Lab](https://github.com/Xue-Studios/CGRM-Lab). It has 3,200 questions for training and 320 for testing, in [`data_v2/`](data_v2/dataset_stats.json). The adapter isn't public.
 
 It was trained on an NVIDIA A100 with 4-bit QLoRA (`r=32`, `alpha=64`):
 
@@ -141,4 +141,4 @@ The code and the data are under the [Apache License 2.0](LICENSE), with a [notic
 
 **The model has another license.** The adapter was trained on `Qwen2.5-3B-Instruct`, which is under the [Qwen Research License](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE): research and evaluation only, with no commercial use unless Alibaba Cloud gives you a license. Built with Qwen.
 
-By [Xue Studios](https://xuestudios.com/). Related projects: [CGRM](https://github.com/JXUE0/CGRM) (the calculator), [CGRM-Canvas](https://github.com/JXUE0/CGRM-Canvas) (plots and pictures from formulas) and [CGRM-Lab](https://github.com/JXUE0/CGRM-Lab) (desktop app).
+By [Xue Studios](https://xuestudios.com/). Related projects: [CGRM](https://github.com/Xue-Studios/CGRM) (the calculator), [CGRM-Canvas](https://github.com/Xue-Studios/CGRM-Canvas) (plots and pictures from formulas) and [CGRM-Lab](https://github.com/Xue-Studios/CGRM-Lab) (desktop app).

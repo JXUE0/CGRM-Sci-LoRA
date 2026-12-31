@@ -22,7 +22,7 @@ tags:
 
 **Built with Qwen.** For research and evaluation only, not for commercial use: see [License](#license).
 
-This adapter teaches `Qwen/Qwen2.5-3B-Instruct` to write a science question as commands for [CGRM](https://github.com/JXUE0/CGRM), which calculates, checks the units and returns the number. The adapter does not calculate anything itself, so use it together with CGRM.
+This adapter teaches `Qwen/Qwen2.5-3B-Instruct` to write a science question as commands for [CGRM](https://github.com/Xue-Studios/CGRM), which calculates, checks the units and returns the number. The adapter does not calculate anything itself, so use it together with CGRM.
 
 It is a LoRA adapter of 59.9 MB (`r=16`, `alpha=32`), trained on 2,000 questions in English.
 
@@ -64,7 +64,7 @@ model = PeftModel.from_pretrained(base, "XueStudios/CGRM-Sci-LoRA")
 tokenizer = AutoTokenizer.from_pretrained("XueStudios/CGRM-Sci-LoRA")
 ```
 
-The model expects the system message that it was trained with. `demo_local.py`, in the [repository](https://github.com/JXUE0/CGRM-Sci-LoRA), has it and runs the whole conversation with CGRM.
+The model expects the system message that it was trained with. `demo_local.py`, in the [repository](https://github.com/Xue-Studios/CGRM-Sci-LoRA), has it and runs the whole conversation with CGRM.
 
 ## Training
 
@@ -88,10 +88,10 @@ This page said MIT before. The terms above are the ones that apply.
 
 *Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved.*
 
-What Xue Studios changed: it trained this adapter. The Qwen weights are neither changed nor included here. The code and the data in the [repository](https://github.com/JXUE0/CGRM-Sci-LoRA) have their own license, Apache 2.0.
+What Xue Studios changed: it trained this adapter. The Qwen weights are neither changed nor included here. The code and the data in the [repository](https://github.com/Xue-Studios/CGRM-Sci-LoRA) have their own license, Apache 2.0.
 
 ## Links
 
-- [CGRM](https://github.com/JXUE0/CGRM), the calculator
-- [Data, training and test](https://github.com/JXUE0/CGRM-Sci-LoRA)
+- [CGRM](https://github.com/Xue-Studios/CGRM), the calculator
+- [Data, training and test](https://github.com/Xue-Studios/CGRM-Sci-LoRA)
 - [Dataset](https://huggingface.co/datasets/XueStudios/CGRM-Sci-Dataset)
