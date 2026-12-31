@@ -2,7 +2,7 @@
 
 Versions 1 and 2 were tested with questions from their own training data: the same wording with other numbers, and in version 2 almost half of them word for word. Version 3 starts with a test that no training data contain. It also covers what CGRM learned since: lists of data, statistics, fits, hypothesis tests, more functions and plots.
 
-**No small model passes the test without training.** The best one gets 97 of 154, and the published adapter (version 1) gets 33.
+**No small model passes this test without training.** The best one gets 97 of 154, and the published adapter (version 1) gets 33.
 
 | Model | Website's instructions | `cgrm proxy`'s | License |
 | :--- | ---: | ---: | :--- |
@@ -81,7 +81,7 @@ python v3/check_overlap.py
 
 ## Train
 
-Open [`CGRM_Sci_LoRA_v3_Colab.ipynb`](../CGRM_Sci_LoRA_v3_Colab.ipynb) in Google Colab with an L4 or A100 GPU. It measures the model without an adapter, trains with the data of [`backpacks/`](backpacks/README.md), and measures it again, always with the instructions of CGRM-Lab. It starts from `Qwen2.5-Coder-7B-Instruct`:
+Open [`CGRM_Sci_LoRA_v3_Colab.ipynb`](../CGRM_Sci_LoRA_v3_Colab.ipynb) in Google Colab with an A100 GPU, or an L4 for the smaller model. It measures the model without an adapter, trains with the data of [`backpacks/`](backpacks/README.md), and measures it again, always with the instructions of CGRM-Lab. The two best models without training:
 
 | | Qwen2.5-Coder-7B-Instruct | Qwen3.5-9B |
 | :--- | :--- | :--- |
@@ -93,7 +93,7 @@ Open [`CGRM_Sci_LoRA_v3_Colab.ipynb`](../CGRM_Sci_LoRA_v3_Colab.ipynb) in Google
 | Training | version 2 was trained on it | runs with a tiny copy, slower without an extra library |
 | Adapter to GGUF, for `llama.cpp` | works for this family | the current `llama.cpp` image can't convert it yet |
 
-The two are close, and each one gets right questions that the other misses. Qwen3.5-9B is better at the calculations, so it's the next one to try: add `--model Qwen/Qwen3.5-9B`. On your own NVIDIA GPU, with 24 GB:
+With the instructions of CGRM-Lab, Qwen3.5-9B is well ahead: 215 right answers of the 294 in both tests, against 165 ([all the figures](backpacks/README.md)). That's why the notebook starts from it. Each pass takes about twice as long as its size suggests, because each reply goes in a row of its own. On your own NVIDIA GPU, with 24 GB:
 
 ```bash
 pip install -U transformers peft datasets bitsandbytes accelerate

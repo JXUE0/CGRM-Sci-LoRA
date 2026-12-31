@@ -2,7 +2,26 @@
 
 [CGRM-Lab](https://github.com/Xue-Studios/CGRM-Lab) gives a model more tools than a calculator: it checks arguments, makes sounds, builds 3D pieces, draws and reads pictures. Each tool is a *backpack*. A small model has to choose the right one, write its command and say what came out.
 
-@@RESULT@@
+**Without training, Qwen3.5-9B is the one to use:** it gets 109 of the 134 questions about backpacks and 106 of the 160 calculations.
+
+| | Qwen3.5-9B | Qwen3-4B | Qwen2.5-Coder-7B | Llama-3.1-8B | Qwen2.5-3B |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| CGRM-Logic, of 57 | 49 | 43 | 42 | 32 | 11 |
+| Sound, of 12 | 10 | 5 | 6 | 7 | 4 |
+| 3D pieces, of 13 | 10 | 7 | 9 | 7 | 6 |
+| Drawings, of 8 | 2 | 0 | 1 | 0 | 0 |
+| Plots and attached pictures, of 10 | 9 | 10 | 7 | 9 | 6 |
+| Choosing the backpack, of 16 | 12 | 10 | 11 | 8 | 9 |
+| Correcting and explaining, of 18 | 17 | 16 | 14 | 14 | 10 |
+| **All, of 134** | **109** (81%) | **91** (68%) | **90** (67%) | **77** (57%) | **46** (34%) |
+| **Calculations, of 160** | 106 (66%) | 75 (47%) | 75 (47%) |  |  |
+
+All of them ran in `llama.cpp`, compressed to 4 bits and without reasoning first, on processors. A second run of three models gave up to 4 right answers more or less, so smaller differences say nothing. The replies are in [`results/`](results).
+
+- **What training can add:** drawings, where no model gets more than 2 of 8, and the calculations: physics and chemistry formulas, equations, and saying that something has no result.
+- **For which model:** Qwen3.5-9B, because it starts well ahead: any of the others would have to learn about 50 more of the 294 questions only to reach it. But `llama.cpp` can't convert its adapter yet (checked on December 31), so today the plain model is the practical choice.
+- **If it doesn't fit in the computer:** it takes 5.7 GB, and Qwen3-4B about half. That's where an adapter for a smaller model makes sense.
+- **What it doesn't say:** nobody has trained with these data yet, so how much a model learns from them isn't known.
 
 ## The test
 
