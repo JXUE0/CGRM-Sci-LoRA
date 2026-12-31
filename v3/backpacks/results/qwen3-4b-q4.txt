@@ -1,11 +1,11 @@
 qwen3-4b-q4
 
 Does it follow?                   8 of  10   80%
-Who is lying                      6 of   7   86%
+Who is lying                      5 of   7   71%
 Always true, or the same          7 of   7  100%
 Puzzles with conditions           7 of   9   78%
 Facts and rules                   5 of   7   71%
-Routes and orders                 4 of   8   50%
+Routes and orders                 5 of   8   62%
 Axioms and theorems               2 of   4   50%
 Small programs                    4 of   5   80%
 Sound                             5 of  12   42%
@@ -14,14 +14,14 @@ Drawings                          0 of   8    0%
 Plots of data and curves          4 of   4  100%
 Attached pictures                 6 of   6  100%
 Choosing, every card in view     10 of  16   62%
-Correcting a command              6 of   8   75%
+Correcting a command              7 of   8   88%
 Saying what came out              9 of  10   90%
 
 In English                       45 of  73   62%
-In Spanish                       45 of  61   74%
-All                              90 of 134   67%
+In Spanish                       46 of  61   75%
+All                              91 of 134   68%
 
- 28  accepted, but it isn't what the question says
+ 27  accepted, but it isn't what the question says
   7  the engine refused the command
   6  another answer
   2  wrote commands where there is nothing to check

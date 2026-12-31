@@ -4,27 +4,27 @@ Does it follow?                   7 of  10   70%
 Who is lying                      6 of   7   86%
 Always true, or the same          7 of   7  100%
 Puzzles with conditions           9 of   9  100%
-Facts and rules                   4 of   7   57%
-Routes and orders                 6 of   8   75%
+Facts and rules                   5 of   7   71%
+Routes and orders                 7 of   8   88%
 Axioms and theorems               4 of   4  100%
 Small programs                    4 of   5   80%
 Sound                            10 of  12   83%
 3D pieces                        10 of  13   77%
 Drawings                          2 of   8   25%
-Plots of data and curves          2 of   4   50%
-Attached pictures                 6 of   6  100%
-Choosing, every card in view     13 of  16   81%
+Plots of data and curves          4 of   4  100%
+Attached pictures                 5 of   6   83%
+Choosing, every card in view     12 of  16   75%
 Correcting a command              8 of   8  100%
 Saying what came out              9 of  10   90%
 
-In English                       59 of  73   81%
+In English                       61 of  73   84%
 In Spanish                       48 of  61   79%
-All                             107 of 134   80%
+All                             109 of 134   81%
 
- 18  accepted, but it isn't what the question says
-  4  the engine refused the command
-  3  another answer
-  1  wrote commands where there is nothing to check
-  1  the reply doesn't say what the engine found
+ 16  accepted, but it isn't what the question says
+  3  the engine refused the command
+  2  another answer
+  2  the reply doesn't say what the engine found
+  2  wrote commands where there is nothing to check
 
 Every reply is in v3/backpacks/results/qwen3.5-9b-q4.jsonl

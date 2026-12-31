@@ -1,8 +1,15 @@
-  logic    Hechos: Iván es alumno. Los profesores tienen llave. ¿Tiene llave Iván?
-  logic    Pon A, B y C en los huecos 1 y 2, todos distintos. ¿Se puede?
-  solid    Una placa de latón de 40 x 5 x 40 mm y un cilindro de latón de 5 mm de radio y 20 mm de alto, apoyado encima. ¿Hay algún choque entre las piezas?
-
-real	0m13.714s
-user	0m50.613s
-sys	0m0.968s
-same test
+qwen2.5-coder-7b-instruct-q4-calculations 160
+qwen3.5-9b-q4 134
+qwen2.5-coder-7b-instruct-q4 134
+qwen3-4b-q4 134
+qwen3.5-9b-q4-calculations 160
+qwen3-4b-q4-calculations 160
+v3/backpacks/results/llama-3.1-8b-instruct-q4.jsonl 76 -> 77 of 134 {'b048': ('other_question', 'right')}
+v3/backpacks/results/qwen2.5-3b-instruct-q4.jsonl 45 -> 46 of 134 {'b043': ('other_question', 'right')}
+v3/backpacks/results/qwen2.5-coder-7b-instruct-q4-calculations.jsonl 75 -> 75 of 160 {}
+v3/backpacks/results/qwen2.5-coder-7b-instruct-q4.jsonl 88 -> 90 of 134 {'b043': ('other_question', 'right'), 'b048': ('other_question', 'right')}
+v3/backpacks/results/qwen3-4b-q4-calculations.jsonl 75 -> 75 of 160 {}
+v3/backpacks/results/qwen3-4b-q4.jsonl 89 -> 91 of 134 {'b043': ('other_question', 'right'), 'b048': ('other_question', 'right')}
+v3/backpacks/results/qwen3.5-9b-q4-calculations.jsonl 106 -> 106 of 160 {}
+v3/backpacks/results/qwen3.5-9b-q4.jsonl 108 -> 109 of 134 {'b048': ('other_question', 'right')}
+{"seed": 2028, "train": {"examples": 5941, "languages": {"en": 2993, "es": 2948}, "groups": {"arguments": 314, "calculation": 2595, "drawings": 227, "drums": 49, "formulas": 171, "liars": 162, "narrow

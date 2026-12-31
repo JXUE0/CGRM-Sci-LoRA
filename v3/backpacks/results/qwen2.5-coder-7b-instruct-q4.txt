@@ -1,11 +1,11 @@
 qwen2.5-coder-7b-instruct-q4
 
-Does it follow?                   2 of  10   20%
+Does it follow?                   4 of  10   40%
 Who is lying                      6 of   7   86%
 Always true, or the same          7 of   7  100%
-Puzzles with conditions           6 of   9   67%
+Puzzles with conditions           7 of   9   78%
 Facts and rules                   6 of   7   86%
-Routes and orders                 4 of   8   50%
+Routes and orders                 6 of   8   75%
 Axioms and theorems               2 of   4   50%
 Small programs                    4 of   5   80%
 Sound                             6 of  12   50%
@@ -14,18 +14,18 @@ Drawings                          1 of   8   12%
 Plots of data and curves          3 of   4   75%
 Attached pictures                 4 of   6   67%
 Choosing, every card in view     11 of  16   69%
-Correcting a command              6 of   8   75%
+Correcting a command              7 of   8   88%
 Saying what came out              7 of  10   70%
 
-In English                       45 of  73   62%
-In Spanish                       39 of  61   64%
-All                              84 of 134   63%
+In English                       47 of  73   64%
+In Spanish                       43 of  61   70%
+All                              90 of 134   67%
 
- 33  accepted, but it isn't what the question says
-  5  the engine refused the command
+ 29  accepted, but it isn't what the question says
   5  the reply doesn't say what the engine found
-  3  wrote no commands
+  4  the engine refused the command
   3  another answer
+  2  wrote no commands
   1  commands that can't be read
 
 Every reply is in v3/backpacks/results/qwen2.5-coder-7b-instruct-q4.jsonl

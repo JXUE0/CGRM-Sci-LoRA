@@ -5,7 +5,7 @@ Who is lying                      2 of   7   29%
 Always true, or the same          6 of   7   86%
 Puzzles with conditions           7 of   9   78%
 Facts and rules                   3 of   7   43%
-Routes and orders                 6 of   8   75%
+Routes and orders                 7 of   8   88%
 Axioms and theorems               1 of   4   25%
 Small programs                    4 of   5   80%
 Sound                             7 of  12   58%
@@ -18,10 +18,10 @@ Correcting a command              7 of   8   88%
 Saying what came out              7 of  10   70%
 
 In English                       41 of  73   56%
-In Spanish                       35 of  61   57%
-All                              76 of 134   57%
+In Spanish                       36 of  61   59%
+All                              77 of 134   57%
 
- 30  accepted, but it isn't what the question says
+ 29  accepted, but it isn't what the question says
  13  the engine refused the command
   5  wrote commands where there is nothing to check
   4  another answer
