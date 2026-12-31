@@ -205,11 +205,11 @@ def main() -> None:
     rows, bad, dropped, extra = [], [], Counter(), Counter()
     for before, item, answer in zip(first, items, answers):
         turns = [t for t in answer["rounds"] if t["round"]]
-        results = turns[len(before)]["results"] if item["commands"] else []
         if "before" in item and all(r["ok"] for r in turns[0]["results"]):
             # The engine takes this mistake, so there is nothing to correct.
-            dropped[f"mistakes that the engine accepts: {item['group']}"] += 1
+            dropped[f"mistakes that Lab or the engine takes: {item['group']}"] += 1
             continue
+        results = turns[len(before)]["results"] if item["commands"] else []
         if any(worth_telling(r) for r in results) and not item.get("warns"):
             dropped["engine warnings, for example thin walls"] += 1
             examples.setdefault(next(worth_telling(r) for r in results if worth_telling(r))[0][:150], item["question"])

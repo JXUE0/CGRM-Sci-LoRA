@@ -19,8 +19,8 @@ jobs:
       matrix:
         include:
           - { name: qwen2.5-coder-7b-instruct-q4, hf: "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF:Q4_K_M" }
-          - { name: qwen3.5-9b-q4, hf: "unsloth/Qwen3.5-9B-GGUF:Q4_K_M", options: "--no-think" }
-          - { name: qwen3-4b-q4, hf: "Qwen/Qwen3-4B-GGUF:Q4_K_M", options: "--no-think" }
+          - { name: qwen3.5-9b-q4, hf: "unsloth/Qwen3.5-9B-GGUF:Q4_K_M" }
+          - { name: qwen3-4b-q4, hf: "Qwen/Qwen3-4B-GGUF:Q4_K_M" }
           - { name: qwen2.5-3b-instruct-q4, hf: "Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M" }
           - { name: llama-3.1-8b-instruct-q4, hf: "bartowski/Meta-Llama-3.1-8B-Instruct-GGUF:Q4_K_M" }
     steps:
@@ -28,7 +28,7 @@ jobs:
         with: { path: lora }
       - run: |
           git clone -q https://github.com/Xue-Studios/CGRM-Lab && cd CGRM-Lab
-          git checkout -q 27d0976
+          git fetch -q origin 969e26d199aec78a8a002631baafa4482c3cbc22 && git checkout -q FETCH_HEAD
       - uses: actions/cache/restore@v4
         with:
           path: |
@@ -47,14 +47,14 @@ jobs:
         run: |
           mkdir -p cache
           docker run -d --name llm -p 8080:8080 -v "$PWD/cache:/root/.cache" ghcr.io/ggml-org/llama.cpp:server \
-            -hf "${{ matrix.hf }}" -c 16384 -np 2 -t 4 --jinja --host 0.0.0.0 --port 8080
+            -hf "${{ matrix.hf }}" -c 16384 -np 2 -t 4 --jinja --reasoning-budget 0 --chat-template-kwargs '{"enable_thinking":false}' --host 0.0.0.0 --port 8080
           for k in $(seq 120); do curl -sf localhost:8080/health && exit 0; sleep 5; done
           docker logs llm | tail -40; exit 1
       - name: Ask
         run: |
           cd lora && mkdir -p v3/backpacks/results
           set -o pipefail
-          python v3/backpacks/evaluate.py --url http://localhost:8080/v1 --model ${{ matrix.name }} ${{ matrix.options }} | tee v3/backpacks/results/${{ matrix.name }}.txt
+          python v3/backpacks/evaluate.py --url http://localhost:8080/v1 --model ${{ matrix.name }} --parallel 2 2>/dev/null | tee v3/backpacks/results/${{ matrix.name }}.txt
       - name: Save the replies
         if: always()
         run: |

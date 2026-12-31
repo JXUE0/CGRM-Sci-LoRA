@@ -23,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from grade import VERDICTS, grade, grade_words
-from lab import HERE, ask, packs_for, request, try_programs
+from lab import HERE, LATER, ask, packs_for, request, try_programs
 
 GROUPS = {"arguments": "Does it follow?", "liars": "Who is lying", "formulas": "Always true, or the same", "puzzles": "Puzzles with conditions",
           "rules": "Facts and rules", "routes": "Routes and orders", "theories": "Axioms and theorems", "programs": "Small programs", "sound": "Sound",
@@ -39,7 +39,9 @@ def talk(args: argparse.Namespace, item: dict, packs, saved: dict | None) -> dic
         # A question whose turn has only the answer has no script.
         ask_for = request(item, packs, script, last)
     else:
-        ask_for = request(item, packs, [given] if given else []) | {"url": args.url, "model": args.model}
+        # The explanation is only asked for where it is what counts.
+        last = None if "says" in item["answer"] else LATER
+        ask_for = request(item, packs, [given] if given else [], last) | {"url": args.url, "model": args.model}
     answer = ask([ask_for])[0]
     if "failed" in answer:
         return {"verdict": "failed", "error": answer["failed"][:300]}
