@@ -28,4 +28,4 @@ All                              68 of 128   53%
   3  wrote commands where there is nothing to check
   1  another answer
 
-Every reply is in /home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/results/qwen3-4b-q4.jsonl
+Every reply is in v3/backpacks/results/qwen3-4b-q4.jsonl
