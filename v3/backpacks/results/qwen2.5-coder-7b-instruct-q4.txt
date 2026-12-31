@@ -1,0 +1,31 @@
+qwen2.5-coder-7b-instruct-q4
+
+Does it follow?                   2 of  10   20%
+Who is lying                      1 of   7   14%
+Always true, or the same          6 of   7   86%
+Puzzles with conditions           4 of   9   44%
+Facts and rules                   1 of   7   14%
+Routes and orders                 3 of   8   38%
+Axioms and theorems               0 of   4    0%
+Small programs                    4 of   5   80%
+Sound                             8 of  12   67%
+3D pieces                         3 of  13   23%
+Drawings                          3 of   8   38%
+Attached pictures                 1 of   4   25%
+Choosing, every card in view     13 of  16   81%
+Correcting a command              7 of   8   88%
+Saying what came out              5 of  10   50%
+
+In English                       38 of  70   54%
+In Spanish                       23 of  58   40%
+All                              61 of 128   48%
+
+ 25  commands that can't be read
+ 20  accepted, but it isn't what the question says
+  6  the engine refused the command
+  6  asked another backpack
+  5  the reply doesn't say what the engine found
+  3  wrote no commands
+  2  another answer
+
+Every reply is in /home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/results/qwen2.5-coder-7b-instruct-q4.jsonl
