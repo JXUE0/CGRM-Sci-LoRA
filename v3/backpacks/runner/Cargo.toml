@@ -1,0 +1,24 @@
+[package]
+name = "backpack-runner"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "Runs the commands of a model as CGRM-Lab does, for the data and the test of the adapter"
+
+[dependencies]
+# The same engines as CGRM-Lab. A new one can change an answer, so it has to be a visible change here.
+cgrm = { git = "https://github.com/Xue-Studios/CGRM.git", rev = "cbeedf3870ae71e7dd2171495dfc27833bebb8d2" }
+cgrm-figure = { git = "https://github.com/Xue-Studios/CGRM-Canvas.git", rev = "ab0152576576c068b716dacd86170e68be0b3f18", default-features = false }
+cgrm-logic = { git = "https://github.com/Xue-Studios/CGRM-Logic.git", rev = "af6a8a529b37cd07bd34ba9c7a9177d27814a282" }
+# Not in Lab yet.
+cgrm-audio = { git = "https://github.com/Xue-Studios/CGRM-Audio.git", rev = "214966435346fcc5b3a4b913f390bad0492798b2" }
+cgrm-3d = { git = "https://github.com/Xue-Studios/CGRM-3D.git", rev = "e454e2d9446b951e69934cf4e47d67d9b6147990" }
+cgrm-inverse = { git = "https://github.com/Xue-Studios/CGRM-Inverse.git", rev = "0c830d033389417a96490694e628618e307124b7" }
+rayon = "1.10"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = 3

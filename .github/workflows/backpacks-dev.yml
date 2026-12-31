@@ -1,0 +1,55 @@
+# Temporary: runs the engines on GitHub's computers and saves what the scripts write.
+name: Backpacks, work in progress
+
+on:
+  push:
+    branches: [claude/sci-lora-backpacks-wuvr8g]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backpacks-dev
+  cancel-in-progress: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: lora }
+      - run: |
+          git clone -q https://github.com/Xue-Studios/CGRM-Lab && cd CGRM-Lab
+          git fetch -q origin 27d0976fc2c3b0ad5f2ec5a6ed7a9e2b3b3ab0b2 2>/dev/null || true
+          git checkout -q 27d0976
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            lora/v3/backpacks/runner/target
+          key: runner-${{ hashFiles('lora/v3/backpacks/runner/Cargo.toml', 'lora/v3/backpacks/runner/build.rs', 'lora/v3/backpacks/runner/src/**') }}
+          restore-keys: runner-
+      - name: Build
+        working-directory: lora/v3/backpacks/runner
+        run: |
+          export CGRM_LAB=$GITHUB_WORKSPACE/CGRM-Lab
+          cargo build --release 2>&1 | tail -60
+          test -x target/release/backpack-runner
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Work
+        run: |
+          cd lora
+          export RUNNER_BIN=$PWD/v3/backpacks/runner/target/release/backpack-runner
+          mkdir -p v3/backpacks/dev
+          if [ -f v3/backpacks/dev/work.sh ]; then bash v3/backpacks/dev/work.sh > v3/backpacks/dev/log.txt 2>&1 || echo "exit $?" >> v3/backpacks/dev/log.txt; fi
+          tail -100 v3/backpacks/dev/log.txt || true
+      - name: Save
+        if: always()
+        run: |
+          cd lora
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A v3 && git commit -qm "chore: output of the scripts" || exit 0
+          for k in 1 2 3; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q && exit 0; sleep 3; done
