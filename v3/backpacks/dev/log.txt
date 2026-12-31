@@ -1,51 +1,21 @@
-128 answers checked, and 142 commands with a fault: {'other_question': 111, 'answer': 29, 'refused': 2}
-Lab doesn't choose the backpack by itself in 8 questions:
-  logic    Everyone who trains gets tired, and Leo isn't tired. So Leo didn't train, right?
-  canvas   Pinta un círculo rojo centrado, de radio 0.5, sobre negro.
-  logic    Hechos: Noa supervisa a Rut y Rut supervisa a Sol. Quien supervisa a alguien, o a quien lo supervisa, es su jefe. ¿De quién es jefa Noa?
-  logic    For every x and y from 0 to 2000, does `return x + y;` give at least x?
-  logic    Facts: Ari follows Bea. Whoever follows someone knows them. Does Bea know Ari?
-  logic    Para todo x e y de 0 a 2000, ¿`return x + y;` devuelve al menos y?
-  logic    Hechos: Iván es alumno. Los profesores tienen llave. ¿Tiene llave Iván?
-  logic    Pon A, B y C en los huecos 1 y 2, todos distintos. ¿Se puede?
-114 of 128
-115 of 128
-116 of 128
-117 of 128
-118 of 128
-119 of 128
-120 of 128
-121 of 128
-122 of 128
-123 of 128
-124 of 128
-125 of 128
-126 of 128
-127 of 128
-128 of 128
-fake
+Traceback (most recent call last):
+  File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/make_train.py", line 226, in <module>
+    main()
+  File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/make_train.py", line 196, in main
+    if fault := wrong_answer(item, answer):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/make_train.py", line 149, in wrong_answer
+    if got == "right" and item["answer"].get("verdict", results[-1].get("verdict")) != results[-1].get("verdict"):
+                                                        ~~~~~~~^^^^
+IndexError: list index out of range
 
-Does it follow?                  10 of  10  100%
-Who is lying                      7 of   7  100%
-Always true, or the same          7 of   7  100%
-Puzzles with conditions           9 of   9  100%
-Facts and rules                   7 of   7  100%
-Routes and orders                 8 of   8  100%
-Axioms and theorems               4 of   4  100%
-Small programs                    5 of   5  100%
-Sound                            12 of  12  100%
-3D pieces                        13 of  13  100%
-Drawings                          8 of   8  100%
-Attached pictures                 4 of   4  100%
-Choosing, every card in view     16 of  16  100%
-Correcting a command              8 of   8  100%
-Saying what came out              2 of  10   20%
+real	0m46.243s
+user	1m43.172s
+sys	0m6.141s
+the version 3 test in version 1             2200 questions     0 same text     0 same wording     0 alike
+the version 3 test in version 2             3520 questions     0 same text     0 same wording     0 alike
+the version 3 test in version 3             3468 questions     0 same text     0 same wording     0 alike
 
-In English                       66 of  70   94%
-In Spanish                       54 of  58   93%
-All                             120 of 128   94%
-
-  8  the reply doesn't say what the engine found
-
-Every reply is in /tmp/fake.jsonl
-system chars [865, 1137, 1234, 1457, 2321, 3383, 3818, 6496]
+The older tests, measured in the same way:
+version 1: eval in train                    2000 questions    13 same text   200 same wording   200 alike
+version 2: eval in train                    3200 questions   150 same text   320 same wording   320 alike
