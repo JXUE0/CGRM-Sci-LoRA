@@ -20,8 +20,13 @@ WORDS = {"not": "!", "and": "&&", "or": "||", "xor": "^", "implies": "->", "iff"
 LEVELS = [("<->",), ("->",), ("||",), ("&&",), ("^",), ("==", "!=")]
 
 
+SYMBOLS = {"¬": "!", "∧": "&&", "∨": "||", "⊕": "^", "→": "->", "⇒": "->", "↔": "<->", "⇔": "<->", "/\\": "&&", "\\/": "||"}
+
+
 @lru_cache(maxsize=None)
 def parse(text: str):
+    for symbol, word in SYMBOLS.items():
+        text = text.replace(symbol, word)
     tokens, at = [], 0
     while at < len(text.rstrip()):
         found = TOKEN.match(text, at)

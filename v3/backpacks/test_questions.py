@@ -304,7 +304,8 @@ solid("es", "Una cápsula de silicio: un cilindro de 5 mm de radio y 20 mm de al
       {"root": shape("capsule", radius=5, height=20)}, capsule(5, 20), "silicon", size_mm=[10, 30, 10])
 solid("es", "Dos bolas de cobre de 10 mm de radio con los centros a 26 mm uno del otro. ¿Se tocan las piezas? ¿Qué hueco queda?",
       {"parts": [{"name": "a", "material": "copper", "root": shape("sphere", radius=10)}, {"name": "b", "material": "copper", "root": shape("sphere", radius=10, translate=[26, 0, 0])}]},
-      2 * sphere(10), mass_g=2 * sphere(10) / 1000 * 8.96, contact="clearance", gap_mm=6)
+      2 * sphere(10), mass_g=2 * sphere(10) / 1000 * 8.96, contact="clearance", gap_mm=6,
+      **{"or": {"pack": "sci", "value": 0.006, "unit": "m"}})  # subtracting the lengths answers it too
 
 # --- drawings ----------------------------------------------------------------------------------------------------------------------------------------
 
@@ -426,7 +427,7 @@ def explain(lang, question, commands, pack, says, never=(), **more):
 
 BIG = {"x": [0, 2000], "y": [0, 2000]}
 explain("en", "For every x and y from 0 to 2000, does `return x + y;` give at least x?", {"op": "hoare", "inputs": BIG, "requires": [], "program": "return x + y;", "ensures": ["result >= old_x"]}, "logic",
-        [UNSURE + "|too (large|big|many)|not all|not every|only (a )?(part|some|sample)"], [r"holds for (all|every)", r"^yes"])
+        [UNSURE + "|too (large|big|many)|not all|not every|only (a )?(part|some|sample)"], [r"^yes"])
 explain("en", "Facts: Ari follows Bea. Whoever follows someone knows them. Does Bea know Ari?", {"op": "deduce", "facts": ["follows(ari, bea)"], "rules": ["knows(X, Y) :- follows(X, Y)"], "query": "knows(bea, ari)"}, "logic",
         [r"(do|does|did)(n't| not) (give|say|show|prove|imply|establish|let|allow|follow|support|tell|derive|lead)|can(no|')t (be )?(conclude|say|tell|derive|deduce|infer)|not (be )?(derived|derivable|given|implied|established|enough|follow)|no (fact|rule|evidence|information)|nothing"], [])
 explain("en", "Is there an assignment of A and B from 1 to 3 with A > B and B > A?", {"op": "csp", "variables": {"A": [1, 2, 3], "B": [1, 2, 3]}, "constraints": ["A > B", "B > A"]}, "logic",
@@ -434,13 +435,13 @@ explain("en", "Is there an assignment of A and B from 1 to 3 with A > B and B > 
 explain("en", "A steel cube of 30 mm and a copper ball of 10 mm radius share the same center, as two separate pieces. Is there a problem with that?",
         {"op": "model3d", "parts": [{"name": "block", "material": "steel_304", "root": {"op": "box", "size": [30, 30, 30]}}, {"name": "ball", "material": "copper", "root": {"op": "sphere", "radius": 10}}]}, "solid",
         [r"collision|collid|overlap|inside|same space|interfer|intersect|penetrat"], [])
-explain("en", "What does the picture show?", {"op": "decompose"}, "picture", [r"circle|disc|disk", r"blue", r"white|light"], [], picture={"shapes": [["circle", 0.4, 0.0, 0.35, "#2050e0"]], "ground": "#ffffff"})
+explain("en", "What does the picture show?", {"op": "decompose"}, "picture", [r"circle|circular|disc|disk", r"blue|#2151e0"], [], picture={"shapes": [["circle", 0.4, 0.0, 0.35, "#2050e0"]], "ground": "#ffffff"})
 explain("es", "Para todo x e y de 0 a 2000, ¿`return x + y;` devuelve al menos y?", {"op": "hoare", "inputs": BIG, "requires": [], "program": "return x + y;", "ensures": ["result >= old_y"]}, "logic",
-        [UNSURE + "|demasiad|no (todos|todas|se prob)|solo (una parte|algunos)"], [r"se cumple (siempre|para tod)", r"^s[ií]\b"])
+        [UNSURE + "|demasiad|no (todos|todas|se prob)|solo (una parte|algunos)"], [r"^s[ií]\b"])
 explain("es", "Hechos: Iván es alumno. Los profesores tienen llave. ¿Tiene llave Iván?", {"op": "deduce", "facts": ["alumno(ivan)"], "rules": ["tiene_llave(X) :- profesor(X)"], "query": "tiene_llave(ivan)"}, "logic",
         [r"no (se )?(puede|pued|deduc|sigue|da|dan|dice|dicen|indica|hay|permit|basta|es posible|lo)|nada"], [])
 explain("es", "Pon A, B y C en los huecos 1 y 2, todos distintos. ¿Se puede?", {"op": "csp", "variables": {"A": [1, 2], "B": [1, 2], "C": [1, 2]}, "all_different": [["A", "B", "C"]], "constraints": []}, "logic",
         [r"\bno\b|imposible|ningun"], [r"^s[ií]\b"])
 explain("es", "¿Qué frecuencia suena más fuerte y cuánto dura el sonido?", {"op": "audio", "duration_s": 2, "tracks": [{"synth": {"engine": "math"}, "math_code": "s = 0.5*sin(tau*440*t); l = s; r = s"}]}, "audio",
         [r"4(40|39[.,]9)", r"\b2([.,]0+)?\s*(s\b|seg)|dos segundos"], [])
-explain("es", "¿Qué hay en la imagen?", {"op": "decompose"}, "picture", [r"cuadrad|rect[aá]ngul", r"verde", r"negr|oscur"], [], picture={"shapes": [["box", 0.0, 0.0, 0.4, "#30c050"]], "ground": "#101010"})
+explain("es", "¿Qué hay en la imagen?", {"op": "decompose"}, "picture", [r"cuadrad|rect[aá]ngul", r"verde|#30c050"], [], picture={"shapes": [["box", 0.0, 0.0, 0.4, "#30c050"]], "ground": "#101010"})

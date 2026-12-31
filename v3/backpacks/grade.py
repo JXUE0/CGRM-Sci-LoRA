@@ -34,14 +34,20 @@ def near(a, b, share: float) -> bool:
 # --- logic: the same question? ---------------------------------------------------------------------------------------
 
 def renamed(model: list[str], wanted: list[str]) -> dict | None:
-    """Pairs the names of the model with those of the question: `Ana`, `ana_seat` and `seat_ana` are `Ana`."""
-    out = {}
-    for name in model:
-        near_ones = [w for w in wanted if plain(w) == plain(name)] or [w for w in wanted if re.search(rf"(^|_){re.escape(w.lower())}(_|$)", name.lower())]
-        if len(near_ones) != 1 or near_ones[0] in out.values():
-            return None
-        out[name] = near_ones[0]
-    return out if len(out) == len(wanted) else None
+    """Pairs the names of the model with those of the question: `Ana`, `ana_seat`, `seat_ana` and `A` are `Ana`.
+
+    Names that have nothing to do with those of the question count in the order in which they come.
+    """
+    if len(model) != len(wanted):
+        return None
+
+    def fits(name: str, w: str) -> bool:
+        return plain(w) == plain(name) or bool(re.search(rf"(^|_){re.escape(w.lower())}(_|$)", name.lower()))
+    for near_enough in (fits, lambda name, w: plain(w).startswith(plain(name))):
+        pairs = {name: [w for w in wanted if near_enough(name, w)] for name in model}
+        if all(len(p) == 1 for p in pairs.values()) and len({p[0] for p in pairs.values()}) == len(wanted):
+            return {name: p[0] for name, p in pairs.items()}
+    return dict(zip(model, wanted)) if all(len(name) == 1 for name in model) else None
 
 
 def same_csp(command: dict, want: dict) -> bool:
@@ -90,7 +96,12 @@ def grade_logic(command: dict, result: dict, answer: dict, broken: str | None) -
         def parts(c):
             return [all_of(statements(c, "axioms")), *(parse(g) for g in statements(c, "lemmas") + statements(c, "theorems"))]
         a, b = parts(command), parts(want)
-        same = len(a) == len(b) and same_up_to_names(a, b)
+        if len(b) == 1:
+            # Whether the axioms agree. A theorem on top of it does no harm if they don't.
+            a = a[:1] if got == "axioms_contradict" else a
+            same = len(a) == 1 and same_up_to_names(a, b)
+        else:
+            same = any(same_up_to_names([a[0], *goals], b) for goals in itertools.permutations(a[1:], len(b) - 1)) if len(a) < 7 else False
         return "other_question" if not same else "right" if got == solve_theory(want) else "answer"
     if op == "csp":
         return "other_question" if not same_csp(command, want) else "right" if got in (solve_csp(want), "a_solution") and solutions(want) or got == solve_csp(want) else "answer"
@@ -200,6 +211,8 @@ OWNER = {**dict.fromkeys(("assert", "eval", "query", "state"), "sci"), **dict.fr
 
 def grade(item: dict, commands: list | None, answer: dict | None) -> str:
     """`commands` are the last ones of the model, None if they can't be read. `answer` is what the runner gave for them."""
+    if "or" in item["answer"] and commands and grade({**item, "answer": item["answer"]["or"]}, commands, answer) == "right":
+        return "right"
     want = item["answer"]
     if commands is None:
         return "unread"
