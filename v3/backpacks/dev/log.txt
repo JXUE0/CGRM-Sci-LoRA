@@ -1,28 +1,39 @@
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-6477 rows. In the first one the model learns to write:
-<cgrm>[{"op":"eval","code":"gamma(9+1)/(gamma(5+1)*gamma(9-5+1))"}]</cgrm><|im_end|>There are 126.<|im_end|>
-Loading weights:   0%|          | 0/27 [00:00<?, ?it/s]Loading weights: 100%|██████████| 27/27 [00:00<00:00, 20748.66it/s]
-trainable params: 7,936 || all params: 2,444,200 || trainable%: 0.3247
-  0%|          | 0/2 [00:00<?, ?it/s] 50%|█████     | 1/2 [00:12<00:12, 12.89s/it]100%|██████████| 2/2 [00:31<00:00, 16.29s/it]                                             100%|██████████| 2/2 [00:31<00:00, 16.29s/it]100%|██████████| 2/2 [00:31<00:00, 15.86s/it]
-{'train_runtime': '31.72', 'train_samples_per_second': '1.009', 'train_steps_per_second': '0.063', 'train_loss': '11.93', 'epoch': '0.004941'}
-The adapter is in /tmp/tiny
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-Qwen/Qwen2.5-Coder-7B-Instruct rows 6477 tokens 7222329 longest 3651
-  read  "ok":false,"usage":"{\\"op\\":\\"entails\\",\\"premises\\":[\\"rain -> wet\\",\\"rain\\"],\\"conclusion\\":\\"wet\\"}"}]</res>\nOne or more commands returned ok=false. Emit a corrected <cgrm>[...]</cgrm> JSON array and STOP.<|im_end|>\n<|im_start|>assistant\n'
-  LEARN '<cgrm>[{"op":"entails","premises":["strike -> miss","late -> miss"],"conclusion":"strike -> late"}]</cgrm><|im_end|>'
-  read   clear, well-structured scientific answer in the SAME language as the user\'s question (theory, equations, steps or schematics if requested) using ONLY the numbers, units and verdicts above. Do NOT emit <cgrm> or <res> tags.<|im_end|>\n<|im_start|>assistant\n'
-  LEARN "No. There is a case that meets the premises and not the conclusion: the train isn't late, Nora misses the meeting and there is a strike. I checked it written as `strike -> miss`; `late -> miss` gives `strike -> late`.<|im_end|>"
-  read  ked in English) using ONLY the numbers and verdicts of the results, with their units. Say what "notes" says the result assumes.<|im_end|>\n<|im_start|>user\nComparación pareada de 91, 76, 83, 77 gramos con 89, 72, 82 y 76 g.<|im_end|>\n<|im_start|>assistant\n'
-  LEARN '<cgrm>[{"op":"assert","s":"a","r":"v","o":[91,76,83,77],"unit":"g"},{"op":"assert","s":"b","r":"v","o":[89,72,82,76],"unit":"g"},{"op":"eval","code":"t_test_paired(a,b)"}]</cgrm><|im_end|>'
-  read   clear, well-structured scientific answer in the SAME language as the user\'s question (theory, equations, steps or schematics if requested) using ONLY the numbers, units and verdicts above. Do NOT emit <cgrm> or <res> tags.<|im_end|>\n<|im_start|>assistant\n'
-  LEARN 'p = 0.06628. No está por debajo de 0.05, así que estos datos no muestran una diferencia. La prueba supone diferencias normales.<|im_end|>'
-Qwen/Qwen3.5-9B rows 12750 tokens 13452263 longest 3724
-  read  "op\\":\\"entails\\",\\"premises\\":[\\"rain -> wet\\",\\"rain\\"],\\"conclusion\\":\\"wet\\"}"}]</res>\nOne or more commands returned ok=false. Emit a corrected <cgrm>[...]</cgrm> JSON array and STOP.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'
-  LEARN '<cgrm>[{"op":"entails","premises":["strike -> miss","late -> miss"],"conclusion":"strike -> late"}]</cgrm><|im_end|>'
-  read  eive <res>...</res>, write your concise final answer using ONLY the verified numbers and SI units.<|im_end|>\n<|im_start|>user\nPlease help me with this. Energy used by a 1.102 kilowatts device in 3 h.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'
-  LEARN '<cgrm>[{"op":"assert","s":"P","r":"v","o":1.102,"unit":"kW"},{"op":"assert","s":"t","r":"v","o":3,"unit":"h"},{"op":"eval","code":"P*t"}]</cgrm><|im_end|>'
-Qwen/Qwen3-4B rows 12750 tokens 13238042 longest 3655
-  read  "op\\":\\"entails\\",\\"premises\\":[\\"rain -> wet\\",\\"rain\\"],\\"conclusion\\":\\"wet\\"}"}]</res>\nOne or more commands returned ok=false. Emit a corrected <cgrm>[...]</cgrm> JSON array and STOP.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'
-  LEARN '<cgrm>[{"op":"entails","premises":["strike -> miss","late -> miss"],"conclusion":"strike -> late"}]</cgrm><|im_end|>'
-  read  eive <res>...</res>, write your concise final answer using ONLY the verified numbers and SI units.<|im_end|>\n<|im_start|>user\nPlease help me with this. Energy used by a 1.102 kilowatts device in 3 h.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'
-  LEARN '<cgrm>[{"op":"assert","s":"P","r":"v","o":1.102,"unit":"kW"},{"op":"assert","s":"t","r":"v","o":3,"unit":"h"},{"op":"eval","code":"P*t"}]</cgrm><|im_end|>'
+128 answers checked, and 142 commands with a fault: {'other_question': 111, 'answer': 29, 'refused': 2}
+Lab doesn't choose the backpack by itself in 8 questions:
+ v3/backpacks/dev/log.txt | 30 ++----------------------------
+ v3/backpacks/test.jsonl  | 10 +++++-----
+ 2 files changed, 7 insertions(+), 33 deletions(-)
+ 10  the reply doesn't say what the engine found
+
+Every reply is in /tmp/tmpi15lzoih/replies.jsonl
+qwen3-4b-q4
+
+Does it follow?                   8 of  10   80%
+Who is lying                      1 of   7   14%
+Always true, or the same          7 of   7  100%
+Puzzles with conditions           4 of   9   44%
+Facts and rules                   2 of   7   29%
+Routes and orders                 2 of   8   25%
+Axioms and theorems               2 of   4   50%
+Small programs                    4 of   5   80%
+Sound                             4 of  12   33%
+3D pieces                         4 of  13   31%
+Drawings                          0 of   8    0%
+Attached pictures                 4 of   4  100%
+Choosing, every card in view     10 of  16   62%
+Correcting a command              6 of   8   75%
+Saying what came out             10 of  10  100%
+
+In English                       35 of  70   50%
+In Spanish                       33 of  58   57%
+All                              68 of 128   53%
+
+ 23  accepted, but it isn't what the question says
+ 16  commands that can't be read
+  8  wrote no commands
+  5  asked another backpack
+  4  the engine refused the command
+  3  wrote commands where there is nothing to check
+  1  another answer
+
+Every reply is in /home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/results/qwen3-4b-q4.jsonl

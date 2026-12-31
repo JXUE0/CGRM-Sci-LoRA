@@ -1,32 +1,31 @@
 qwen3-4b-q4
 
-Does it follow?                   7 of  10   70%
+Does it follow?                   8 of  10   80%
 Who is lying                      1 of   7   14%
 Always true, or the same          7 of   7  100%
-Puzzles with conditions           2 of   9   22%
+Puzzles with conditions           4 of   9   44%
 Facts and rules                   2 of   7   29%
 Routes and orders                 2 of   8   25%
-Axioms and theorems               0 of   4    0%
+Axioms and theorems               2 of   4   50%
 Small programs                    4 of   5   80%
 Sound                             4 of  12   33%
-3D pieces                         3 of  13   23%
+3D pieces                         4 of  13   31%
 Drawings                          0 of   8    0%
 Attached pictures                 4 of   4  100%
-Choosing, every card in view      9 of  16   56%
+Choosing, every card in view     10 of  16   62%
 Correcting a command              6 of   8   75%
-Saying what came out              8 of  10   80%
+Saying what came out             10 of  10  100%
 
-In English                       31 of  70   44%
-In Spanish                       28 of  58   48%
-All                              59 of 128   46%
+In English                       35 of  70   50%
+In Spanish                       33 of  58   57%
+All                              68 of 128   53%
 
- 29  accepted, but it isn't what the question says
+ 23  accepted, but it isn't what the question says
  16  commands that can't be read
   8  wrote no commands
-  6  asked another backpack
+  5  asked another backpack
   4  the engine refused the command
   3  wrote commands where there is nothing to check
-  2  the reply doesn't say what the engine found
   1  another answer
 
 Every reply is in /home/runner/work/CGRM-Sci-LoRA/CGRM-Sci-LoRA/lora/v3/backpacks/results/qwen3-4b-q4.jsonl
