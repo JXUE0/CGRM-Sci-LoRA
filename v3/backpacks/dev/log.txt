@@ -1,123 +1,13 @@
---- mistakes that an engine accepts
-{"op":"audio","tracks":[{"synth":{"engine":"math"},"math_code":"s = 0.5*sin(tau*290*t)*(0.7 + 0.3*sin(tau*6*t)); l = s; r = s"}]}
-   -> {"duration":{"unit":"s","value":4.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[290.0,284.0,296.0],"strongest_frequency":{"unit":"Hz","value":290.0},"tracks":1}
-   right: {"duration":{"unit":"s","value":1.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[290.0,283.99,295.99],"strongest_frequency":{"unit":"Hz","value":290.0},"tracks":1}
-{"op":"audio","tracks":[{"synth":{"engine":"math"},"math_code":"l = 0.5*sin(tau*470*t); r = 0.5*sin(tau*690*t)"}]}
-   -> {"duration":{"unit":"s","value":4.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[470.0,690.0],"strongest_frequency":{"unit":"Hz","value":470.0},"tracks":1}
-   right: {"duration":{"unit":"s","value":1.5},"kind":"audio","ok":true,"strongest_frequencies_hz":[470.0,690.0],"strongest_frequency":{"unit":"Hz","value":470.0},"tracks":1}
-{"op":"audio","tracks":[{"synth":{"engine":"math"},"math_code":"s = 0.4*sin(tau*248*t) + 0.2*sin(tau*496*t) + 0.1*sin(tau*744*t); l = s; r = s"}]}
-   -> {"duration":{"unit":"s","value":4.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[248.0,496.0,744.0],"strongest_frequency":{"unit":"Hz","value":248.0},"tracks":1}
-   right: {"duration":{"unit":"s","value":4.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[248.0,496.0,744.0],"strongest_frequency":{"unit":"Hz","value":248.0},"tracks":1}
-{"op":"audio","tracks":[{"synth":{"engine":"math"},"math_code":"l = 0.5*sin(tau*520*t); r = 0.5*sin(tau*740*t)"}]}
-   -> {"duration":{"unit":"s","value":4.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[520.0,740.0],"strongest_frequency":{"unit":"Hz","value":520.0},"tracks":1}
-   right: {"duration":{"unit":"s","value":5.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[520.0,740.0],"strongest_frequency":{"unit":"Hz","value":520.0},"tracks":1}
-{"op":"audio","tracks":[{"synth":{"engine":"math"},"math_code":"s = 0.6*sin(tau*280*t)*exp(-3*t); l = s; r = s"}]}
-   -> {"duration":{"unit":"s","value":4.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[280.05],"strongest_frequency":{"unit":"Hz","value":280.05},"tracks":1}
-   right: {"duration":{"unit":"s","value":5.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[280.05],"strongest_frequency":{"unit":"Hz","value":280.05},"tracks":1}
-{"op":"audio","tracks":[{"synth":{"engine":"math"},"math_code":"s = 0.5*sin(tau*420*t); l = s; r = s"}]}
-   -> {"duration":{"unit":"s","value":4.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[420.0],"strongest_frequency":{"unit":"Hz","value":420.0},"tracks":1}
-   right: {"duration":{"unit":"s","value":2.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[420.0],"strongest_frequency":{"unit":"Hz","value":420.0},"tracks":1}
-{"op":"audio","tracks":[{"synth":{"engine":"math"},"math_code":"s = 0.6*sin(tau*640*t)*exp(-4*t); l = s; r = s"}]}
-   -> {"duration":{"unit":"s","value":4.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[640.06],"strongest_frequency":{"unit":"Hz","value":640.06},"tracks":1}
-   right: {"duration":{"unit":"s","value":5.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[640.06],"strongest_frequency":{"unit":"Hz","value":640.06},"tracks":1}
-{"op":"audio","tracks":[{"synth":{"engine":"math"},"math_code":"l = 0.5*sin(tau*1058*t); r = 0.5*sin(tau*1208*t)"}]}
-   -> {"duration":{"unit":"s","value":4.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[1208.0,1058.0],"strongest_frequency":{"unit":"Hz","value":1208.0},"tracks":1}
-   right: {"duration":{"unit":"s","value":4.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[1208.0,1058.0],"strongest_frequency":{"unit":"Hz","value":1208.0},"tracks":1}
-{"op":"audio","tracks":[{"synth":{"engine":"math"},"math_code":"s = 0.5*sin(tau*330*t); l = s; r = s"}]}
-   -> {"duration":{"unit":"s","value":4.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[330.0],"strongest_frequency":{"unit":"Hz","value":330.0},"tracks":1}
-   right: {"duration":{"unit":"s","value":1.0},"kind":"audio","ok":true,"strongest_frequencies_hz":[330.0],"strongest_frequency":{"unit":"Hz","value":330.0},"tracks":1}
-{"op":"model3d","material":"pla","root":{"op":"difference","children":[{"op":"cylinder","radius":20,"height":26},{"op":"cylinder","radius":14,"height":28}]}}
-   -> {"kind":"model3d","mass":{"unit":"g","value":20.62},"material":"pla","ok":true,"separate_pieces":1,"size_mm":[40.0,26.0,40.0],"volume":{"unit":"cm^3","value":16.63},"watertight":true}
-   right: {"kind":"model3d","mass":{"unit":"g","value":20.62},"material":"pla","ok":true,"separate_pieces":1,"size_mm":[40.0,26.0,40.0],"volume":{"unit":"cm^3","value":16.63},"watertight":true}
-{"op":"model3d","material":"glass","root":{"op":"difference","children":[{"op":"cylinder","radius":15,"height":61},{"op":"cylinder","radius":8,"height":63}]}}
-   -> {"kind":"model3d","mass":{"unit":"g","value":68.72},"material":"glass","ok":true,"separate_pieces":1,"size_mm":[29.99,61.0,29.99],"volume":{"unit":"cm^3","value":30.82},"watertight":true}
-   right: {"kind":"model3d","mass":{"unit":"g","value":68.72},"material":"glass","ok":true,"separate_pieces":1,"size_mm":[29.99,61.0,29.99],"volume":{"unit":"cm^3","value":30.82},"watertight":true}
-{"op":"model3d","material":"pla","root":{"op":"difference","children":[{"op":"cylinder","radius":26,"height":53},{"op":"cylinder","radius":20,"height":55}]}}
-   -> {"kind":"model3d","mass":{"unit":"g","value":56.92},"material":"pla","ok":true,"separate_pieces":1,"size_mm":[52.0,53.0,52.0],"volume":{"unit":"cm^3","value":45.9},"watertight":true}
-   right: {"kind":"model3d","mass":{"unit":"g","value":56.92},"material":"pla","ok":true,"separate_pieces":1,"size_mm":[52.0,53.0,52.0],"volume":{"unit":"cm^3","value":45.9},"watertight":true}
-{"op":"model3d","material":"steel","root":{"op":"torus","major_radius":35,"minor_radius":10}}
-   -> {"kind":"model3d","mass":{"unit":"g","value":546.2},"material":"steel_304","ok":true,"separate_pieces":1,"size_mm":[89.97,20.0,89.97],"volume":{"unit":"cm^3","value":68.87},"watertight":true}
-   right: {"kind":"model3d","mass":{"unit":"g","value":546.2},"material":"steel_304","ok":true,"separate_pieces":1,"size_mm":[89.97,20.0,89.97],"volume":{"unit":"cm^3","value":68.87},"watertight":true}
-{"op":"model3d","material":"titanium","root":{"op":"union","children":[{"op":"box","size":[46,14,46]},{"op":"box","size":[29,15,29],"translate":[0,14.5,0]}]}}
-   -> {"kind":"model3d","mass":{"unit":"g","value":187.1},"material":"titanium_ti64","ok":true,"separate_pieces":1,"size_mm":[46.0,29.0,46.0],"volume":{"unit":"cm^3","value":42.23},"watertight":true}
-   right: {"kind":"model3d","mass":{"unit":"g","value":187.1},"material":"titanium_ti64","ok":true,"separate_pieces":1,"size_mm":[46.0,29.0,46.0],"volume":{"unit":"cm^3","value":42.23},"watertight":true}
-{"op":"model3d","material":"aluminum_6061","root":{"op":"difference","children":[{"op":"box","size":[69,69,69]},{"op":"sphere","radius":6}]}}
-   -> {"kind":"model3d","mass":{"unit":"g","value":884.2},"material":"aluminum_6061","ok":true,"separate_pieces":1,"size_mm":[69.0,69.0,69.0],"volume":{"unit":"cm^3","value":327.5},"watertight":true}
-   right: {"kind":"model3d","mass":{"unit":"g","value":884.2},"material":"aluminum_6061","ok":true,"separate_pieces":1,"size_mm":[69.0,69.0,69.0],"volume":{"unit":"cm^3","value":327.5},"watertight":true}
-{"op":"model3d","material":"titanium","root":{"op":"capsule","radius":14,"height":38}}
-   -> {"kind":"model3d","mass":{"unit":"g","value":154.4},"material":"titanium_ti64","ok":true,"separate_pieces":1,"size_mm":[28.0,65.99,28.0],"volume":{"unit":"cm^3","value":34.84},"watertight":true}
-   right: {"kind":"model3d","mass":{"unit":"g","value":154.4},"material":"titanium_ti64","ok":true,"separate_pieces":1,"size_mm":[28.0,65.99,28.0],"volume":{"unit":"cm^3","value":34.84},"watertight":true}
-{"op":"model3d","material":"steel","root":{"op":"box","size":[62,48,22]}}
-   -> {"kind":"model3d","mass":{"unit":"g","value":518.7},"material":"steel_304","ok":true,"separate_pieces":1,"size_mm":[62.0,48.0,22.0],"volume":{"unit":"cm^3","value":65.41},"watertight":true}
-   right: {"kind":"model3d","mass":{"unit":"g","value":518.7},"material":"steel_304","ok":true,"separate_pieces":1,"size_mm":[62.0,48.0,22.0],"volume":{"unit":"cm^3","value":65.41},"watertight":true}
-{"op":"model3d","material":"aluminum","root":{"op":"sphere","radius":37}}
-   -> {"kind":"model3d","mass":{"unit":"g","value":572.6},"material":"aluminum_6061","ok":true,"separate_pieces":1,"size_mm":[74.0,74.0,74.0],"volume":{"unit":"cm^3","value":212.1},"watertight":true}
-   right: {"kind":"model3d","mass":{"unit":"g","value":572.6},"material":"aluminum_6061","ok":true,"separate_pieces":1,"size_mm":[74.0,74.0,74.0],"volume":{"unit":"cm^3","value":212.1},"watertight":true}
-{"op":"model3d","parts":[{"name":"losa","material":"abs","root":{"op":"box","size":[53,20,53]}},{"name":"pieza","material":"steel","root":{"op":"cylinder","radius":11,"height":39,"translate":[0,29.5,0]}}]}
-   -> {"contacts":[{"between":["losa","pieza"],"gap_mm":0.0,"status":"touching"}],"kind":"model3d","mass":{"unit":"g","value":175.8},"ok":true,"parts":[{"mass_g":58.4,"material":"abs","name":"losa"},{"mass_g":117.4,"material":"steel_304","name":"pieza"}],"separate_pieces":1,"size_mm":[53.0,59.0,53.0],"sta
-   right: {"contacts":[{"between":["losa","pieza"],"gap_mm":0.0,"status":"touching"}],"kind":"model3d","mass":{"unit":"g","value":175.8},"ok":true,"parts":[{"mass_g":58.4,"material":"abs","name":"losa"},{"mass_g":117.4,"material":"steel_304","name":"pieza"}],"separate_pieces":1,"size_mm":[53.0,59.0,53.0],"sta
-{"op":"model3d","parts":[{"name":"slab","material":"brass","root":{"op":"box","size":[46,22,46]}},{"name":"top","material":"titanium","root":{"op":"sphere","radius":11,"translate":[0,22.0,0]}}]}
-   -> {"contacts":[{"between":["slab","top"],"gap_mm":0.0,"status":"touching"}],"kind":"model3d","mass":{"unit":"g","value":420.2},"ok":true,"parts":[{"mass_g":395.5,"material":"brass","name":"slab"},{"mass_g":24.69,"material":"titanium_ti64","name":"top"}],"separate_pieces":1,"size_mm":[46.0,44.0,46.0],"
-   right: {"contacts":[{"between":["slab","top"],"gap_mm":0.0,"status":"touching"}],"kind":"model3d","mass":{"unit":"g","value":420.2},"ok":true,"parts":[{"mass_g":395.5,"material":"brass","name":"slab"},{"mass_g":24.69,"material":"titanium_ti64","name":"top"}],"separate_pieces":1,"size_mm":[46.0,44.0,46.0],"
-{"op":"model3d","parts":[{"name":"slab","material":"petg","root":{"op":"box","size":[68,11,68]}},{"name":"top","material":"steel","root":{"op":"cylinder","radius":13,"height":26,"translate":[0,18.5,0]}}]}
-   -> {"contacts":[{"between":["slab","top"],"gap_mm":0.0,"status":"touching"}],"kind":"model3d","mass":{"unit":"g","value":173.9},"ok":true,"parts":[{"mass_g":64.46,"material":"petg","name":"slab"},{"mass_g":109.4,"material":"steel_304","name":"top"}],"separate_pieces":1,"size_mm":[68.0,37.0,68.0],"stand
-   right: {"contacts":[{"between":["slab","top"],"gap_mm":0.0,"status":"touching"}],"kind":"model3d","mass":{"unit":"g","value":173.9},"ok":true,"parts":[{"mass_g":64.46,"material":"petg","name":"slab"},{"mass_g":109.4,"material":"steel_304","name":"top"}],"separate_pieces":1,"size_mm":[68.0,37.0,68.0],"stand
---- warning Build a base of 9.6 cm by 0.8 cm by 2 cm with 5 round pegs on top in a row, each 1 cm in diameter and 3.2 cm high, 1.9 cm between centers out of aluminum and measure the solid. ['Thin details for this grid (cell 1.45 mm, thinnest piece 8.00 mm): volume, mass and surface can be off by up to 2%. Raise resolution (now 76, up to 256).'] {'unit': 'cm^3', 'value': 27.59} 27.926370614359172
-volume Counter({'under': 354, 'over': 6})
-[30, 16, 84] resolution None ok [30.0, 16.0, 84.0] 40.16 true 40.32 -0.40% None
-[30, 16, 84] resolution 256 ok [30.0, 16.0, 84.0] 40.31 true 40.32 -0.02% None
-[100, 2, 100] resolution None ok [100.0, 2.0, 100.0] 19.9 true 20.0 -0.50% ['Thin details for this grid (cell 1.51 mm, thinnest piece 2.00 mm): volume, mass and surface can be off by up to 2%. Raise resolution (now 76, up to 256).']
-[100, 2, 100] resolution 256 ok [100.0, 2.0, 100.0] 19.99 true 20.0 -0.05% None
-[100, 1, 100] resolution None The thinnest piece ('box', 1.000 mm) is smaller than one cell of the grid (1.513 None None true 10.0  None
-[100, 1, 100] resolution 256 ok [100.0, 1.0, 100.0] 9.982 true 10.0 -0.18% None
-[200, 5, 5] resolution None The details are too thin for this grid (cell 2.987 mm): the volume could be off  None None true 5.0  None
-[200, 5, 5] resolution 256 ok [200.0, 5.0, 5.0] 4.87 true 5.0 -2.60% ['Thin details for this grid (cell 0.89 mm, thinnest piece 5.00 mm): volume, mass and surface can be off by up to 4%. Raise resolution (now 256, up to 256).']
-[10, 10, 10] resolution None ok [10.0, 10.0, 10.0] 0.9993 true 1.0 -0.07% None
-[10, 10, 10] resolution 256 ok [10.0, 10.0, 10.0] 1.0 true 1.0 +0.00% None
-[87, 45, 13] resolution None ok [87.0, 45.0, 13.0] 50.68 true 50.895 -0.42% None
-[87, 45, 13] resolution 256 ok [87.0, 45.0, 13.0] 50.88 true 50.895 -0.03% None
-[300, 3, 20] resolution None The thinnest piece ('box', 3.000 mm) is smaller than one cell of the grid (4.461 None None true 18.0  None
-[300, 3, 20] resolution 256 ok [300.0, 3.0, 20.0] 17.69 true 18.0 -1.72% ['Thin details for this grid (cell 1.32 mm, thinnest piece 3.00 mm): volume, mass and surface can be off by up to 3%. Raise resolution (now 256, up to 256).']
-('cone', 5, 20) resolution None ok [9.9, 19.91, 9.9] 0.5215 true 0.524 -0.40% None
-('cone', 10, 20) resolution None ok [19.8, 19.97, 19.8] 2.091 true 2.094 -0.16% None
-('cone', 22, 20) resolution None ok [42.56, 19.98, 42.56] 10.09 true 10.137 -0.46% None
-('cone', 5, 40) resolution None ok [9.88, 38.93, 9.88] 1.036 true 1.047 -1.07% None
-('cone', 10, 40) resolution None ok [19.79, 39.61, 19.79] 4.174 true 4.189 -0.35% None
-('cone', 22, 40) resolution None ok [43.6, 39.95, 43.6] 20.24 true 20.274 -0.17% None
-('cone', 5, 65) resolution None ok [9.87, 57.16, 9.87] 1.662 true 1.702 -2.33% ['Thin details for this grid (cell 1.00 mm, thinnest piece 10.00 mm): volume, mass and surface can be off by up to 3%. Raise resolution (now 76, up to 256).']
-('cone', 10, 65) resolution None ok [19.8, 60.96, 19.8] 6.76 true 6.807 -0.69% None
-('cone', 22, 65) resolution None ok [43.59, 63.03, 43.59] 32.88 true 32.945 -0.20% None
-('cone', 5, 100) resolution None ok [9.89, 88.84, 9.89] 2.489 true 2.618 -4.93% ['Thin details for this grid (cell 1.51 mm, thinnest piece 10.00 mm): volume, mass and surface can be off by up to 7%. Raise resolution (now 76, up to 256).']
-('cone', 10, 100) resolution None ok [19.79, 90.7, 19.79] 10.33 true 10.472 -1.36% ['Thin details for this grid (cell 1.51 mm, thinnest piece 20.00 mm): volume, mass and surface can be off by up to 2%. Raise resolution (now 76, up to 256).']
-('cone', 22, 100) resolution None ok [43.94, 95.18, 43.94] 50.5 true 50.684 -0.36% None
-qwen3-4b-q4
-
-Does it follow?                   8 of  10   80%
-Who is lying                      1 of   7   14%
-Always true, or the same          7 of   7  100%
-Puzzles with conditions           4 of   9   44%
-Facts and rules                   2 of   7   29%
-Routes and orders                 2 of   8   25%
-Axioms and theorems               2 of   4   50%
-Small programs                    4 of   5   80%
-Sound                             4 of  12   33%
-3D pieces                         4 of  13   31%
-Drawings                          0 of   8    0%
-Attached pictures                 4 of   4  100%
-Choosing, every card in view     10 of  16   62%
-Correcting a command              6 of   8   75%
-Saying what came out             10 of  10  100%
-
-In English                       35 of  70   50%
-In Spanish                       33 of  58   57%
-All                              68 of 128   53%
-
- 23  accepted, but it isn't what the question says
- 16  commands that can't be read
-  8  wrote no commands
-  5  asked another backpack
-  4  the engine refused the command
-  3  wrote commands where there is nothing to check
-  1  another answer
-
-Every reply is in v3/backpacks/results/qwen3-4b-q4.jsonl
+100 6320 63 {}
+101 6320 127 {}
+102 6320 195 {}
+103 6320 257 {}
+104 6320 315 {}
+105 6320 377 {}
+106 6320 438 {}
+107 6320 501 {}
+108 6320 562 {}
+109 6320 624 {}
+110 6320 683 {}
+111 6320 740 {}
+{'arguments': 11880, 'liars': 6120, 'formulas': 6480, 'puzzles': 4680, 'puzzles, numbers': 3600, 'puzzles, timetables': 2160, 'rules': 6840, 'routes': 5400, 'orders': 3600, 'theories': 3600, 'programs': 6120, 'undecided': 480, 'narrowed': 480, 'tunes': 2400, 'drums': 600, 'waves': 1200, 'pieces': 3600, 'two pieces': 720, 'drawings': 2880, 'pictures': 3000, 'warned pictures': 72, 'warned pieces': 7, 'warned two pieces': 1}
