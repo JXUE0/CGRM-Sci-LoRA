@@ -1,0 +1,32 @@
+qwen3-4b-q4, prompt proxy
+
+motion and energy           2 of  16  13%
+uncertainty                 4 of  11  36%
+chemistry                   1 of  12  8%
+electricity                 1 of  10  10%
+waves and quanta            1 of  10  10%
+heat and fluids             1 of  10  10%
+plain math                  8 of  11  73%
+bits and hex                2 of   4  50%
+growth and decay            0 of   7  0%
+equations and integrals     3 of  10  30%
+summaries of data           1 of   8  13%
+fits                        2 of   7  29%
+statistical tests           1 of   5  20%
+yes or no                   0 of   5  0%
+refusal                     2 of  14  14%
+no calculation              5 of  14  36%
+plot                        1 of   6  17%
+In English                 21 of  95  22%
+In Spanish                 14 of  65  22%
+All                        35 of 160  22%
+
+ 42  CGRM refused the commands
+ 55  another number
+  4  right number without its unit
+  1  no commands that can be read
+  9  gave a number where there is none
+  9  calculated where there is nothing to calculate
+  5  another plot, or none
+
+Every reply is in v3/results/qwen3-4b-q4-proxy.jsonl
