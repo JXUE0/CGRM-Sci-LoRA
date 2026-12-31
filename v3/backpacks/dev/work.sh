@@ -1,15 +1,22 @@
-pip install -q numpy
-python v3/backpacks/test_lab.py --lab ../CGRM-Lab 2>&1 | tr '\r' '\n' | tail -30
-(cd v3/backpacks/runner && CGRM_LAB=$GITHUB_WORKSPACE/CGRM-Lab cargo build --release --locked 2>&1 | tail -2)
 pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-pip install -q transformers peft trl datasets accelerate bitsandbytes
-python v3/train.py --model trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 --no-4bit --max-steps 2 --batch-size 1 --grad-accum 1 --output /tmp/tiny 2>&1 | grep -v "Map\|it/s\|Generating" | tail -40
+pip install -q transformers peft datasets accelerate bitsandbytes
+python v3/train.py --model trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 --no-4bit --max-steps 2 --output /tmp/tiny 2>&1 | tail -20
 python - <<'P'
-import json,glob
+import sys; sys.path.insert(0,"v3")
+from pathlib import Path
+import train as T
 from transformers import AutoTokenizer
-for m in ("Qwen/Qwen2.5-Coder-7B-Instruct",):
+for m in ("Qwen/Qwen2.5-Coder-7B-Instruct","Qwen/Qwen3.5-9B","Qwen/Qwen3-4B"):
     t=AutoTokenizer.from_pretrained(m)
-    for f in ("v3/train.jsonl","v3/backpacks/train.jsonl"):
-        n=sorted(len(t.apply_chat_template(json.loads(l)["messages"],tokenize=False)) and len(t(t.apply_chat_template(json.loads(l)["messages"],tokenize=False))["input_ids"]) for l in open(f))
-        print(m,f,"tokens: half under",n[len(n)//2],"90% under",n[int(.9*len(n))],"longest",n[-1],"total",sum(n))
+    d=T.load(t,[T.HERE,T.HERE/"backpacks"],"train")
+    n=[len(r) for r in d["input_ids"]]
+    print(m,"rows",len(d),"tokens",sum(n),"longest",max(n))
+    x=[r for r in d if any("goal" in t.decode([a for a,b in zip(r["input_ids"],r["labels"]) if b==-100]) for _ in [0])][:1]
+    for r in x+[d[5000]]:
+        out=[];cur=None
+        for i,l in zip(r["input_ids"],r["labels"]):
+            k=l!=-100
+            if k!=cur: out.append([k,[]]);cur=k
+            out[-1][1].append(i)
+        for k,ids in out: print("  LEARN" if k else "  read ",repr(t.decode(ids))[-260:])
 P

@@ -54,7 +54,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install transformers peft trl datasets accelerate bitsandbytes
+          pip install transformers peft datasets accelerate bitsandbytes
       - run: python v3/train.py --model trl-internal-testing/tiny-Qwen2ForCausalLM-2.5 --no-4bit --max-steps 2 --batch-size 1 --grad-accum 1 --output /tmp/tiny
       - name: The adapter can be served
         run: |

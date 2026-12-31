@@ -93,7 +93,7 @@ Open [`CGRM_Sci_LoRA_v3_Colab.ipynb`](../CGRM_Sci_LoRA_v3_Colab.ipynb) in Google
 The two are close, and each one gets right questions that the other misses. Qwen3.5-9B is better at the calculations, so it's the next one to try: add `--model Qwen/Qwen3.5-9B`. On your own NVIDIA GPU, with 24 GB:
 
 ```bash
-pip install -U transformers peft trl datasets bitsandbytes accelerate
+pip install -U transformers peft datasets bitsandbytes accelerate
 python v3/train.py --model Qwen/Qwen2.5-Coder-7B-Instruct --output out/cgrm-sci-lora-v3
 python v3/serve.py --adapter out/cgrm-sci-lora-v3
 node v3/evaluate.mjs --cgrm-repo ../CGRM --url http://localhost:8000/v1 --model adapter-v3 --prompt proxy
