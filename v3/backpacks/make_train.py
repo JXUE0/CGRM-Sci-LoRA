@@ -22,10 +22,11 @@ import logic_topics
 import no_topics
 import other_topics
 from grade import grade
-from lab import HERE, NOTHING, after, compact, packs_for, run, tagged
+from lab import HERE, LATER, compact, packs_for, ran, run, tagged
 
 sys.path.append(str(HERE.parent))
 import chat  # noqa: E402
+from logic_topics import pick  # noqa: E402
 from common import exact, read_jsonl, wording, write_jsonl  # noqa: E402
 
 SEED = 2028
@@ -35,6 +36,15 @@ CALCULATIONS = 420
 
 
 # --- wrong commands to correct ----------------------------------------------------------------------------------------------
+
+def unreadable(rng: random.Random, commands: list[dict]) -> str | None:
+    """The commands with a slip that Lab can't mend, so nothing is run."""
+    text = tagged(commands)
+    options = [re.sub(r'"diameter":(\d+)', r'"diameter":2*\1/2', text, count=1), re.sub(r'"height":(\d+)', r'"height":h=\1', text, count=1), text.replace('","', "','", 1), text.replace('":"', '":', 1),
+               "<cgrm>" + re.sub(r"[\[\]{}\"]", "", compact(commands))[:120] + "</cgrm>"]
+    options = [t for t in options if t != text]
+    return rng.choice(options) if options else None
+
 
 def spoiled(rng: random.Random, command: dict) -> dict | None:
     """The command with a mistake that the engine refuses, of the kind that models make."""
@@ -59,17 +69,18 @@ def spoiled(rng: random.Random, command: dict) -> dict | None:
     if op == "hoare":
         return rng.choice([lambda: rename("program", "code"), lambda: {k: v for k, v in c.items() if k != "ensures"}, lambda: {**c, "program": c["program"].replace("return ", "return = ", 1)}])()
     if op == "audio":
-        track = c["tracks"][0]
-        if "math_code" in track:
-            code = track.pop("math_code")
-            return rng.choice([lambda: {**c, "tracks": [{"synth": {"engine": "math", "math_code": code}}]}, lambda: {k: v for k, v in {**c, "tracks": [{**track, "math_code": code}]}.items() if k != "duration_s"}])()
-        name = rng.choice({"karplus": ["guitar", "pluck", "string"], "fm": ["piano", "bell"], "subtractive": ["saw", "bass", "synth"], "percussion": ["drums", "drum"]}[track["synth"]["engine"]])
-        track["synth"]["engine"] = name
+        track = c["tracks"][0] if "tracks" in c else c
+        if "math_code" in c:
+            hertz = re.search(r"tau\*(\d+)\*t", c["math_code"])[1]
+            return rng.choice([lambda: {**c, "math_code": c["math_code"].replace(f"tau*{hertz}*t", "tau*f*t")}, lambda: {**c, "math_code": c["math_code"].replace("sin(tau*", "sen(tau*", 1)},
+                               lambda: {**c, "math_code": c["math_code"].replace(f"{hertz}*t)", f"{hertz}*t", 1)}])()
+        name = rng.choice({"karplus": ["guitar", "pluck", "string"], "fm": ["piano", "bell"], "subtractive": ["bass", "synth", "strings"], "percussion": ["drums", "drum"]}[track["engine"]])
+        rng.choice([lambda: track.update(engine=name), lambda: track.update(pattern=re.sub(r":(\d)", r"/\1", track["pattern"])), lambda: track.update(pattern=track["pattern"].replace(":", ":x", 1))])()
         return c
-    if op == "model3d":
+    if op == "solid":
         text = json.dumps(c)
-        options = [t for t in (text.replace('"radius":', '"diameter":', 1), text.replace('"height":', '"length":', 1), text.replace('"subtract"', '"difference"', 1),
-                               text.replace('"steel_304"', '"steel"').replace('"aluminum_6061"', '"aluminum"').replace('"oak_wood"', '"oak"').replace('"titanium_ti64"', '"titanium"')) if t != text]
+        options = [t for t in (text.replace('"op": "box"', '"op": "cube"', 1), text.replace('"op": "sphere"', '"op": "ball"', 1), text.replace('"height":', '"length":', 1), text.replace('"subtract"', '"difference"', 1), text.replace('"op": "cylinder"', '"op": "rod"', 1),
+                               text.replace('"steel_304"', '"iron"').replace('"brass"', '"bronze"').replace('"oak_wood"', '"pine"').replace('"pla"', '"plastic"')) if t != text]
         return json.loads(rng.choice(options)) if options else None
     return None
 
@@ -101,8 +112,10 @@ def draw(rng: random.Random, taken: set[str]) -> list[dict]:
             taken.add(key)
             seen[item["answer"].get("verdict")] += "verdict" in item["answer"]
             item |= {"group": name, "lang": lang}
-            if rng.random() < 0.16 and "tries" not in item and (wrong := spoiled(rng, item["commands"][-1])):
+            if rng.random() < 0.16 and "tries" not in item and item["commands"] and (wrong := spoiled(rng, item["commands"][-1])):
                 item["before"] = [wrong]
+            elif rng.random() < 0.04 and "tries" not in item and item["commands"] and (text := unreadable(rng, item["commands"])):
+                item["before"] = text
             if rng.random() < 0.18:
                 item["packs"] = "all"
             items.append(item)
@@ -130,11 +143,28 @@ def calculations(rng: random.Random) -> list[dict]:
     return out
 
 
+def plots(rng: random.Random) -> list[dict]:
+    """The plots of the version 3 data."""
+    out = []
+    for r in read_jsonl(HERE.parent / "train.jsonl"):
+        if r["group"] != "plot":
+            continue
+        commands = json.loads(r["messages"][2]["content"][6:-7])
+        title = re.search(r'title\("([^"]*)"\)', commands[-1]["code"])[1]
+        say = pick(rng, f'Here is the plot, "{title}". You can see it above.', f'The plot is ready: "{title}".') if r["lang"] == "en" else pick(rng, f"Aquí tienes la gráfica, «{title}».", f"La gráfica está lista: «{title}».")
+        out.append({"group": "plot", "lang": r["lang"], "question": r["messages"][1]["content"], "commands": commands, "answer": {"pack": "canvas", "also": ["sci"]}, "reply": say})
+    return out
+
+
 # --- rows ---------------------------------------------------------------------------------------------------------------------------
 
-def wrong_answer(item: dict, answer: dict) -> str | None:
+def wrong_answer(item: dict, answer: dict, results: list[dict]) -> str | None:
     """Why the engines don't agree with Python, if they don't."""
-    results = answer["results"][-1]
+    if item["group"] == "pictures":
+        read = answer["rounds"][0]["results"][0]
+        found = sorted((f["shape"], other_topics.tint(f["color"], True)) for f in read["shapes"])
+        same = found == sorted(item["shapes"]) and other_topics.tint(read["background"], True) == other_topics.tint(item["picture"]["ground"], True)
+        return None if same else f"drawn {item['shapes']}, found {found}"
     if not item["commands"]:
         return None
     if refused := next((r for r in results if not r["ok"]), None):
@@ -143,11 +173,9 @@ def wrong_answer(item: dict, answer: dict) -> str | None:
         # The proxy and Lab have the same engine in two languages, so the last digit can differ.
         same = all(a.get("unit") == b.get("unit") and math.isclose(a.get("value") or 0, b.get("value") or 0, rel_tol=1e-9) for a, b in zip(results, item["old"]))
         return None if same else "another value than in the version 3 data"
-    if item["group"] == "pictures":
-        found = sorted((f["shape"], other_topics.tint(f["color"], True)) for f in results[-1]["shapes"])
-        same = found == sorted(item["shapes"]) and other_topics.tint(results[-1]["background"], True) == other_topics.tint(item["picture"]["ground"], True)
-        return None if same else f"drawn {item['shapes']}, found {found}"
-    got = grade({"answer": item["answer"]}, item["commands"], answer)
+    if item["group"] == "plot":
+        return None if results[-1]["kind"] == "figure" else "no plot"
+    got = grade({"answer": item["answer"]}, answer)
     if got == "right" and "length" in item and item["length"] is not None and float(results[-1]["length"]) != item["length"]:
         return f"the route is {item['length']} long in Python"
     if got == "right" and item["answer"].get("verdict", results[-1].get("verdict")) != results[-1].get("verdict"):
@@ -155,58 +183,49 @@ def wrong_answer(item: dict, answer: dict) -> str | None:
     return None if got == "right" else got
 
 
-def same_each_time(result: dict) -> dict:
-    """The times that the engines took change on each run. Fixed here, the data come out the same."""
-    return {k: {"latency_ms": 0.002, "render_ms": 8.0}.get(k, v) for k, v in result.items()}
-
-
-def row(item: dict, answer: dict) -> dict:
-    messages = [{"role": "system", "content": answer["system"]}, {"role": "user", "content": item["question"]}]
-    learn = []
-
-    def write(text: str, learned: bool = True) -> None:
-        if learned:
-            learn.append(len(messages))
-        messages.append({"role": "assistant", "content": text})
-
-    results = [[same_each_time(r) for r in round_] for round_ in answer["results"]]
-    if not item["commands"]:
-        write("<cgrm>[]</cgrm>")
-        messages.append({"role": "user", "content": NOTHING})
-        write(item["reply"])
-        return {"group": item["group"], "lang": item["lang"], "learn": learn, "messages": messages}
-    if len(results) > 1:
-        # A mistake is shown to be corrected. A question that the engine can't take whole is a good command.
-        write(tagged(item["before"] if "before" in item else item["tries"][0]), learned="tries" in item)
-        messages.append({"role": "user", "content": after(results[0], 1)})
-    write(tagged(item["commands"]))
-    messages.append({"role": "user", "content": after(results[-1], len(results))})
-    write(item["reply"] if "reply" in item else item["say"](results[-1]))
+def row(item: dict, answer: dict, results: list[dict]) -> dict:
+    """The turn as Lab held it. A mistake that is there to be corrected isn't learned; a good command that the engine can't take whole is."""
+    messages = answer["messages"]
+    assert messages[-1]["content"] == LATER
+    reply = item["reply"] if "reply" in item else item["say"](results or answer["rounds"][0]["results"])
+    messages[-1] = {"role": "assistant", "content": reply}
+    wrong = tagged(item["before"]) if isinstance(item.get("before"), list) else None
+    learn = [k for k, m in enumerate(messages) if m["role"] == "assistant" and m["content"] != wrong]
     return {"group": item["group"], "lang": item["lang"], "learn": learn, "messages": messages}
 
 
 def main() -> None:
     rng = random.Random(SEED)
+    examples: dict[str, str] = {}
     taken = {exact(r["question"]) for r in read_jsonl(HERE / "test.jsonl")}
-    items = draw(rng, taken) + without_commands(rng) + calculations(rng)
+    items = draw(rng, taken) + without_commands(rng) + calculations(rng) + plots(rng)
     packs = [p for p, _ in packs_for(items)]
     first = [i.get("tries") or ([i["before"]] if "before" in i else []) for i in items]
-    answers = run(items, packs, [[*f, i["commands"]] for f, i in zip(first, items)])
-    rows, bad, dropped = [], [], Counter()
-    for item, answer in zip(items, answers):
-        results = answer["results"]
-        if "before" in item and all(r["ok"] for r in results[0]):
+    answers = run(items, packs, [[*f, *([i["commands"]] if i["commands"] else [])] for f, i in zip(first, items)])
+    rows, bad, dropped, extra = [], [], Counter(), Counter()
+    for before, item, answer in zip(first, items, answers):
+        turns = [t for t in answer["rounds"] if t["round"]]
+        results = turns[len(before)]["results"] if item["commands"] else []
+        if "before" in item and all(r["ok"] for r in turns[0]["results"]):
             # The engine takes this mistake, so there is nothing to correct.
-            dropped["mistakes that the engine accepts"] += 1
+            dropped[f"mistakes that the engine accepts: {item['group']}"] += 1
             continue
-        if any(r.get("warnings") for r in results[-1]) and not item.get("warns"):
+        if any(r.get("warnings") for r in results) and not item.get("warns"):
             dropped["engine warnings, for example thin walls"] += 1
+            examples.setdefault(str(next(r["warnings"] for r in results if r.get("warnings")))[:150], item["question"])
             continue
-        if fault := wrong_answer(item, answer):
+        if item["group"] == "plot" and "[Data plots and curves" not in answer["messages"][0]["content"]:
+            dropped["plots whose question doesn't bring Lab's guide for plots"] += 1
+            continue
+        if fault := wrong_answer(item, answer, results):
             bad.append(f"{item['group']}: {item['question']}\n    {fault}\n    {compact(item['commands'])[:400]}\n    {compact(results[-1])[:400] if results else ''}")
             continue
+        extra["Lab doubts the right commands"] += any("doubts" in line for line in answer["log"])
+        extra["Lab asks for something that isn't needed"] += any("asks the model for it" in line for line in answer["log"])
         rows.append(row(item, answer))
-    print(f"{len(items)} questions, {len(rows)} rows. Left out: {dict(dropped)}")
+    print(f"{len(items)} questions, {len(rows)} rows. Left out: {dict(dropped)}. {dict(extra)}")
+    for text, question in examples.items():
+        print(f"  {text}\n      {question}")
     if bad:
         print("\n".join(bad[:40]))
         raise SystemExit(f"{len(bad)} answers differ. Nothing was written.")
@@ -226,7 +245,7 @@ def main() -> None:
     write_jsonl(HERE / "valid.jsonl", valid)
     sizes = sorted(sum(len(m["content"]) for m in r["messages"]) for r in rows)
     stats = {"seed": SEED, **{name: {"examples": len(some), "languages": dict(sorted(Counter(r["lang"] for r in some).items())), "groups": dict(sorted(Counter(r["group"] for r in some).items()))} for name, some in (("train", train), ("valid", valid))},
-             "with an error that is corrected": sum("returned ok=false" in m["content"] for r in rows for m in r["messages"]), "longest, in characters": sizes[-1], "half are under, in characters": sizes[len(sizes) // 2]}
+             "with an error that is corrected": sum(any("returned ok=false" in m["content"] or "could not be read" in m["content"] for m in r["messages"]) for r in rows), "longest, in characters": sizes[-1], "half are under, in characters": sizes[len(sizes) // 2]}
     (HERE / "stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(stats, ensure_ascii=False))
 

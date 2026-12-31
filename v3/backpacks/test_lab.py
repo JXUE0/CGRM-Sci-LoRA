@@ -1,12 +1,10 @@
-"""Checks that lab.py talks as CGRM-Lab does, and that evaluate.py takes a model that is always right as right.
+"""Checks that evaluate.py takes a model that is always right as right, and that saved replies are graded the same again.
 
-    python v3/backpacks/test_lab.py --lab ../CGRM-Lab
+    python v3/backpacks/test_lab.py
 """
 from __future__ import annotations
 
-import argparse
 import json
-import re
 import subprocess
 import sys
 import tempfile
@@ -16,37 +14,25 @@ from pathlib import Path
 
 import lab
 
-READ = [('<cgrm>[{"op":"eval"}]</cgrm>', [{"op": "eval"}]), ('<cgrm>{"op":"eval"}</cgrm>', [{"op": "eval"}]), ('Sure: [{"op":"eval"}]', [{"op": "eval"}]), ("<cgrm>[]</cgrm>", []),
-        ('<cgrm>```json\n[{"op":"eval"}]\n```</cgrm>', [{"op": "eval"}]), ("It is a [note].", None), ("Hello!", None)]
-
 
 def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--lab", type=Path, default=lab.HERE.parents[2] / "CGRM-Lab")
-    source = (ap.parse_args().lab / "src/orchestrator.rs").read_text(encoding="utf-8")
-    for text in (lab.DONE, lab.CORRECT, lab.GIVE_UP, lab.NOTHING):
-        assert text.replace("{}", "{res_json}").replace("\n", "\\n") in source, f"Lab doesn't write this any more: {text}"
-    assert re.search(rf"MAX_TOOL_ROUNDS: usize = {lab.ROUNDS};", source), "Lab has another number of rounds."
-    for text, commands in READ:
-        assert lab.read_commands(text) == commands, text
-    assert lab.first_block("<cgrm>[1]</cgrm> <res>[2]</res> <cgrm>[3]</cgrm>") == "<cgrm>[1]</cgrm>"
-    for broken in ('<cgrm>[{"op":"eval"</cgrm>', "<cgrm></cgrm>"):
-        try:
-            lab.read_commands(broken)
-        except lab.Unreadable:
-            continue
-        raise AssertionError(broken)
-
     items = {i["question"]: i for i in map(json.loads, (lab.HERE / "test.jsonl").read_text(encoding="utf-8").splitlines())}
 
     class Knows(BaseHTTPRequestHandler):
+        """Writes the right commands, says that nothing is missing when Lab asks again, and answers in words that say nothing."""
+
         def log_message(self, *_: object) -> None:
             pass
 
         def do_POST(self) -> None:  # noqa: N802
-            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-            reply = json.dumps({"choices": [{"message": {"content": lab.tagged(items[body["messages"][1]["content"]]["commands"])}}]}).encode()
+            messages = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["messages"]
+            question = next(m["content"] for m in messages if m["role"] == "user").split("\n\n<picture>")[0]
+            last = messages[-1]["content"]
+            commands = [] if "write only <cgrm>[]</cgrm>" in last else items[question]["commands"]
+            words = messages[0]["role"] != "system" or "Do NOT emit" in last
+            reply = json.dumps({"choices": [{"message": {"content": "Done." if words else lab.tagged(commands)}}]}).encode()
             self.send_response(200)
+            self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(reply)))
             self.end_headers()
             self.wfile.write(reply)
@@ -55,10 +41,16 @@ def main() -> None:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     with tempfile.TemporaryDirectory() as folder:
         out = Path(folder) / "replies.jsonl"
-        subprocess.run([sys.executable, str(lab.HERE / "evaluate.py"), "--url", f"http://127.0.0.1:{server.server_port}/v1", "--model", "knows", "--parallel", "4", "--out", str(out)], check=True)
-        for e in map(json.loads, out.read_text(encoding="utf-8").splitlines()):
-            # It repeats its commands where words are asked for, and that has to be wrong.
-            assert e["verdict"] == ("words" if e["group"] == "explaining" else "right"), e
+        command = [sys.executable, str(lab.HERE / "evaluate.py"), "--model", "knows", "--parallel", "4", "--out", str(out)]
+        subprocess.run([*command, "--url", f"http://127.0.0.1:{server.server_port}/v1"], check=True)
+        first = out.read_text(encoding="utf-8")
+        for e in map(json.loads, first.splitlines()):
+            # Its words are never an answer.
+            assert e["verdict"] == ("words" if e["group"] in ("explaining", "pictures") else "right"), e
+        server.shutdown()
+        subprocess.run([*command, "--again"], check=True, stdout=subprocess.DEVNULL)
+        again = out.read_text(encoding="utf-8")
+        assert [json.loads(x)["verdict"] for x in again.splitlines()] == [json.loads(x)["verdict"] for x in first.splitlines()]
 
 
 if __name__ == "__main__":

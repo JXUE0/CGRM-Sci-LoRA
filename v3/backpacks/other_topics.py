@@ -19,10 +19,9 @@ def number(value: float, lang: str, digits: int = 4) -> str:
 
 # --- sound -----------------------------------------------------------------------------------------------------------------------
 
-VOICES = [({"engine": "karplus"}, ["a guitar", "a harp", "a plucked string"], ["una guitarra", "un arpa", "una cuerda pulsada"]), ({"engine": "fm"}, ["a piano", "bells", "an electric piano"], ["un piano", "campanas", "un piano eléctrico"]),
-          ({"engine": "subtractive"}, ["strings", "a synth bass", "an organ"], ["cuerdas", "un bajo de sintetizador", "un órgano"]),
-          ({"engine": "subtractive", "waveform": "saw"}, ["a sawtooth synth", "a saw wave synth"], ["un sintetizador de onda de sierra", "un sinte con onda de sierra"]),
-          ({"engine": "subtractive", "waveform": "square"}, ["a square wave synth"], ["un sintetizador de onda cuadrada"]), ({"engine": "subtractive", "waveform": "tri"}, ["a triangle wave synth"], ["un sintetizador de onda triangular"])]
+# As Lab's guide names them. It says nothing of the waveforms of a synthesizer.
+VOICES = [("karplus", ["a guitar", "a harp", "a plucked string"], ["una guitarra", "un arpa", "una cuerda pulsada"]), ("fm", ["a piano", "bells", "an electric piano"], ["un piano", "campanas", "un piano eléctrico"]),
+          ("subtractive", ["strings", "a synth bass"], ["cuerdas", "un bajo de sintetizador"])]
 SPANISH = {"C": "do", "D": "re", "E": "mi", "F": "fa", "G": "sol", "A": "la", "B": "si"}
 SCALE = {"major": [0, 2, 4, 5, 7, 9, 11], "minor": [0, 2, 3, 5, 7, 8, 10]}
 CHORDS = {"major": ([0, 4, 7], "major", "mayor"), "minor": ([0, 3, 7], "minor", "menor"), "diminished": ([0, 3, 6], "diminished", "disminuido"), "seventh": ([0, 4, 7, 10], "dominant seventh", "de séptima dominante")}
@@ -47,17 +46,23 @@ def beats(b: float) -> str:
     return f"{b:g}"
 
 
-def heard(results: list[dict], lang: str, command: dict) -> str:
+def heard(results: list[dict], lang: str) -> str:
     r = results[-1]
-    seconds, hz = number(r["duration"]["value"], lang), number(r["strongest_frequency"]["value"], lang)
-    if all(t["synth"]["engine"] == "percussion" for t in command["tracks"]):
-        return f"Done: a rhythm that lasts {seconds} s, with the tail of the last hit." if lang == "en" else f"Hecho: un ritmo que dura {seconds} s, con la cola del último golpe."
-    return f"Done: it lasts {seconds} s, and the strongest frequency measured is {hz} Hz." if lang == "en" else f"Hecho: dura {seconds} s y la frecuencia más fuerte medida es de {hz} Hz."
+    en = lang == "en"
+    file, end = number(r["duration"]["value"], lang), r.get("last_note_ends")
+    text = f"Done: it lasts {file} s." if en else f"Hecho: dura {file} s."
+    if end and end["value"] < r["duration"]["value"]:
+        until = number(end["value"], lang)
+        text = f"Done: the last note ends at {until} s, and the sound fades out until {file} s." if en else f"Hecho: la última nota termina a los {until} s y el sonido se apaga hasta los {file} s."
+    if peak := r.get("strongest_frequency"):
+        hz = number(peak["value"], lang)
+        text += f" The strongest frequency measured is {hz} Hz." if en else f" La frecuencia más fuerte medida es de {hz} Hz."
+    return text
 
 
 def tune(rng: Rng, lang: str) -> dict:
     en = lang == "en"
-    synth, names_en, names_es = rng.choice(VOICES)
+    engine, names_en, names_es = rng.choice(VOICES)
     voice = rng.choice(names_en if en else names_es)
     bpm = rng.choice([60, 66, 72, 76, 84, 88, 92, 96, 104, 108, 116, 126, 132, 144])
     root, scale = rng.randint(48, 67), rng.choice(list(SCALE.values()))
@@ -95,12 +100,13 @@ def tune(rng: Rng, lang: str) -> dict:
         low = named(root - 12)
         b = len(line)
         pattern = " ".join(f"{n}:1" for n in line)
-        tracks = [{"synth": {"engine": "subtractive"}, "pattern": f"{low}:{b}"}, {"synth": synth, "pattern": pattern}]
+        tracks = [{"name": "bass" if en else "bajo", "engine": "subtractive", "pattern": f"{low}:{b}"}, {"name": "melody" if en else "melodía", "engine": engine, "pattern": pattern}]
         question = (f"Two parts at once{tail}. A synth bass holds {low} for {b} beats. Meanwhile {voice} plays {listed(line, lang)}, one beat each." if en
                     else f"Dos voces a la vez{tail}. Un bajo de sintetizador mantiene {low} durante {b} tiempos. Mientras, {voice} toca {listed(line, lang)}, un tiempo cada nota.")
-    command = {"op": "audio", "bpm": bpm, "tracks": tracks or [{"synth": synth, "pattern": pattern}]}
-    want = {"pack": "audio", "notes": notes(command), "engine": sorted({t["synth"]["engine"] for t in command["tracks"]})}
-    return {"question": question, "commands": [command], "answer": want, "say": lambda r: heard(r, lang, command)}
+    title = {"chord": ("Chord", "Acorde"), "progression": ("Chords", "Acordes"), "two": ("Two parts", "Dos voces")}.get(kind, ("Melody", "Melodía"))[not en]
+    command = {"op": "audio", "title": title, "bpm": bpm, **({"tracks": tracks} if tracks else {"engine": engine, "pattern": pattern})}
+    want = {"pack": "audio", "notes": notes(command), "engine": sorted({t.get("engine") for t in command.get("tracks", [command])})}
+    return {"question": question, "commands": [command], "answer": want, "say": lambda r: heard(r, lang)}
 
 
 def drums(rng: Rng, lang: str) -> dict:
@@ -113,8 +119,8 @@ def drums(rng: Rng, lang: str) -> dict:
     again = (" Play it twice." if en else " Repítelo dos veces.") if times == 2 else ""
     question = pick(rng, f"Program a drum loop at {bpm} bpm with {BEATS[lang][b]} per step: {said}.{again}", f"Drums, {bpm} bpm, each step {BEATS[lang][b]}: {said}.{again}") if en else pick(rng,
                     f"Programa un ritmo de batería a {bpm} bpm, con {BEATS[lang][b]} por paso: {said}.{again}", f"Batería, {bpm} bpm, cada paso {BEATS[lang][b]}: {said}.{again}")
-    command = {"op": "audio", "bpm": bpm, "tracks": [{"synth": {"engine": "percussion"}, "pattern": " ".join(f"{d}:{beats(b)}" for d in bar * times)}]}
-    return {"question": question, "commands": [command], "answer": {"pack": "audio", "notes": notes(command), "engine": ["percussion"]}, "say": lambda r: heard(r, lang, command)}
+    command = {"op": "audio", "title": "Drums" if en else "Batería", "bpm": bpm, "engine": "percussion", "pattern": " ".join(f"{d}:{beats(b)}" for d in bar * times)}
+    return {"question": question, "commands": [command], "answer": {"pack": "audio", "notes": notes(command), "engine": ["percussion"]}, "say": lambda r: heard(r, lang)}
 
 
 def waves(rng: Rng, lang: str) -> dict:
@@ -151,8 +157,9 @@ def waves(rng: Rng, lang: str) -> dict:
         rate = rng.choice([3, 4, 5, 6])
         code = f"s = 0.5*sin(tau*{f}*t)*(0.7 + 0.3*sin(tau*{rate}*t)); l = s; r = s"
         question = f"A {f} Hz tone with a tremolo of {rate} Hz (its volume goes up and down), {long} long." if en else f"Un tono de {f} Hz con un trémolo de {rate} Hz (el volumen sube y baja), de {long}."
-    command = {"op": "audio", "duration_s": seconds, "tracks": [{"synth": {"engine": "math"}, "math_code": code}]}
-    return {"question": question, "commands": [command], "answer": {"pack": "audio", "duration": seconds, "heard": peaks}, "say": lambda r: heard(r, lang, command)}
+    title = {"pure": ("Tone", "Tono"), "beats": ("Two tones", "Dos tonos"), "fade": ("Fading tone", "Tono que se apaga"), "harmonics": ("Harmonics", "Armónicos"), "stereo": ("Stereo test", "Prueba en estéreo"), "tremolo": ("Tremolo", "Trémolo")}[kind][not en]
+    command = {"op": "audio", "title": title, "duration_s": seconds, "math_code": code}
+    return {"question": question, "commands": [command], "answer": {"pack": "audio", "duration": seconds, "heard": peaks}, "say": lambda r: heard(r, lang)}
 
 
 # --- 3D pieces -------------------------------------------------------------------------------------------------------------------------
@@ -164,7 +171,12 @@ MATERIALS = {"pla": ("PLA", "PLA"), "petg": ("PETG", "PETG"), "abs": ("ABS", "AB
 def solids(rng: Rng, lang: str) -> dict:
     en = lang == "en"
     r = lambda a, b: rng.randint(a, b)
-    s = lambda op, **m: {"op": op, **m}
+
+    def s(op: str, **m) -> dict:
+        # Lab's guide gives the width of a ball and of a cylinder.
+        if op in ("sphere", "cylinder"):
+            m = {"diameter": 2 * m.pop("radius"), **m}
+        return {"op": op, **m}
     cm = rng.random() < 0.2
     material = rng.choice(list(MATERIALS))
     stuff = MATERIALS[material][not en]
@@ -264,12 +276,15 @@ def solids(rng: Rng, lang: str) -> dict:
     question = pick(rng, f"Model {what}, in {stuff}. How much does it weigh?", f"I'm going to make {what}. If it's {stuff}, what are its volume and its mass?", f"3D piece in {stuff}: {what}. Tell me the mass.",
                     f"Build {what} out of {stuff} and measure the solid.") if en else pick(rng, f"Modela {what}, en {stuff}. ¿Cuánto pesa?", f"Voy a hacer {what}. Si es de {stuff}, ¿qué volumen y qué masa tiene el sólido?", f"Pieza 3D de {stuff}: {what}. Dime la masa.",
                     f"Construye {what} con {stuff} y mide el sólido.")
-    command = {"op": "model3d", "material": material, "root": root}
+    title = {"box": ("Block", "Bloque"), "ball": ("Ball", "Bola"), "rod": ("Bar", "Barra"), "tube": ("Tube", "Tubo"), "cone": ("Cone", "Cono"), "frustum": ("Truncated cone", "Cono truncado"), "ring": ("Torus", "Toro"),
+             "capsule": ("Capsule", "Cápsula"), "hex": ("Hexagonal prism", "Prisma hexagonal"), "plate": ("Plate", "Placa"), "plate4": ("Plate", "Placa"), "flange": ("Flange", "Brida"), "washer": ("Washer", "Arandela"),
+             "row": ("Base with pegs", "Base con clavijas"), "step": ("Stepped base", "Base escalonada"), "half": ("Half sphere", "Semiesfera"), "cube_hole": ("Hollow cube", "Cubo hueco")}[kind][not en]
+    command = {"op": "solid", "title": title, "material": material, "root": root}
     want = {"pack": "solid", "volume_cm3": volume / 1000, "mass_g": volume / 1000 * DENSITY[material], **({"size_mm": size} if size else {})}
 
     def say(results: list[dict]) -> str:
         m = results[-1]
-        dims = " × ".join(number(v, lang) for v in m["size_mm"])
+        dims = " × ".join(number(v, lang) for v in m["size_xyz"]["value"])
         v, g = number(m["volume"]["value"], lang), number(m["mass"]["value"], lang)
         return (pick(rng, f"In {stuff} it weighs about {g} g. Its volume is {v} cm³ and it measures {dims} mm.", f"About {g} g of {stuff}: {v} cm³, in a piece of {dims} mm.") if en
                 else pick(rng, f"En {stuff} pesa unos {g} g. Tiene un volumen de {v} cm³ y mide {dims} mm.", f"Unos {g} g de {stuff}: {v} cm³, en una pieza de {dims} mm."))
@@ -286,26 +301,26 @@ def pieces(rng: Rng, lang: str) -> dict:
     gap = rng.choice([0, 0, 0, r(2, 9)])
     if rng.random() < 0.5:
         tall = r(15, 40)
-        top, volume = {"op": "cylinder", "radius": a, "height": tall, "translate": [0, h / 2 + gap + tall / 2, 0]}, cylinder(a, tall)
+        top, volume = {"op": "cylinder", "diameter": 2 * a, "height": tall, "translate": [0, h / 2 + gap + tall / 2, 0]}, cylinder(a, tall)
         what = (f"a {n2} cylinder of {a} mm radius and {tall} mm high", f"un cilindro de {n2} de {a} mm de radio y {tall} mm de alto")[not en]
     else:
-        top, volume = {"op": "sphere", "radius": a, "translate": [0, h / 2 + gap + a, 0]}, sphere(a)
+        top, volume = {"op": "sphere", "diameter": 2 * a, "translate": [0, h / 2 + gap + a, 0]}, sphere(a)
         what = (f"a {n2} ball of {a} mm radius", f"una bola de {n2} de {a} mm de radio")[not en]
     where = (f"resting on its center" if not gap else f"held {gap} mm above its center") if en else ("apoyado encima, en el centro" if not gap else f"suspendido {gap} mm por encima del centro")
     if not en and what.startswith("una"):
         where = where.replace("apoyado", "apoyada").replace("suspendido", "suspendida")
     question = (f"Two pieces: a {n1} slab of {x} by {h} by {x} mm, {h} mm being its height, and {what} {where}. Do the pieces touch, and what do they weigh together?" if en
                 else f"Dos piezas: una losa de {n1} de {x} por {h} por {x} mm, con {h} mm de alto, y {what} {where}. ¿Se tocan las piezas? ¿Cuánto pesan juntas?")
-    command = {"op": "model3d", "parts": [{"name": "slab" if en else "losa", "material": m1, "root": {"op": "box", "size": [x, h, x]}}, {"name": "top" if en else "pieza", "material": m2, "root": top}]}
+    command = {"op": "solid", "title": "Two pieces" if en else "Dos piezas", "parts": [{"name": "slab" if en else "losa", "material": m1, "root": {"op": "box", "size": [x, h, x]}}, {"name": "top" if en else "pieza", "material": m2, "root": top}]}
     mass = box(x, h, x) / 1000 * DENSITY[m1] + volume / 1000 * DENSITY[m2]
     want = {"pack": "solid", "volume_cm3": (box(x, h, x) + volume) / 1000, "mass_g": mass, "contact": "clearance" if gap else "touching", **({"gap_mm": gap} if gap else {})}
 
     def say(results: list[dict]) -> str:
         m = results[-1]
         g, c = number(m["mass"]["value"], lang), m["contacts"][0]
-        if c["status"] == "touching":
+        if c["contact"] == "touching":
             return f"Yes, they touch. Together they weigh about {g} g." if en else f"Sí, se tocan. Juntas pesan unos {g} g."
-        return f"No, there is a gap of {number(c['gap_mm'], lang, 2)} mm between them. Together they weigh about {g} g." if en else f"No, queda un hueco de {number(c['gap_mm'], lang, 2)} mm entre ellas. Juntas pesan unos {g} g."
+        return f"No, there is a gap of {number(c['gap']['value'], lang, 3)} mm between them. Together they weigh about {g} g." if en else f"No, queda un hueco de {number(c['gap']['value'], lang, 3)} mm entre ellas. Juntas pesan unos {g} g."
     return {"question": question, "commands": [command], "answer": want, "say": say, "warns": bool(gap)}
 
 
@@ -417,7 +432,7 @@ def pictures(rng: Rng, lang: str) -> dict:
         if en:
             return f"The background is {back} ({r['background']}), with {'one shape' if n == 1 else f'{n} shapes'}: {listed(parts, lang)}."
         return f"El fondo es {back} ({r['background']}), con {'una figura' if n == 1 else f'{n} figuras'}: {listed(parts, lang)}."
-    return {"question": question, "commands": [{"op": "decompose"}], "answer": {"pack": "picture"}, "say": say, "picture": {"shapes": shapes, "ground": TINTS[ground][0]}, "shapes": wanted}
+    return {"question": question, "commands": [], "answer": {"pack": "picture"}, "say": say, "picture": {"shapes": shapes, "ground": TINTS[ground][0]}, "shapes": wanted}
 
 
 FAMILIES = {"tunes": (tune, 200), "drums": (drums, 50), "waves": (waves, 100), "pieces": (solids, 300), "two pieces": (pieces, 60), "drawings": (drawings, 240), "pictures": (pictures, 120)}
@@ -428,4 +443,4 @@ if __name__ == "__main__":
     for name_, (f_, _) in FAMILIES.items():
         for lang_ in ("en", "es"):
             i_ = f_(r_, lang_)
-            print(name_, "|", i_["question"], "\n    ", i_["commands"][0], "->", {k: v for k, v in i_["answer"].items() if k != "pack"})
+            print(name_, "|", i_["question"], "\n    ", i_["commands"][:1], "->", {k: v for k, v in i_["answer"].items() if k != "pack"})

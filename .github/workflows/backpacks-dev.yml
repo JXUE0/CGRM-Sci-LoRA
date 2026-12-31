@@ -39,6 +39,7 @@ jobs:
           cargo test --release 2>&1 | tail -30
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - run: pip install -q numpy
       - name: Work
         run: |
           cd lora

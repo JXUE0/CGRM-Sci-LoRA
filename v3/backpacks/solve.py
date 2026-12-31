@@ -298,14 +298,31 @@ def pitch(name: str) -> float | str:
     return drums.get(name.lower(), name.lower())
 
 
+SPANISH = {"do": "C", "re": "D", "mi": "E", "fa": "F", "sol": "G", "la": "A", "si": "B"}
+
+
+def tracks(command: dict) -> list[dict]:
+    """The tracks of a command in one form, however short it was written. Lab reads all of them."""
+    out = []
+    for track in command.get("tracks") or [command]:
+        synth = track.get("synth")
+        synth = synth if isinstance(synth, dict) else {"engine": synth} if synth else {}
+        code = track.get("math_code") or synth.get("math_code")
+        engine = "math" if code and not track.get("pattern") else synth.get("engine") or track.get("engine") or ("math" if code else "subtractive")
+        out.append({**{k: track[k] for k in ("start_beat", "repeat", "pattern") if track.get(k)}, "engine": engine})
+    return out
+
+
 def notes(command: dict) -> list[tuple]:
     """Each note as (start in seconds, length in seconds, frequency or drum), in order."""
-    beat = 60 / command.get("bpm", 100)
+    beat = 60 / float(command.get("bpm", 100))
     out = []
-    for track in command["tracks"]:
+    for track in tracks(command):
         at = track.get("start_beat", 0)
+        # C4,E4:2 is a chord, as [C4,E4]:2.
+        score = " ".join(re.sub(r"^([^\[\]:]+,[^\[\]:]+)(:.*)$", r"[\1]\2", t) for t in re.sub(r",\s+", ",", track.get("pattern") or "").split())
         for _ in range(track.get("repeat", 1)):
-            for token in re.findall(r"\[[^\]]*\][^\s\[]*|[^\s,\[\]]+", track.get("pattern") or ""):
+            for token in re.findall(r"\[[^\]]*\][^\s\[]*|[^\s,\[\]]+", score):
                 head, _, _ = token.partition("@")
                 body = re.fullmatch(r"(\[.*\]|[^:]+)(?::([\d.]+))?", head)
                 if not body:
@@ -314,7 +331,7 @@ def notes(command: dict) -> list[tuple]:
                 inside = [float(x.split(":")[1]) for x in inner if ":" in x]
                 beats = float(body[2]) if body[2] else max(inside, default=1.0)
                 if body[1] not in ("~", "r"):
-                    out += [(round(at * beat, 4), round(beats * beat, 4), pitch(v.split(":")[0])) for v in inner]
+                    out += [(round(at * beat, 4), round(beats * beat, 4), pitch(re.sub(r"^(do|re|mi|fa|sol|la|si)(?=[#b♯♭]?\d)", lambda m: SPANISH[m[0].lower()], v.split(":")[0], flags=re.I))) for v in inner]
                 at += beats
     return sorted(out, key=lambda n: (n[0], str(type(n[2])), n[2], n[1]))
 

@@ -1,10 +1,9 @@
-"""The conversation of CGRM-Lab with a model, and the runner that has Lab's instructions and the engines."""
+"""The turns of CGRM-Lab, held by the runner, which has Lab's own code and the engines. See runner/src/main.rs."""
 from __future__ import annotations
 
 import hashlib
 import json
 import os
-import re
 import struct
 import subprocess
 import tempfile
@@ -15,68 +14,15 @@ from typing import Any, Iterable
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-ROUNDS = 3
-
-# What Lab writes after the commands, from src/orchestrator.rs. test_lab.py looks for each piece there.
-DONE = ("Results of the CGRM engine:\n<res>{}</res>\nNow write your clear, well-structured scientific answer in the SAME language as the user's question "
-        "(theory, equations, steps or schematics if requested) using ONLY the numbers, units and verdicts above. Do NOT emit <cgrm> or <res> tags.")
-CORRECT = "<res>{}</res>\nOne or more commands returned ok=false. Emit a corrected <cgrm>[...]</cgrm> JSON array and STOP."
-GIVE_UP = "<res>{}</res>\nThe last round returned an error (ok=false). Report the error honestly and do NOT invent the missing results."
-NOTHING = "No tool commands were needed. Please write your concise final answer directly."
+LATER = "(later)"  # the answer of a script that has none, as in runner/src/llm_client.rs
 
 
 def compact(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
-def after(results: list[dict], round_: int = 1) -> str:
-    """What the model reads after its commands."""
-    text = DONE if all(r["ok"] for r in results) else CORRECT if round_ < ROUNDS else GIVE_UP
-    return text.replace("{}", compact(results))
-
-
 def tagged(commands: list[dict]) -> str:
     return f"<cgrm>{compact(commands)}</cgrm>"
-
-
-class Unreadable(ValueError):
-    pass
-
-
-def first_block(text: str) -> str:
-    """Lab stops the model at the end of its first block of commands."""
-    before, end, _ = text.partition("</cgrm>")
-    return before + end
-
-
-def read_commands(text: str) -> list | None:
-    """The commands of a reply, as Lab reads them. None when it has none."""
-    blocks = [b.strip() for b in re.findall(r"<cgrm>(.*?)(?:</cgrm>|$)", text, re.S)]
-    if "<cgrm>" not in text:
-        # Lab also takes a list of commands without its tags.
-        found = re.search(r"\[.*\]", text, re.S)
-        try:
-            listed = json.loads(found[0]) if found else None
-        except json.JSONDecodeError:
-            return None
-        return listed if listed and all(isinstance(c, dict) and "op" in c for c in listed) else None
-    if not any(blocks):
-        raise Unreadable("an empty block")
-    out = []
-    for block in filter(None, blocks):
-        block = re.sub(r"^```(?:json)?|```$", "", block).strip()
-        for piece in (block, block[block.find("["):block.rfind("]") + 1]):
-            try:
-                read = json.loads(piece)
-                break
-            except json.JSONDecodeError:
-                pass
-        else:
-            raise Unreadable("invalid JSON")
-        if not isinstance(read, (list, dict)):
-            raise Unreadable("neither a list nor a command")
-        out += read if isinstance(read, list) else [read]
-    return out
 
 
 def program() -> str:
@@ -93,11 +39,7 @@ def ask(requests: Iterable[dict]) -> list[dict]:
     done = subprocess.run([program()], input=text, capture_output=True, text=True, encoding="utf-8")
     if done.returncode:
         raise SystemExit(done.stderr)
-    answers = [json.loads(line) for line in done.stdout.splitlines()]
-    for a in answers:
-        if "failed" in a:
-            raise ValueError(a["failed"])
-    return answers
+    return [json.loads(line) for line in done.stdout.splitlines()]
 
 
 # --- pictures ------------------------------------------------------------------------------------------------------------
@@ -127,31 +69,51 @@ def picture(spec: dict, width: int = 320, height: int = 180) -> str:
     return str(path)
 
 
-def request(item: dict, packs: Any = None, rounds: list[list] | None = None) -> dict:
-    """The request for a question of the test or of the data."""
-    out = {"prompt": item["question"], "packs": packs, "look": True, "rounds": rounds or []}
+def request(item: dict, packs: Any = None, script: list | None = None, last: Any = None) -> dict:
+    """The request for a question of the test or of the data. `script` has the replies of the model, or its commands."""
+    out = {"prompt": item["question"], "packs": packs, "script": [tagged(s) if isinstance(s, list) and all(isinstance(c, dict) for c in s) else s for s in script or []], "last": last}
     if item.get("picture"):
         out["picture"] = picture(item["picture"])
     return out
 
 
+def turns(requests: list[dict]) -> list[dict]:
+    """`ask`, for requests that can't fail."""
+    answers = ask(requests)
+    for r, a in zip(requests, answers):
+        if "failed" in a:
+            raise ValueError(f"{r['prompt']}: {a['failed']}")
+    return answers
+
+
 def packs_for(items: list[dict]) -> list[tuple[Any, list[str]]]:
     """The backpacks of each question: those that Lab chooses and the one that it needs. Also what Lab chose."""
     out = []
-    for item, a in zip(items, ask(request(i) for i in items)):
-        need = item["answer"].get("pack")
-        out.append(("all" if item.get("packs") == "all" else sorted({*a["chosen"], *([need] if need else [])}), a["chosen"]))
+    for item, a in zip(items, turns([request({"question": i["question"]}) for i in items])):
+        # A picture is read before the model is asked, so no backpack has to be offered for it.
+        need = {item["answer"].get("pack"), *item["answer"].get("also", [])} - {None, "picture"}
+        out.append(("all" if item.get("packs") == "all" else sorted({*a["chosen"], *need}), a["chosen"]))
     return out
 
 
-def run(items: list[dict], packs: list, rounds: list[list]) -> list[dict]:
-    """The engines' answers to what was written in each round. A program is also tried with a fault, see `broken_program`."""
-    answers = ask(request(i, p, r) for i, p, r in zip(items, packs, rounds))
+def ran(answer: dict) -> list[tuple[dict, dict]]:
+    """Each command that the engines were given, with its result. The reading of a picture isn't the model's."""
+    return [(c, r) for turn in answer["rounds"] if turn["round"] for c, r in zip(turn["commands"], turn["results"]) if turn["commands"]]
+
+
+def try_programs(items: list[dict], answers: list[dict]) -> None:
+    """Tries the conditions of each program with a faulty one, see `broken_program` in the test."""
     trials = []
-    for k, (item, all_) in enumerate(zip(items, rounds)):
-        written = [c for c in (all_[-1] if all_ else []) if isinstance(c, dict) and c.get("op") == "hoare"]
+    for item, answer in zip(items, answers):
+        written = [c for c, _ in ran(answer) if c.get("op") == "hoare"]
         if written and "broken_program" in item["answer"]:
-            trials.append((k, {**written[-1], "program": item["answer"]["broken_program"]}))
-    for (k, _), a in zip(trials, ask(request(items[k], packs[k], [[c]]) for k, c in trials)):
-        answers[k]["broken"] = a["results"][0][0].get("verdict")
+            trials.append((answer, request({"question": "x"}, ["logic"], [[{**written[-1], "program": item["answer"]["broken_program"]}]])))
+    for (answer, _), tried in zip(trials, turns([t[1] for t in trials])):
+        answer["broken"] = ran(tried)[0][1].get("verdict")
+
+
+def run(items: list[dict], packs: list, scripts: list[list]) -> list[dict]:
+    """The turn of each question when the model writes a script."""
+    answers = turns([request(i, p, s) for i, p, s in zip(items, packs, scripts)])
+    try_programs(items, answers)
     return answers

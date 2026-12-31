@@ -229,12 +229,12 @@ def sound(lang, question, command, **want):
     q(D, lang, question, {"op": "audio", **command}, {"pack": "audio", **want})
 
 
-def tune(engine, pattern, bpm, **synth):
-    return {"bpm": bpm, "tracks": [{"synth": {"engine": engine, **synth}, "pattern": pattern}]}
+def tune(engine, pattern, bpm):
+    return {"bpm": bpm, "engine": engine, "pattern": pattern}
 
 
 def formula(code, seconds):
-    return {"duration_s": seconds, "tracks": [{"synth": {"engine": "math"}, "math_code": code}]}
+    return {"duration_s": seconds, "math_code": code}
 
 
 sound("en", "Play D4, F#4 and A4 one after another on a guitar, one beat each, at 90 bpm.", tune("karplus", "D4:1 F#4:1 A4:1", 90), score="D4:1 F#4:1 A4:1", engine=["karplus"])
@@ -245,13 +245,13 @@ sound("en", "A drum pattern at 100 bpm: kick, hihat, snare, hihat, half a beat e
 sound("en", "Let me hear 300 Hz and 306 Hz sounding together for 4 seconds, so I can hear the beats.",
       formula("s = 0.4*(sin(tau*300*t) + sin(tau*306*t)); l = s; r = s", 4), duration=4, heard=[300, 306])
 sound("en", "Bass and melody together at 120 bpm: a string bass holds E2 for four beats while a harp plays E4, G4, B4, G4, one beat each.",
-      {"bpm": 120, "tracks": [{"synth": {"engine": "subtractive"}, "pattern": "E2:4"}, {"synth": {"engine": "karplus"}, "pattern": "E4:1 G4:1 B4:1 G4:1"}]},
+      {"bpm": 120, "tracks": [{"name": "bass", "engine": "subtractive", "pattern": "E2:4"}, {"name": "harp", "engine": "karplus", "pattern": "E4:1 G4:1 B4:1 G4:1"}]},
       score=["E2:4", "E4:1 G4:1 B4:1 G4:1"], engine=["subtractive", "karplus"])
 sound("en", "Two notes on bells with a one-beat rest between them: C5 for two beats, then G5 for two beats. 80 bpm.", tune("fm", "C5:2 ~:1 G5:2", 80), score="C5:2 ~:1 G5:2", engine=["fm"])
 sound("es", "Toca con arpa las notas La3, Do4 y Mi4 (A3, C4, E4), medio tiempo cada una, a 110 bpm.", tune("karplus", "A3:0.5 C4:0.5 E4:0.5", 110), score="A3:0.5 C4:0.5 E4:0.5", engine=["karplus"])
 sound("es", "Genera un tono puro de 250 Hz durante 2 segundos y medio.", formula("s = 0.5*sin(tau*250*t); l = s; r = s", 2.5), duration=2.5, heard=[250])
-sound("es", "Quiero oír un acorde de re menor (D4, F4, A4) de tres tiempos con un sintetizador de onda cuadrada, a 75 bpm.",
-      tune("subtractive", "[D4,F4,A4]:3", 75, waveform="square"), score="[D4,F4,A4]:3", engine=["subtractive"], waveform="square")
+sound("es", "Quiero oír un acorde de re menor (D4, F4, A4) de tres tiempos con sonido de violines, a 75 bpm.",
+      tune("subtractive", "[D4,F4,A4]:3", 75), score="[D4,F4,A4]:3", engine=["subtractive"])
 sound("es", "Un tono de 600 Hz que se apaga poco a poco (caída exponencial de razón 2 por segundo), 3 segundos en total.",
       formula("s = 0.6*sin(tau*600*t)*exp(-2*t); l = s; r = s", 3), duration=3, heard=[600])
 sound("es", "Ritmo de batería a 140 bpm: bombo, silencio, caja, silencio, un tiempo cada cosa, y repite el patrón dos veces.", tune("percussion", "kick:1 ~:1 snare:1 ~:1 kick:1 ~:1 snare:1 ~:1", 140),
@@ -267,7 +267,7 @@ def solid(lang, question, command, mm3, material=None, **want):
     if material:
         command = {"material": material, **command}
         answer["mass_g"] = mm3 / 1000 * DENSITY[material]
-    q(M, lang, question, {"op": "model3d", **command}, answer)
+    q(M, lang, question, {"op": "solid", **command}, answer)
 
 
 def shape(op, **measures):
@@ -328,17 +328,43 @@ drawing("es", "Dibuja una bandera con la mitad izquierda verde y la mitad derech
 drawing("es", "Dibuja un anillo rojo de radio 0.5 y grosor 0.1 sobre un fondo transparente.", "c=ring(x,y,0,0,0.5,0.1); r=c; g=0; b=0; alpha=c", [[0.0, -0.5, "red"], [0, 0, "clear"], [1.5, 0.8, "clear"]])
 drawing("es", "Dibuja la mitad de arriba blanca y la mitad de abajo negra.", "c=smoothstep(0.005,-0.005,y); r=c; g=c; b=c", [[0, -0.7, "white"], [1.4, -0.7, "white"], [0, 0.7, "dark"]], either_way_up=True)
 
+# --- plots -------------------------------------------------------------------------------------------------------------------------------------------------
+
+P = "plots"
+
+
+def plot(lang, question, commands, **want):
+    q(P, lang, question, commands, {"pack": "canvas", "also": ["sci"], **want})
+
+
+def points(xs, ys, x_unit, y_unit, *rest):
+    return [{"op": "assert", "s": s, "r": "v", "o": o, "unit": u} for s, o, u in (("x", xs, x_unit), ("y", ys, y_unit))] + list(rest)
+
+
+plot("en", "Show me the graph of y = x*cos(x) from x = 0 to x = 10.", {"op": "figure", "code": 'title("x cos x"); curve(x*cos(x), x, 0, 10)'}, curve=["x*cos(x)", 0, 10])
+plot("en", "Chart these readings with a best fit line: time 0, 2, 4, 6 s and level 1.2, 3.1, 5.2, 6.9 cm.",
+     points([0, 2, 4, 6], [1.2, 3.1, 5.2, 6.9], "s", "cm", {"op": "eval", "code": "f = fit_line(x, y)"}, {"op": "figure", "code": 'title("Level"); plot(x, y, f)'}), data=[[0, 2, 4, 6], [1.2, 3.1, 5.2, 6.9]], fit=True)
+plot("es", "Haz la gráfica de la función y = 4*exp(-x/3) entre 0 y 12.", {"op": "figure", "code": 'title("Exponencial"); curve(4*exp(-x/3), x, 0, 12)'}, curve=["4*exp(-x/3)", 0, 12])
+plot("es", "Pon en un gráfico de puntos estas medidas: masa 10, 20, 30 y 50 g; alargamiento 2.1, 3.9, 6.2 y 9.8 mm.",
+     points([10, 20, 30, 50], [2.1, 3.9, 6.2, 9.8], "g", "mm", {"op": "figure", "code": 'title("Alargamiento"); plot(x, y)'}), data=[[10, 20, 30, 50], [2.1, 3.9, 6.2, 9.8]])
+
 # --- a picture that the model can't see ------------------------------------------------------------------------------------------------------------------
 
 V = "pictures"
-PICTURES = [
-    ("en", "Which shapes are in this picture, and what color is each?", [["circle", 0.0, 0.0, 0.45, "#e03030"]], "#101418"),
-    ("en", "Describe the logo I attached so I can draw it again.", [["box", -0.5, 0.0, 0.3, "#2070e0"], ["circle", 0.6, 0.0, 0.3, "#f0c020"]], "#ffffff"),
-    ("es", "¿Qué se ve en la imagen adjunta?", [["ring", 0.0, 0.0, 0.6, "#30b060"]], "#f4f4f4"),
-    ("es", "¿De qué color es el fondo de la imagen y qué figura hay encima?", [["box", 0.0, 0.0, 0.5, "#f08020"]], "#202060"),
-]
-for lang, question, shapes, ground in PICTURES:
-    q(V, lang, question, {"op": "decompose"}, {"pack": "picture"}, picture={"shapes": shapes, "ground": ground})
+
+
+def look(lang, question, shapes, ground, says, never=()):
+    """Lab reads the picture before it asks the model, so only the reply counts."""
+    q(V, lang, question, None, {"pack": "picture", "says": says, "never": list(never)}, picture={"shapes": shapes, "ground": ground})
+
+
+look("en", "Which shapes are in this picture, and what color is each?", [["circle", 0.0, 0.0, 0.45, "#e03030"]], "#101418", [r"circle|circular|disc|disk", r"\bred"], [r"square|triangle"])
+look("en", "Describe the logo I attached so I can draw it again.", [["box", -0.5, 0.0, 0.3, "#2070e0"], ["circle", 0.6, 0.0, 0.3, "#f0c020"]], "#ffffff",
+     [r"rectang|square", r"circle|circular|disc|disk", r"blue|#2070e0", r"yellow|gold|amber|#f0c020", r"left|(?<![\d.])[-−]0?\.5", r"right|(?<![-−\d.])0?\.6"])
+look("en", "What does the picture show?", [["circle", 0.4, 0.0, 0.35, "#2050e0"]], "#ffffff", [r"circle|circular|disc|disk", r"blue|#2050e0"])
+look("es", "¿Qué se ve en la imagen adjunta?", [["ring", 0.0, 0.0, 0.6, "#30b060"]], "#f4f4f4", [r"anillo|aro\b|corona|circunferencia|rosquilla", r"verde|#30b060"])
+look("es", "¿De qué color es el fondo de la imagen y qué figura hay encima?", [["box", 0.0, 0.0, 0.5, "#f08020"]], "#202060", [r"azul|#202060|morad|[ií]ndigo|p[uú]rpura", r"cuadrad|rect[aá]ngul", r"naranja|#f08020|anaranjad"])
+look("es", "¿Qué hay en la imagen?", [["box", 0.0, 0.0, 0.4, "#30c050"]], "#101010", [r"cuadrad|rect[aá]ngul", r"verde|#30c050"])
 
 # --- every card in view: which backpack, or none ----------------------------------------------------------------------------------------------------------
 
@@ -355,11 +381,11 @@ def calc(value, unit):
 
 choose("en", "A car speeds up from 0 to 27 m/s in 6 s. What's its average acceleration?",
        [{"op": "assert", "s": "v", "r": "v", "o": 27, "unit": "m/s"}, {"op": "assert", "s": "t", "r": "v", "o": 6, "unit": "s"}, {"op": "eval", "code": "v/t"}], calc(4.5, "m/s^2"))
-choose("en", "What's the weight of a 12 mm radius ball made of titanium?", {"op": "model3d", "material": "titanium_ti64", "root": {"op": "sphere", "radius": 12}},
+choose("en", "What's the weight of a 12 mm radius ball made of titanium?", {"op": "solid", "material": "titanium_ti64", "root": {"op": "sphere", "radius": 12}},
        {"pack": "solid", "volume_cm3": sphere(12) / 1000, "mass_g": sphere(12) / 1000 * 4.43})
 choose("en", "Everyone who trains gets tired, and Leo isn't tired. So Leo didn't train, right?", {"op": "entails", "premises": ["train -> tired", "!tired"], "conclusion": "!train"},
        {"pack": "logic", "verdict": "follows", "command": {"op": "entails", "premises": ["train -> tired", "!tired"], "conclusion": "!train"}})
-choose("en", "I'd like to listen to E4, D4, C4 on a harp, one beat each, 100 bpm.", {"op": "audio", "bpm": 100, "tracks": [{"synth": {"engine": "karplus"}, "pattern": "E4:1 D4:1 C4:1"}]},
+choose("en", "I'd like to listen to E4, D4, C4 on a harp, one beat each, 100 bpm.", {"op": "audio", "bpm": 100, "engine": "karplus", "pattern": "E4:1 D4:1 C4:1"},
        {"pack": "audio", "engine": ["karplus"], "notes": notes({"bpm": 100, "tracks": [{"pattern": "E4:1 D4:1 C4:1"}]})})
 choose("es", "¿Qué corriente pasa por una resistencia de 470 ohm conectada a 12 V?",
        [{"op": "assert", "s": "V", "r": "v", "o": 12, "unit": "V"}, {"op": "assert", "s": "R", "r": "v", "o": 470, "unit": "ohm"}, {"op": "eval", "code": "V/R"}], calc(12 / 470, "A"))
@@ -392,20 +418,20 @@ def fix(lang, question, wrong, command, answer):
     q(X, lang, question, command, answer, before=[wrong] if isinstance(wrong, dict) else wrong)
 
 
-fix("en", "A bronze-colored brass rod, 6 mm in radius and 80 mm long: how heavy is it?", {"op": "model3d", "material": "bronze", "root": {"op": "cylinder", "radius": 6, "height": 80}},
-    {"op": "model3d", "material": "brass", "root": {"op": "cylinder", "radius": 6, "height": 80}}, {"pack": "solid", "volume_cm3": cylinder(6, 80) / 1000, "mass_g": cylinder(6, 80) / 1000 * 8.5})
-fix("en", "Play A3 for two beats on a guitar at 70 bpm.", {"op": "audio", "bpm": 70, "tracks": [{"synth": {"engine": "guitar"}, "pattern": "A3:2"}]},
-    {"op": "audio", "bpm": 70, "tracks": [{"synth": {"engine": "karplus"}, "pattern": "A3:2"}]}, {"pack": "audio", "engine": ["karplus"], "notes": notes({"bpm": 70, "tracks": [{"pattern": "A3:2"}]})})
+fix("en", "A bronze-colored brass rod, 6 mm in radius and 80 mm long: how heavy is it?", {"op": "solid", "material": "bronze", "root": {"op": "cylinder", "radius": 6, "height": 80}},
+    {"op": "solid", "material": "brass", "root": {"op": "cylinder", "radius": 6, "height": 80}}, {"pack": "solid", "volume_cm3": cylinder(6, 80) / 1000, "mass_g": cylinder(6, 80) / 1000 * 8.5})
+fix("en", "Play A3 for two beats on a guitar at 70 bpm.", {"op": "audio", "bpm": 70, "engine": "guitar", "pattern": "A3:2"},
+    {"op": "audio", "bpm": 70, "engine": "karplus", "pattern": "A3:2"}, {"pack": "audio", "engine": ["karplus"], "notes": notes({"bpm": 70, "tracks": [{"pattern": "A3:2"}]})})
 fix("en", "If it's a weekend the museum is free. It's a weekend. Does it follow that the museum is free?", {"op": "entails", "premises": ["weekend -> free", "weekend"]},
     {"op": "entails", "premises": ["weekend -> free", "weekend"], "conclusion": "free"},
     {"pack": "logic", "verdict": "follows", "command": {"op": "entails", "premises": ["weekend -> free", "weekend"], "conclusion": "free"}})
-fix("en", "Make a 350 Hz sine tone, 2 seconds long.", {"op": "audio", "duration_s": 2, "tracks": [{"synth": {"engine": "math", "math_code": "s = 0.5*sin(tau*350*t); l = s; r = s"}}]},
+fix("en", "Make a 350 Hz sine tone, 2 seconds long.", {"op": "audio", "duration_s": 2, "math_code": "s = 0.5*sin(tau*f*t); l = s; r = s"},
     {"op": "audio", **formula("s = 0.5*sin(tau*350*t); l = s; r = s", 2)}, {"pack": "audio", "duration": 2, "heard": [350]})
 fix("es", "Acertijo: J y K son números del 1 al 5. J es el doble de K y J más K es 6. ¿Cuánto valen?", {"op": "csp", "variables": {"J": [1, 2, 3, 4, 5], "K": [1, 2, 3, 4, 5]}, "constraint": ["J == 2*K", "J + K == 6"]},
     {"op": "csp", "variables": {"J": [1, 2, 3, 4, 5], "K": [1, 2, 3, 4, 5]}, "constraints": ["J == 2*K", "J + K == 6"]},
     {"pack": "logic", "verdict": "one_solution", "command": {"op": "csp", "variables": {"J": [1, 2, 3, 4, 5], "K": [1, 2, 3, 4, 5]}, "constraints": ["J == 2*K", "J + K == 6"]}})
-fix("es", "Una esfera de vidrio de 36 mm de diámetro, ¿cuánto pesa la pieza?", {"op": "model3d", "material": "glass", "root": {"op": "sphere", "diameter": 36}},
-    {"op": "model3d", "material": "glass", "root": {"op": "sphere", "radius": 18}}, {"pack": "solid", "volume_cm3": sphere(18) / 1000, "mass_g": sphere(18) / 1000 * 2.23})
+fix("es", "Una esfera de vidrio de 36 mm de diámetro, ¿cuánto pesa la pieza?", {"op": "solid", "material": "glass", "root": {"op": "ball", "diameter": 36}},
+    {"op": "solid", "material": "glass", "root": {"op": "sphere", "radius": 18}}, {"pack": "solid", "volume_cm3": sphere(18) / 1000, "mass_g": sphere(18) / 1000 * 2.23})
 fix("es", "Hechos: Noa supervisa a Rut y Rut supervisa a Sol. Quien supervisa a alguien, o a quien lo supervisa, es su jefe. ¿De quién es jefa Noa?",
     {"op": "deduce", "facts": ["supervisa(noa, rut)", "supervisa(rut, sol)"], "rules": ["jefe(X, Y) :- supervisa(X, Y) ; supervisa(X, Z), jefe(Z, Y)"], "query": "jefe(noa, ?)"},
     {"op": "deduce", "facts": ["supervisa(noa, rut)", "supervisa(rut, sol)"], "rules": ["jefe(X, Y) :- supervisa(X, Y)", "jefe(X, Z) :- supervisa(X, Y), jefe(Y, Z)"], "query": "jefe(noa, ?)"},
@@ -433,15 +459,18 @@ explain("en", "Facts: Ari follows Bea. Whoever follows someone knows them. Does 
 explain("en", "Is there an assignment of A and B from 1 to 3 with A > B and B > A?", {"op": "csp", "variables": {"A": [1, 2, 3], "B": [1, 2, 3]}, "constraints": ["A > B", "B > A"]}, "logic",
         [r"\bno\b|none|impossible|(is|does)(n't| not)|can(no|')t"], [r"^yes"])
 explain("en", "A steel cube of 30 mm and a copper ball of 10 mm radius share the same center, as two separate pieces. Is there a problem with that?",
-        {"op": "model3d", "parts": [{"name": "block", "material": "steel_304", "root": {"op": "box", "size": [30, 30, 30]}}, {"name": "ball", "material": "copper", "root": {"op": "sphere", "radius": 10}}]}, "solid",
+        {"op": "solid", "parts": [{"name": "block", "material": "steel_304", "root": {"op": "box", "size": [30, 30, 30]}}, {"name": "ball", "material": "copper", "root": {"op": "sphere", "radius": 10}}]}, "solid",
         [r"collision|collid|overlap|inside|same space|interfer|intersect|penetrat"], [])
-explain("en", "What does the picture show?", {"op": "decompose"}, "picture", [r"circle|circular|disc|disk", r"blue|#2151e0"], [], picture={"shapes": [["circle", 0.4, 0.0, 0.35, "#2050e0"]], "ground": "#ffffff"})
+explain("en", "How long do the notes of G4 and B4, two beats each at 120 bpm on a piano, take to play, not counting the echo?", {"op": "audio", "bpm": 120, "engine": "fm", "pattern": "G4:2 B4:2"}, "audio",
+        [r"\b2([.,]0+)?\s*(s\b|sec)|two seconds"], [])
 explain("es", "Para todo x e y de 0 a 2000, ¿`return x + y;` devuelve al menos y?", {"op": "hoare", "inputs": BIG, "requires": [], "program": "return x + y;", "ensures": ["result >= old_y"]}, "logic",
         [UNSURE + "|demasiad|no (todos|todas|se prob)|solo (una parte|algunos)"], [r"^s[ií]\b"])
 explain("es", "Hechos: Iván es alumno. Los profesores tienen llave. ¿Tiene llave Iván?", {"op": "deduce", "facts": ["alumno(ivan)"], "rules": ["tiene_llave(X) :- profesor(X)"], "query": "tiene_llave(ivan)"}, "logic",
         [r"no (se )?(puede|pued|deduc|sigue|da|dan|dice|dicen|indica|hay|permit|basta|es posible|lo)|nada"], [])
 explain("es", "Pon A, B y C en los huecos 1 y 2, todos distintos. ¿Se puede?", {"op": "csp", "variables": {"A": [1, 2], "B": [1, 2], "C": [1, 2]}, "all_different": [["A", "B", "C"]], "constraints": []}, "logic",
         [r"\bno\b|imposible|ningun"], [r"^s[ií]\b"])
-explain("es", "¿Qué frecuencia suena más fuerte y cuánto dura el sonido?", {"op": "audio", "duration_s": 2, "tracks": [{"synth": {"engine": "math"}, "math_code": "s = 0.5*sin(tau*440*t); l = s; r = s"}]}, "audio",
+explain("es", "¿Qué frecuencia suena más fuerte y cuánto dura el sonido?", {"op": "audio", "duration_s": 2, "math_code": "s = 0.5*sin(tau*440*t); l = s; r = s"}, "audio",
         [r"4(40|39[.,]9)", r"\b2([.,]0+)?\s*(s\b|seg)|dos segundos"], [])
-explain("es", "¿Qué hay en la imagen?", {"op": "decompose"}, "picture", [r"cuadrad|rect[aá]ngul", r"verde|#30c050"], [], picture={"shapes": [["box", 0.0, 0.0, 0.4, "#30c050"]], "ground": "#101010"})
+explain("es", "Una placa de latón de 40 x 5 x 40 mm y un cilindro de latón de 5 mm de radio y 20 mm de alto, apoyado encima. ¿Hay algún choque entre las piezas?",
+        {"op": "solid", "parts": [{"name": "placa", "material": "brass", "root": {"op": "box", "size": [40, 5, 40]}}, {"name": "cilindro", "material": "brass", "root": {"op": "cylinder", "diameter": 10, "height": 20, "translate": [0, 12.5, 0]}}]}, "solid",
+        [r"\bno\b|sin (choque|colisi)|ning[uú]n"], [r"^s[ií]\b"])

@@ -9,8 +9,9 @@ import itertools
 import math
 import re
 
+from lab import ran
 from solve import (all_of, atoms, claim, derived, edges, has_cycle, notes, parse, plain, same_up_to_names, solutions, solve_csp, solve_graph,
-                   solve_theory, solve_truth, statements, variables)
+                   solve_theory, solve_truth, statements, tracks, variables)
 
 VERDICTS = {
     "right": "right",
@@ -138,28 +139,25 @@ def grade_audio(command: dict, result: dict, want: dict) -> str:
             for a, b in zip(got, want["notes"]))
         if not same:
             return "other_question"
-    if "engine" in want and {t.get("synth", {}).get("engine") for t in command["tracks"]} != set(want["engine"]):
-        return "other_question"
-    if "waveform" in want and {t.get("synth", {}).get("waveform") for t in command["tracks"]} != {want["waveform"]}:
+    if "engine" in want and {t["engine"] for t in tracks(command)} != set(want["engine"]):
         return "other_question"
     if "duration" in want and not near(result["duration"]["value"], want["duration"], 0.01):
         return "answer"
-    heard = result["strongest_frequencies_hz"]
+    heard = [result.get("strongest_frequency", {}).get("value"), *result.get("other_frequencies", {}).get("value", [])]
     return "right" if all(any(near(h, f, 0.01) for h in heard) for f in want.get("heard", [])) else "answer"
 
 
 def grade_solid(command: dict, result: dict, want: dict) -> str:
-    if not near(result["volume"]["value"], want["volume_cm3"], 0.025):
+    # The engine measures the exact shape and gives four figures.
+    if not near(result["volume"]["value"], want["volume_cm3"], 0.005):
         return "other_question"
-    if "mass_g" in want and not near(result["mass"]["value"], want["mass_g"], 0.03):
+    if "mass_g" in want and not near(result["mass"]["value"], want["mass_g"], 0.01):
         return "answer"
-    if "size_mm" in want and not all(near(a, b, 0.05) for a, b in zip(sorted(result["size_mm"]), sorted(want["size_mm"]))):
+    if "size_mm" in want and not all(near(a, b, 0.01) for a, b in zip(sorted(result["size_xyz"]["value"]), sorted(want["size_mm"]))):
         return "other_question"
-    if "pieces" in want and result["separate_pieces"] != want["pieces"]:
+    if "contact" in want and [c["contact"] for c in result.get("contacts", [])] != [want["contact"]]:
         return "other_question"
-    if "contact" in want and [c["status"] for c in result.get("contacts", [])] != [want["contact"]]:
-        return "other_question"
-    if "gap_mm" in want and not near(result["contacts"][0]["gap_mm"], want["gap_mm"], 0.05):
+    if "gap_mm" in want and not near(result["contacts"][0]["gap"]["value"], want["gap_mm"], 0.02):
         return "other_question"
     return "right"
 
@@ -203,30 +201,70 @@ def grade_drawing(drawing: list | None, want: dict) -> str:
     return "right" if fits(1) or want.get("either_way_up") and fits(-1) else "other_question"
 
 
+def grade_plot(commands: list[dict], want: dict) -> str:
+    """A curve has to be the function of the question, and a plot of data needs its data."""
+    given = {c["s"]: c["o"] for c in commands if c.get("op") == "assert" and "s" in c and "o" in c}
+    code = commands[-1]["code"]
+    if "curve" in want:
+        formula, low, high = want["curve"]
+        parts = arguments(code, "curve")
+        if len(parts) < 4:
+            return "other_question"
+        values = {k: v for k, v in given.items() if isinstance(v, (int, float))}
+        body, name, *ends = (p.strip() for p in parts[:4])
+        same = all(near(value(e, values), w, 1e-6) for e, w in zip(ends, (low, high)))
+        spots = [low + (high - low) * k / 7 for k in range(1, 7)]
+        return "right" if same and all(math.isclose(value(body, {**values, name: x}), value(formula, {"x": x}), rel_tol=1e-6, abs_tol=1e-9) for x in spots) else "other_question"
+    lists = [v for v in given.values() if isinstance(v, list)]
+    fits = "fit" not in want or any("fit_line(" in str(c.get("code")) for c in commands)
+    return "right" if all(points in lists for points in want["data"]) and fits and re.search(r"\bplot\(", code) else "other_question"
+
+
+def arguments(code: str, name: str) -> list[str]:
+    """What a program gives to a function: "x, 0, 2*(1+1)" is three things."""
+    found = re.search(rf"\b{name}\(", code)
+    out, depth = [""], 1
+    for c in code[found.end():] if found else "":
+        depth += {"(": 1, ")": -1}.get(c, 0)
+        if not depth:
+            return out
+        if c == "," and depth == 1:
+            out.append("")
+        else:
+            out[-1] += c
+    return []
+
+
+def value(formula: str, names: dict) -> float:
+    """The value of a formula in Python. Only numbers, operators and the functions of `math`."""
+    if not re.fullmatch(r"[\w\s.+*/()-]*", formula) or "__" in formula:
+        raise ValueError(formula)
+    known = {k: getattr(math, k) for k in ("sin", "cos", "tan", "exp", "log", "sqrt", "pi", "tau", "e")}
+    return float(eval(formula, {"__builtins__": {}}, {**known, "abs": abs, **names}))
+
+
 # --- all ---------------------------------------------------------------------------------------------------------------
 
 OWNER = {**dict.fromkeys(("assert", "eval", "query", "state"), "sci"), **dict.fromkeys(("canvas", "figure"), "canvas"),
-         **dict.fromkeys((*TRUTH, "sat", "csp", "deduce", "graph", "theory", "hoare"), "logic"), "audio": "audio", "model3d": "solid", "decompose": "picture"}
+         **dict.fromkeys((*TRUTH, "sat", "csp", "deduce", "graph", "theory", "hoare"), "logic"), "audio": "audio", "solid": "solid"}
 
 
-def grade(item: dict, commands: list | None, answer: dict | None) -> str:
-    """`commands` are the last ones of the model, None if they can't be read. `answer` is what the runner gave for them."""
-    if "or" in item["answer"] and commands and grade({**item, "answer": item["answer"]["or"]}, commands, answer) == "right":
+def grade(item: dict, answer: dict) -> str:
+    """`answer` is what the runner gave for the turn. The last command of the right backpack is the one that counts."""
+    if "or" in item["answer"] and grade({**item, "answer": item["answer"]["or"]}, answer) == "right":
         return "right"
     want = item["answer"]
-    if commands is None:
-        return "unread"
-    commands = [c if isinstance(c, dict) else {} for c in commands if not (isinstance(c, dict) and c.get("op") == "explain")]
+    done = [(c, r) for c, r in ran(answer) if c.get("op") != "explain"]
+    unread = any(turn["round"] and not turn["commands"] for turn in answer["rounds"])
     if "none" in want:
-        return "extra" if commands else "right"
-    if not commands:
-        return "none"
-    mine = [k for k, c in enumerate(commands) if OWNER.get(c.get("op")) == want["pack"]]
+        return "extra" if done or unread else "right"
+    if not done:
+        return "unread" if unread else "none"
+    mine = [(c, r) for c, r in done if OWNER.get(c.get("op")) == want["pack"]]
     if not mine:
         return "other_tool"
-    results = answer["results"][-1]
     if want["pack"] == "sci":
-        last = next((results[k] for k in reversed(mine) if commands[k]["op"] == "eval"), None)
+        last = next((r for c, r in reversed(mine) if c["op"] == "eval"), None)
         if not last:
             return "none"
         if not last["ok"]:
@@ -234,24 +272,24 @@ def grade(item: dict, commands: list | None, answer: dict | None) -> str:
         if "bool" in want:
             return "right" if last.get("value") is want["bool"] else "answer"
         return "right" if near(last.get("value"), want["value"], 1e-3) and (last.get("unit") or "1") == want["unit"] else "answer"
-    command, result = commands[mine[-1]], results[mine[-1]]
+    command, result = mine[-1]
     if not result["ok"]:
         return "refused"
-    if want["pack"] == "picture":
-        return "right"
-    if want["pack"] == "canvas":
+    if want["pack"] == "canvas" and "points" in want:
         return grade_drawing(answer.get("drawing"), want)
     try:
+        if want["pack"] == "canvas":
+            return grade_plot([*(c for c, r in done if r["ok"] and c is not command), command], want)
         if want["pack"] == "logic":
             return grade_logic(command, result, want, answer.get("broken"))
         return (grade_audio if want["pack"] == "audio" else grade_solid)(command, result, want)
-    except (ValueError, KeyError, TypeError, IndexError, AttributeError):
+    except (ValueError, KeyError, TypeError, IndexError, AttributeError, SyntaxError, NameError, ZeroDivisionError):
         # The engine read it, and the question isn't written like this in any reading.
         return "other_question"
 
 
 def grade_words(item: dict, reply: str) -> str:
-    """For a question whose commands and results are given: does the reply say what they say?"""
+    """For a question whose results are given: does the reply say what they say?"""
     low = reply.lower()
     good = all(re.search(p, low) for p in item["answer"]["says"]) and not any(re.search(p, low) for p in item["answer"].get("never", []))
     return "right" if good and "<cgrm>" not in low else "words"
