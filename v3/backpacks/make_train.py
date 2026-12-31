@@ -27,7 +27,8 @@ from lab import HERE, LATER, compact, packs_for, ran, run, tagged
 sys.path.append(str(HERE.parent))
 import chat  # noqa: E402
 from logic_topics import pick  # noqa: E402
-from common import exact, read_jsonl, wording, write_jsonl  # noqa: E402
+from check_overlap import LIMIT, SHARED  # noqa: E402
+from common import exact, likeness, read_jsonl, shingles, wording, write_jsonl  # noqa: E402
 
 SEED = 2028
 VALID = 0.05
@@ -91,8 +92,9 @@ def article(text: str) -> str:
     return re.sub(r"\ba (?=(?:oak|aluminum|ABS|orange)\b)", "an ", text)
 
 
-def draw(rng: random.Random, taken: set[str]) -> list[dict]:
+def draw(rng: random.Random, test: list[str]) -> list[dict]:
     items = []
+    taken, near = {exact(q) for q in test}, [shingles(q) for q in test]
     for name, (make, count) in {**logic_topics.FAMILIES, **other_topics.FAMILIES}.items():
         seen = Counter()
         done = tries = 0
@@ -107,6 +109,9 @@ def draw(rng: random.Random, taken: set[str]) -> list[dict]:
             item["question"] = rng.choice(OPENINGS[lang]) + article(item["question"])
             # A picture makes the question another one.
             key = exact(item["question"]) + json.dumps(item.get("picture", ""))
+            mine = shingles(item["question"])
+            if any(len(mine & other) >= SHARED and likeness(mine, other) > LIMIT for other in near):
+                continue
             if key in taken or seen[item["answer"].get("verdict")] > 0.62 * count and name not in ("undecided", "narrowed"):
                 continue
             taken.add(key)
@@ -197,15 +202,14 @@ def row(item: dict, answer: dict, results: list[dict]) -> dict:
 def main() -> None:
     rng = random.Random(SEED)
     examples: dict[str, str] = {}
-    taken = {exact(r["question"]) for r in read_jsonl(HERE / "test.jsonl")}
-    items = draw(rng, taken) + without_commands(rng) + calculations(rng) + plots(rng)
+    items = draw(rng, [r["question"] for r in read_jsonl(HERE / "test.jsonl")]) + without_commands(rng) + calculations(rng) + plots(rng)
     packs = [p for p, _ in packs_for(items)]
     first = [i.get("tries") or ([i["before"]] if "before" in i else []) for i in items]
     answers = run(items, packs, [[*f, *([i["commands"]] if i["commands"] else [])] for f, i in zip(first, items)])
     rows, bad, dropped, extra = [], [], Counter(), Counter()
     for before, item, answer in zip(first, items, answers):
         turns = [t for t in answer["rounds"] if t["round"]]
-        if "before" in item and all(r["ok"] for r in turns[0]["results"]):
+        if "before" in item and all(r["ok"] or r["code"] == "REPLACED" for r in turns[0]["results"]):
             # The engine takes this mistake, so there is nothing to correct.
             dropped[f"mistakes that Lab or the engine takes: {item['group']}"] += 1
             continue
