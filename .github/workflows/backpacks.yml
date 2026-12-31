@@ -10,7 +10,8 @@ permissions:
 
 env:
   # The instructions that the data were made with. A change in Lab has to be a visible change here.
-  LAB: d0276f2c41e9cdc9bce323e81b762ae67137ce4d
+  LAB: e66c62c
+  CGRM: b195796
 
 jobs:
   data:
@@ -20,8 +21,10 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: lora }
       - run: |
-          git clone -q https://github.com/Xue-Studios/CGRM-Lab
-          git -C CGRM-Lab fetch -q origin $LAB && git -C CGRM-Lab checkout -q FETCH_HEAD
+          git clone -q https://github.com/Xue-Studios/CGRM-Lab && git -C CGRM-Lab checkout -q $LAB
+          git clone -q https://github.com/Xue-Studios/CGRM && git -C CGRM checkout -q $CGRM
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install numpy
@@ -38,4 +41,4 @@ jobs:
           git diff --exit-code --stat -- v3
       - name: A model that is always right passes the test
         working-directory: lora
-        run: python v3/backpacks/test_lab.py
+        run: python v3/backpacks/test_lab.py --cgrm-repo ../CGRM

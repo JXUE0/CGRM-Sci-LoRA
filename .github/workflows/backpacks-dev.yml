@@ -21,7 +21,10 @@ jobs:
         with: { path: lora }
       - run: |
           git clone -q https://github.com/Xue-Studios/CGRM-Lab && cd CGRM-Lab
-          git fetch -q origin d0276f2c41e9cdc9bce323e81b762ae67137ce4d && git checkout -q FETCH_HEAD
+          git fetch -q origin e66c62c5eae113c7a5ae56bd6be138745e6393ca && git checkout -q FETCH_HEAD
+      - run: git clone -q https://github.com/Xue-Studios/CGRM && git -C CGRM checkout -q b195796
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
       - uses: actions/cache@v4
         with:
           path: |

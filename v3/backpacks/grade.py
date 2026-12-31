@@ -65,7 +65,9 @@ def same_graph(command: dict, want: dict) -> bool:
     if want.get("start") is not None:
         ends = [plain(command.get(k)) for k in ("start", "end")] == [plain(want[k]) for k in ("start", "end")]
         return ends and links(command) == links(want)
-    return [e[:2] for e in links(command)] == [e[:2] for e in links(want)]
+    asked, wrote = ({e[:2] for e in links(c)} for c in (want, command))
+    # A cycle is a cycle read in either direction, so "a depends on b" may point either way when that is all the question asks.
+    return wrote == asked or (has_cycle(edges(want)) and {(b, a) for a, b in wrote} == asked)
 
 
 def same_ranges(command: dict, want: dict) -> bool:

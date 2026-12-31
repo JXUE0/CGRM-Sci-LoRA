@@ -32,7 +32,7 @@ You need Rust, Python with NumPy, [CGRM-Lab](https://github.com/Xue-Studios/CGRM
 
 ```bash
 git clone https://github.com/Xue-Studios/CGRM-Lab ../CGRM-Lab
-git -C ../CGRM-Lab fetch -q origin d0276f2c41e9cdc9bce323e81b762ae67137ce4d && git -C ../CGRM-Lab checkout -q FETCH_HEAD
+git -C ../CGRM-Lab fetch -q origin e66c62c5eae113c7a5ae56bd6be138745e6393ca && git -C ../CGRM-Lab checkout -q FETCH_HEAD
 cargo build --release --locked --manifest-path v3/backpacks/runner/Cargo.toml
 python v3/backpacks/evaluate.py --url http://localhost:1337/v1 --model NAME
 ```
@@ -50,7 +50,7 @@ Add `--every 8` for a quick look with 17 questions, and `--again` to grade saved
 - **Answers:** the engines gave all of them, and Python solved each question again without them. It tries every case in logic, turns notes into times and pitches, and uses the formula of each solid. One difference stops the script.
 - **Errors:** in @@FIXED@@ examples the first command has a mistake, the engine explains it, and the model learns only the corrected one.
 - **Honest answers:** "not decided" stays "not decided", and "the facts don't say so" doesn't become "no".
-- **The turn:** Lab holds it, at commit `d0276f2`, so every message is one that Lab sends. It also asks if something is missing when nothing is, and the model learns to say no. In one example of five every backpack is in view.
+- **The turn:** Lab holds it, at commit `e66c62c`, so every message is one that Lab sends. It also asks if something is missing when nothing is, and the model learns to say no. In one example of five every backpack is in view.
 - **Transparency:** only `alpha` makes a drawing transparent, as in Lab and in CGRM-Canvas.
 
 No question of the test is in the data: none has the same text or the same wording, and none shares more than half of its groups of three words with an example. `python v3/check_overlap.py` measures it. The kinds of question do repeat, in other words.

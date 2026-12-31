@@ -33,7 +33,6 @@ from common import exact, likeness, read_jsonl, shingles, wording, write_jsonl  
 SEED = 2028
 VALID = 0.05
 OPENINGS = {"en": ["", "", "", "", "", "", "Quick one: ", "Can you help me? ", "Hi. "], "es": ["", "", "", "", "", "", "Una rápida: ", "¿Me ayudas? ", "Hola. "]}
-CALCULATIONS = 420
 
 
 # --- wrong commands to correct ----------------------------------------------------------------------------------------------
@@ -137,14 +136,21 @@ def without_commands(rng: random.Random) -> list[dict]:
 
 
 def calculations(rng: random.Random) -> list[dict]:
-    """Questions of the version 3 data, now with Lab's instructions and results."""
-    rows = [r for r in read_jsonl(HERE.parent / "train.jsonl") if r["group"] not in ("no calculation", "plot") and len(r["messages"]) == 5 and "ok\":false" not in r["messages"][3]["content"]]
+    """The questions of the version 3 data, now with Lab's instructions and results."""
     out = []
-    for r in rng.sample(rows, CALCULATIONS):
-        _, user, command, result, reply = r["messages"]
-        commands = json.loads(command["content"][6:-7])
-        old = json.loads(re.search(r"<res>(.*)</res>", result["content"], re.S)[1])
-        out.append({"group": "calculation", "lang": r["lang"], "question": user["content"], "commands": commands, "answer": {"pack": "sci"}, "reply": reply["content"], "old": old, **({"packs": "all"} if rng.random() < 0.3 else {})})
+    for r in read_jsonl(HERE.parent / "train.jsonl"):
+        if r["group"] == "plot":
+            continue
+        item = {"lang": r["lang"], "question": r["messages"][1]["content"], "reply": r["messages"][-1]["content"], **({"packs": "all"} if rng.random() < 0.3 else {})}
+        if len(r["messages"]) == 3:
+            out.append({**item, "group": "nothing to check", "commands": [], "answer": {"none": True}})
+            continue
+        commands = json.loads(r["messages"][2]["content"][6:-7])
+        old = json.loads(re.search(r"<res>(.*)</res>", r["messages"][3]["content"], re.S)[1])
+        # A refusal is the answer: there is nothing to correct in 5/0, and the model says why there is no number.
+        codes = [r["code"] for r in old if not r["ok"]]
+        refused = {"refused": codes} if codes else {}
+        out.append({**item, "group": "no answer exists" if refused else "calculation", "commands": commands, "answer": {"pack": "sci"}, "old": old, **refused})
     return out
 
 
@@ -163,6 +169,17 @@ def plots(rng: random.Random) -> list[dict]:
 
 # --- rows ---------------------------------------------------------------------------------------------------------------------------
 
+def alike(old: object, new: object) -> bool:
+    """The same numbers and units. Notes and times can differ."""
+    if isinstance(old, dict):
+        return isinstance(new, dict) and all(alike(v, new.get(k)) for k, v in old.items() if k == "unit" or not isinstance(v, str))
+    if isinstance(old, list):
+        return isinstance(new, list) and len(old) == len(new) and all(map(alike, old, new))
+    if isinstance(old, float) or isinstance(new, float):
+        return isinstance(new, (int, float)) and math.isclose(old, new, rel_tol=1e-9, abs_tol=1e-300)
+    return old == new
+
+
 def wrong_answer(item: dict, answer: dict, results: list[dict]) -> str | None:
     """Why the engines don't agree with Python, if they don't."""
     if item["group"] == "pictures":
@@ -172,12 +189,13 @@ def wrong_answer(item: dict, answer: dict, results: list[dict]) -> str | None:
         return None if same else f"drawn {item['shapes']}, found {found}"
     if not item["commands"]:
         return None
+    if "refused" in item:
+        return None if [r.get("code") for r in results if not r["ok"]] == item["refused"] else "another refusal than in the version 3 data"
     if refused := next((r for r in results if not r["ok"]), None):
         return f"refused: {refused.get('error')}"
     if item["group"] == "calculation":
         # The proxy and Lab have the same engine in two languages, so the last digit can differ.
-        same = all(a.get("unit") == b.get("unit") and math.isclose(a.get("value") or 0, b.get("value") or 0, rel_tol=1e-9) for a, b in zip(results, item["old"]))
-        return None if same else "another value than in the version 3 data"
+        return None if len(results) == len(item["old"]) and all(map(alike, item["old"], results)) else "another value than in the version 3 data"
     if item["group"] == "plot":
         return None if results[-1]["kind"] == "figure" else "no plot"
     got = grade({"answer": item["answer"]}, answer)

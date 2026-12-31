@@ -11,7 +11,7 @@ permissions:
 env:
   # The engine that the data were made with. A new engine can change a result, so it has to be a visible change here.
   CGRM: b195796
-  CANVAS: 1b7cb9f
+  CANVAS: e71fa13
 
 jobs:
   data:
