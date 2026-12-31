@@ -1,34 +1,48 @@
-//! Reads one request in each line and writes one answer in each line, in the same order.
+//! Reads one question in each line, holds the turn of CGRM-Lab for it, and writes one answer in each line, in the same order.
 //!
-//! A request: `{"prompt": "...", "packs": ["logic"], "picture": "file.png", "rounds": [[command, ...], ...]}`.
+//! A question: `{"prompt": "...", "packs": ["logic"], "picture": "file.png", "script": ["<cgrm>...</cgrm>"], "last": "..."}`.
 //! - `packs`: the backpacks of the question. Without it, the ones that Lab chooses. `"all"` is Lab's mode Always.
-//! - `rounds`: the commands that the model wrote each time. Quantities stay from one round to the next.
+//! - `script`: what the model wrote each time that Lab asked for commands, as a text or as `[text, tokens]`. `last`: its answer.
+//! - `url` and `model`: a model to ask once the script ends. Without them, the script says that there is nothing more to write.
+//!   The environment variable CGRM_BENCH_KEY has its key, if it needs one.
 //!
-//! The answer: `chosen` (what Lab would choose), `system` (the instructions) and `results`, with those of each round. With
-//! `"look": true`, also `drawing`: the colors of a canvas in a grid of 65 by 37 points.
+//! The answer: `chosen` (what Lab would choose), `messages` (all that was said, as the model got it), `said` (each reply with its
+//! tokens), `rounds` (commands and results), `log` (what Lab did) and `drawing`, the colors of a canvas in a grid of 65 by 37
+//! points. `steady` is false when Lab took something back that the model had already read.
 
 #![allow(dead_code)]
 
-mod packs;
+mod llm_client;
+/// Lab keeps its files in the folder of the person. Here they are only needed for a moment.
+mod storage {
+    pub fn app_data_dir() -> std::path::PathBuf {
+        std::env::temp_dir().join("backpack-runner")
+    }
+}
 
 macro_rules! lab {
-    ($($name:ident)*) => {$(
+    ($($name:ident = $file:literal)*) => {$(
         mod $name {
-            include!(concat!(env!("OUT_DIR"), "/", stringify!($name), ".rs"));
+            include!(concat!(env!("OUT_DIR"), "/", $file, ".rs"));
         }
     )*};
 }
-lab!(backpack canvas_dsl coprocessor figure logic_pack sci_module);
+lab! {
+    audio_pack = "audio_pack" backpack = "backpack" canvas_dsl = "canvas_dsl" check = "check" commands = "commands" coprocessor = "coprocessor"
+    figure = "figure" lab_client = "llm_client" logic_pack = "logic_pack" media = "media" numbers = "numbers" orchestrator = "orchestrator"
+    picture_pack = "picture_pack" sci_module = "sci_module" solid_pack = "solid_pack"
+}
 
 use std::io::{self, BufRead, Write};
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use serde_json::{json, Value};
 
-use backpack::PackModule;
 use canvas_dsl::CanvasRender;
-use coprocessor::{ModuleRegistry, ModuleToggles, RoutingMode, TurnContext};
+use coprocessor::{ModuleRegistry, ModuleToggles, RoutingMode};
+use llm_client::{EndpointConfig, Said, Talk, TALK};
+use orchestrator::run_turn_with;
 
 const GRID: (usize, usize) = (65, 37);
 
@@ -47,43 +61,59 @@ fn colors(render: &CanvasRender) -> Value {
         .collect()
 }
 
+fn said(reply: &Value) -> Option<Said> {
+    match reply {
+        Value::String(text) => Some(Said { text: text.clone(), tokens: 0 }),
+        Value::Array(pair) => Some(Said { text: pair.first()?.as_str()?.into(), tokens: pair.get(1)?.as_u64()? }),
+        _ => None,
+    }
+}
+
 fn answer(line: &str) -> Result<Value, String> {
     let request: Value = serde_json::from_str(line).map_err(|e| e.to_string())?;
-    let prompt = request["prompt"].as_str().ok_or("A request needs its prompt.")?;
-    let picture = match request["picture"].as_str() {
-        Some(path) => Some(std::fs::read(path).map_err(|e| format!("{path}: {e}"))?),
-        None => None,
+    let prompt = request["prompt"].as_str().ok_or("A question needs its prompt.")?;
+    let given = match request["picture"].as_str() {
+        Some(path) => vec![picture_pack::store(&std::fs::read(path).map_err(|e| format!("{path}: {e}"))?)?],
+        None => Vec::new(),
     };
-    let attached = picture.is_some();
-    let registry = ModuleRegistry::default_scientific()
-        .with(Box::new(PackModule(Arc::new(packs::AudioPack))))
-        .with(Box::new(PackModule(Arc::new(packs::SolidPack))))
-        .with(Box::new(PackModule(Arc::new(packs::PicturePack(Mutex::new(picture))))));
+    let registry = ModuleRegistry::default_scientific();
     let mut toggles = ModuleToggles::default();
     let chosen = registry.active_ids_for_prompt(prompt, &toggles);
-    let active: Vec<&'static str> = match &request["packs"] {
-        Value::Null => chosen.clone(),
-        Value::String(all) if all == "all" => {
+    match &request["packs"] {
+        Value::Null => {}
+        Value::String(all) if all == "all" => toggles.mode = RoutingMode::Always,
+        Value::Array(ids) => {
+            let wanted = |id: &str| ids.iter().any(|v| v == id);
             toggles.mode = RoutingMode::Always;
-            registry.active_ids_for_prompt(prompt, &toggles).into_iter().filter(|id| attached || *id != "picture").collect()
+            (toggles.sci, toggles.canvas) = (wanted("sci"), wanted("canvas"));
+            toggles.packs = registry.ids().into_iter().map(|id| (id.to_string(), wanted(id))).collect();
         }
-        Value::Array(ids) => registry.ids().into_iter().filter(|id| ids.iter().any(|v| v == id)).collect(),
         other => return Err(format!("packs is {other}.")),
+    }
+    let live = request["url"].is_string();
+    let cfg = EndpointConfig {
+        base_url: request["url"].as_str().unwrap_or_default().into(),
+        api_key: std::env::var("CGRM_BENCH_KEY").unwrap_or_default(),
+        model: request["model"].as_str().unwrap_or_default().into(),
+        temperature: 0.0,
     };
-    // Without a backpack Lab adds nothing: the model answers alone.
-    let system = if active.is_empty() { String::new() } else { registry.build_system_prompt(&active, prompt) };
-    let mut ctx = TurnContext::new();
-    let mut results = Vec::new();
-    for round in request["rounds"].as_array().into_iter().flatten() {
-        ctx.start_round();
-        let commands = round.as_array().ok_or("A round is a list of commands.")?;
-        results.push(commands.iter().map(|c| registry.dispatch_command(&mut ctx, &active, c)).collect::<Vec<_>>());
+    let script = request["script"].as_array().into_iter().flatten().map(|r| said(r).ok_or("A reply is a text, or a text and its tokens.")).collect::<Result<_, _>>()?;
+    TALK.set(Talk { script, last: said(&request["last"]), live, steady: true, ..Default::default() });
+    let out = run_turn_with(&cfg, &[], prompt, &given, &toggles, &registry, &Arc::new(AtomicBool::new(false)), |_| {})?;
+    let talk = TALK.take();
+    let mut messages = json!(talk.messages);
+    if let (Some(list), Some(last)) = (messages.as_array_mut(), talk.said.last()) {
+        list.push(json!({"role": "assistant", "content": last.text}));
     }
-    let mut out = json!({"chosen": chosen, "active": active, "system": system, "results": results});
-    if request["look"] == true {
-        out["drawing"] = ctx.latest_canvas.as_ref().map_or(Value::Null, |(_, _, render)| colors(render));
-    }
-    Ok(out)
+    Ok(json!({
+        "chosen": chosen,
+        "messages": messages,
+        "said": talk.said.iter().map(|s| json!([s.text, s.tokens])).collect::<Vec<_>>(),
+        "steady": talk.steady,
+        "rounds": out.trace.iter().map(|s| json!({"round": s.round, "commands": s.commands, "results": s.results})).collect::<Vec<_>>(),
+        "log": out.process_log,
+        "drawing": out.canvas_render.as_ref().map(colors),
+    }))
 }
 
 fn main() {
@@ -117,36 +147,25 @@ mod tests {
     }
 
     #[test]
-    fn the_example_of_each_card_runs() {
-        let examples = [
-            json!({"op":"audio","bpm":120,"tracks":[{"synth":{"engine":"karplus"},"pattern":"C4:1 F#4:0.5 ~:0.5 [C4,E4,G4]:2 440Hz:1"}]}),
-            json!({"op":"audio","duration_s":2,"tracks":[{"synth":{"engine":"math"},"math_code":"s = 0.5*sin(tau*440*t); l = s; r = s"}]}),
-            json!({"op":"model3d","material":"pla","root":{"op":"subtract","children":[{"op":"box","size":[40,10,20]},{"op":"cylinder","radius":3,"height":12}]}}),
-        ];
-        for command in examples {
-            let r = ask(json!({"prompt": "x", "packs": "all", "rounds": [[command]]}));
-            assert_eq!(r["results"][0][0]["ok"], true, "{r}");
-            assert!(r["results"][0][0]["warnings"].is_null(), "{r}");
-        }
+    fn a_script_talks_as_the_model() {
+        let right = r#"<cgrm>[{"op":"entails","premises":["rain -> wet","rain"],"conclusion":"wet"}]</cgrm>"#;
+        let wrong = r#"<cgrm>[{"op":"entails","premises":["rain -> wet","rain"]}]</cgrm>"#;
+        let r = ask(json!({"prompt": "If it rains it's wet, and it rains. Does it follow that it's wet?", "script": [wrong, right], "last": "Yes."}));
+        let roles: Vec<&str> = r["messages"].as_array().unwrap().iter().map(|m| m["role"].as_str().unwrap()).collect();
+        assert_eq!(roles, ["system", "user", "assistant", "user", "assistant", "user", "assistant"], "{r}");
+        assert_eq!(r["messages"][6]["content"], "Yes.");
+        assert_eq!((r["rounds"][0]["results"][0]["ok"].clone(), r["rounds"][1]["results"][0]["verdict"].clone()), (json!(false), json!("follows")), "{r}");
+        assert_eq!(r["steady"], true);
     }
 
     #[test]
-    fn a_wrong_command_gets_the_right_form() {
-        for command in [json!({"op":"audio","notes":"C4"}), json!({"op":"model3d","root":{"op":"sphere","diameter":3}})] {
-            let r = ask(json!({"prompt": "x", "packs": "all", "rounds": [[command]]}));
-            assert!(r["results"][0][0]["usage"].is_string(), "{r}");
-        }
-    }
-
-    #[test]
-    fn lab_chooses_the_backpack() {
-        for (prompt, pack) in [
-            ("Play a C major chord on a guitar", "audio"),
-            ("¿Cuánto pesa una arandela de acero de 20 mm?", "solid"),
-            ("Ana is taller than Luis. Does it follow that Luis is shorter?", "logic"),
-        ] {
-            assert!(ask(json!({"prompt": prompt}))["chosen"].as_array().unwrap().contains(&json!(pack)), "{prompt}");
-        }
-        assert_eq!(ask(json!({"prompt": "Why is the sky blue?"}))["chosen"], json!([]));
+    fn lab_chooses_the_backpack_unless_it_is_told() {
+        let r = ask(json!({"prompt": "Let me hear the sound of a tone of 300 Hz"}));
+        assert!(r["chosen"].as_array().unwrap().contains(&json!("audio")), "{r}");
+        let r = ask(json!({"prompt": "Why is the sky blue?"}));
+        assert_eq!((r["chosen"].clone(), r["messages"].as_array().unwrap().len()), (json!([]), 2), "{r}");
+        let r = ask(json!({"prompt": "Why is the sky blue?", "packs": ["logic"]}));
+        let system = r["messages"][0]["content"].as_str().unwrap();
+        assert!(system.contains("[CGRM-Logic]") && !system.contains("[CGRM-Sci]"), "{system}");
     }
 }

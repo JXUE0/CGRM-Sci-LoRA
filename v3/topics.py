@@ -809,3 +809,18 @@ T(g, "R:1..90 kohm; C:1..90 uF", 'tau=R*C =>fig title("Charge of a capacitor"); 
 T(g, "a:1..9; b:-9..9; c:2..9", '=>fig title("A parabola"); curve(a*x**2+b*x,x,-c,c)', "plot",
   ["Graph y = {a}x^2 + ({b})x between -{c} and {c}.", "Draw the parabola {a}*x**2 + ({b})*x for x from -{c} to {c}."],
   ["Representa y = {a}x² + ({b})x entre -{c} y {c}.", "Dibuja la parábola {a}*x**2 + ({b})*x con x de -{c} a {c}."], ("", ""), title=("A parabola", "Una parábola"), inline=True)
+
+# === Rough measurements, where the formula bends within the error =====================================================
+g = "uncertainty"
+T(g, "d:3..60:1 cm ±18", "pi*d**3/6", lambda d: pi * d**3 / 6,
+  ["I can only estimate the width of a balloon: {d}. What volume could it have, with its uncertainty?", "A rough guess puts a boulder's diameter at {d}. If it is a sphere, how large is it, error included?", "Sphere with a badly known diameter, {d}: volume and uncertainty."],
+  ["Solo puedo estimar el ancho de un globo: {d}. ¿Qué volumen puede tener, con su incertidumbre?", "A ojo, una roca tiene {d} de diámetro. Si es una esfera, ¿qué tamaño tiene, con su error?", "Esfera de diámetro mal conocido, {d}: volumen e incertidumbre."],
+  ("The volume is {}.", "El volumen es {}."))
+T(g, "k:0.05..0.9:2 1/h ±15; t:2..9:1 h ±10", "exp(-k*t)", lambda k, t: exp(-k * t),
+  ["What fraction of a drug is left after {t} if the elimination constant is {k}? Give the uncertainty.", "exp(-k t) with a poorly known k = {k} and t = {t}: result and error."],
+  ["¿Qué fracción de un fármaco queda tras {t} si la constante de eliminación es {k}? Da la incertidumbre.", "exp(-k t) con una k poco conocida, {k}, y t = {t}: resultado y error."],
+  ("The fraction that is left is {}.", "La fracción que queda es {}."))
+T(g, "D:20..400 m; t:4..30:1 s ±17", "D/t", lambda D, t: D / t,
+  ["Someone covered {D} in {t}, timed by counting out loud. Speed, with its uncertainty?", "Distance {D}, time {t} (a rough count). How fast was it, and how sure can I be?"],
+  ["Alguien recorrió {D} en {t}, contando los segundos en voz alta. ¿Velocidad con su incertidumbre?", "Distancia {D}, tiempo {t} (contado a ojo). ¿Qué velocidad era y con cuánta seguridad?"],
+  ("The speed is {}.", "La velocidad es {}."))

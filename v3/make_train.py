@@ -19,14 +19,14 @@ from typing import Any
 import numpy as np
 
 import chat
-from common import HERE, Engine, commands, exact, read_jsonl, rss, write_jsonl
+from common import HERE, Engine, bent, commands, exact, read_jsonl, rss, write_jsonl
 from quantities import Quantity, draw
 from topics import TOPICS
 
 SEED = 2027
 GUIDE = (HERE / "figure_guide.md").read_text(encoding="utf-8").strip()
 RESULTS = ("<res>{}</res>\nIf any command returned ok=false, emit a corrected <cgrm>...</cgrm> block; otherwise write your "
-           "final answer using the exact verified values and units above.")
+           "final answer using the exact verified values and units above, and pass on any WARNING in their notes.")
 
 OPENINGS = {"en": ["", "", "", "", "", "Quick question: ", "Please help me with this. ", "Homework: ", "For a report: "],
             "es": ["", "", "", "", "", "Una duda rápida: ", "Ayúdame con esto. ", "Deberes: ", "Para un informe: "]}
@@ -46,6 +46,7 @@ NOTES = {
     "t_test: ": ("The test assumes normal data.", "La prueba supone datos normales."),
     "t_test_paired: ": ("The test assumes normal differences.", "La prueba supone diferencias normales."),
     "chi2_test: ": ("Degrees of freedom: categories minus one.", "Grados de libertad: categorías menos uno."),
+    "The formula bends": ("", ""),  # the interval says it
     "anova: ": ("It assumes normal groups with the same variance, and doesn't say which mean differs.", "Supone grupos normales con la misma varianza y no dice qué media es distinta."),
 }
 
@@ -201,8 +202,12 @@ def expected(topic: dict[str, Any], data: dict[str, Quantity], numbers: dict[str
     if isinstance(value, bool):
         return {"bool": value}
     if any(q.err for q in data.values()):
-        value, err = rss(lambda *v: check(**dict(zip(names, v)), **extra), *((numbers[k], data[k].si_err()) for k in names))
-        return {"value": value, "err": err}
+        measured = [(numbers[k], data[k].si_err()) for k in names]
+
+        def f(*v: float) -> float:
+            return check(**dict(zip(names, v)), **extra)
+        value, err = rss(f, *measured)
+        return {"value": value, "err": err, "bent": lambda: bent(f, *measured)}
     return {"value": float(value)}
 
 
@@ -223,8 +228,11 @@ def disagreement(example: dict[str, Any], results: list[dict[str, Any]]) -> str 
     close = isinstance(got, (int, float)) and math.isclose(got, want["value"], rel_tol=want.get("tolerance", 1e-6), abs_tol=1e-9 if abs(want["value"]) < 1e-6 and topic["group"] == "fits" else 0)
     if not close:
         return f"CGRM says {got}, Python says {want['value']}"
-    if "err" in want and not math.isclose(last.get("err_rss", 0), want["err"], rel_tol=1e-3):
-        return f"CGRM says ± {last.get('err_rss')}, Python says ± {want['err']}"
+    if "err" in want:
+        # Where the formula bends, CGRM uses fewer points than `bent`: the two shown digits are the same.
+        err, close = (want["bent"](), 1e-2) if last.get("nonlinear") else (want["err"], 1e-3)
+        if not math.isclose(last.get("err_rss", 0), err, rel_tol=close):
+            return f"CGRM says ± {last.get('err_rss')}, Python says ± {err}"
     return None
 
 
@@ -265,10 +273,19 @@ def final(example: dict[str, Any], results: list[dict[str, Any]]) -> str:
         # The uncertainty of CODATA constants is far below the four digits shown here.
         given = any("err" in c for c in example["commands"]) or topic["group"] == "fits"
         value = last["hex"] if topic.get("hex") and not topic.get("decimal") else show(last["value"], last.get("err_rss") if given else None)
+        if last.get("nonlinear"):
+            value = value.split(" ± ")[0]  # the interval below says it better
         unit = last.get("unit", "1")
+        if unit == "1/s" and re.search("frec|fundamental", topic["say"][1].lower()):
+            unit = "Hz"
         for plain, pretty in PRETTY.items():
             unit = unit.replace(plain, pretty)
         text = say.format(value if unit == "1" or topic.get("rate") else f"{value} {unit}")
+    if bend := last.get("nonlinear"):
+        low, high = (show(float(f"{v:.3g}")) for v in bend["interval_95"])
+        unit = "" if unit == "1" else f" {unit}"
+        text += (f" La fórmula se curva dentro de esos errores: el 95 % de los resultados cae entre {low} y {high}{unit}." if es
+                 else f" The formula bends within these errors: 95% of the results fall between {low} and {high}{unit}.")
     if example["comma"]:
         text = re.sub(r"(?<=\d)\.(?=\d)", ",", text)
     seen: list[str] = []

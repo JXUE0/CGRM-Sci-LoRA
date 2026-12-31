@@ -21,7 +21,7 @@ jobs:
         with: { path: lora }
       - run: |
           git clone -q https://github.com/Xue-Studios/CGRM-Lab && cd CGRM-Lab
-          git checkout -q a0d74bb1194a94b810c2d9b226c201d75552d54b
+          git fetch -q origin 969e26d199aec78a8a002631baafa4482c3cbc22 && git checkout -q FETCH_HEAD
       - uses: actions/cache@v4
         with:
           path: |
@@ -36,6 +36,7 @@ jobs:
           export CGRM_LAB=$GITHUB_WORKSPACE/CGRM-Lab
           cargo build --release 2>&1 | tail -60
           test -x target/release/backpack-runner
+          cargo test --release 2>&1 | tail -30
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Work

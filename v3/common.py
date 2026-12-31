@@ -1,6 +1,7 @@
 """What the test and the training data share: short notation for commands, the engine, and how to compare wordings."""
 from __future__ import annotations
 
+import itertools
 import json
 import math
 import re
@@ -8,6 +9,8 @@ import subprocess
 import unicodedata
 from pathlib import Path
 from typing import Any, Callable, Iterable
+
+import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -79,6 +82,18 @@ def rss(f: Callable[..., float], *measured: tuple[float, float]) -> tuple[float,
             up[k], down[k] = v + h, v - h
             total += ((f(*up) - f(*down)) / (2 * h) * e) ** 2
     return f(*values), math.sqrt(total)
+
+
+def bent(f: Callable[..., float], *measured: tuple[float, float]) -> float:
+    """The standard deviation of f over the normal distributions of its inputs, for a formula that bends within their errors."""
+    points, weights = np.polynomial.hermite_e.hermegauss(9)
+    weights = weights / weights.sum()
+    results, shares = [], []
+    for picks in itertools.product(range(9), repeat=len(measured)):
+        results.append(f(*(v + e * points[k] for (v, e), k in zip(measured, picks))))
+        shares.append(math.prod(weights[k] for k in picks))
+    mean = np.dot(shares, results)
+    return float(math.sqrt(np.dot(shares, (np.array(results) - mean) ** 2)))
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:

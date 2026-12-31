@@ -1,25 +1,25 @@
 [package]
 name = "backpack-runner"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "Apache-2.0"
 publish = false
-description = "Runs the commands of a model as CGRM-Lab does, for the data and the test of the adapter"
+description = "Holds a turn of CGRM-Lab with a model or with a script, for the data and the test of the adapter"
 
 [dependencies]
 # The same engines as CGRM-Lab. A new one can change an answer, so it has to be a visible change here.
-cgrm = { git = "https://github.com/Xue-Studios/CGRM.git", rev = "cbeedf3870ae71e7dd2171495dfc27833bebb8d2" }
-cgrm-figure = { git = "https://github.com/Xue-Studios/CGRM-Canvas.git", rev = "ab0152576576c068b716dacd86170e68be0b3f18", default-features = false }
-cgrm-logic = { git = "https://github.com/Xue-Studios/CGRM-Logic.git", rev = "af6a8a529b37cd07bd34ba9c7a9177d27814a282" }
-# Not in Lab yet.
-cgrm-audio = { git = "https://github.com/Xue-Studios/CGRM-Audio.git", rev = "214966435346fcc5b3a4b913f390bad0492798b2" }
-cgrm-3d = { git = "https://github.com/Xue-Studios/CGRM-3D.git", rev = "e454e2d9446b951e69934cf4e47d67d9b6147990" }
-cgrm-inverse = { git = "https://github.com/Xue-Studios/CGRM-Inverse.git", rev = "0c830d033389417a96490694e628618e307124b7" }
+cgrm = { git = "https://github.com/Xue-Studios/CGRM.git", rev = "c6b139e5f6c6390003f99df4547cb9df28f82dfe" }
+cgrm-figure = { git = "https://github.com/Xue-Studios/CGRM-Canvas.git", rev = "1b7cb9fd810c3dc482587e7d9da15e7000db0221", default-features = false }
+cgrm-3d = { git = "https://github.com/Xue-Studios/CGRM-3D.git", rev = "ba82f8cd079a44a0553d35448ee71d7744c34cad" }
+cgrm-audio = { git = "https://github.com/Xue-Studios/CGRM-Audio.git", rev = "edffb2542d980686aa80085fb2144af8bd2a9dde" }
+cgrm-inverse = { git = "https://github.com/Xue-Studios/CGRM-Inverse.git", rev = "7c02aa950112254bb4cc6955640f0cc90e0ff5d3" }
+cgrm-logic = { git = "https://github.com/Xue-Studios/CGRM-Logic.git", rev = "f43cc7b16894da6b191a3ee587104e32d43eadea" }
 png = "0.17"
 rayon = "1.10"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha2 = "0.10"
+ureq = { version = "2.10", features = ["json"] }
 
 [profile.release]
 opt-level = 3

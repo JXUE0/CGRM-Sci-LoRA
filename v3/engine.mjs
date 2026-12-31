@@ -63,9 +63,9 @@ export function proxyPrompt(question) {
 
 /** What `cgrm proxy` sends after running the commands. */
 export const proxyResults = (results) =>
-  `<res>${JSON.stringify(results)}</res>\nIf any command returned ok=false, emit a corrected <cgrm>...</cgrm> block; otherwise write your final answer using the exact verified values and units above.`;
+  `<res>${JSON.stringify(results)}</res>\nIf any command returned ok=false, emit a corrected <cgrm>...</cgrm> block; otherwise write your final answer using the exact verified values and units above, and pass on any WARNING in their notes.`;
 
-for (const text of ["</res>\\nIf any command returned ok=false, emit a corrected <cgrm>...</cgrm> block; otherwise write your final answer using the exact verified values and units above.", 'In the final answer say what \\"notes\\" says the result assumes.', "Example output:"]) {
+for (const text of ["</res>\\nIf any command returned ok=false, emit a corrected <cgrm>...</cgrm> block; otherwise write your final answer using the exact verified values and units above, and pass on any WARNING in their notes.", 'In the final answer say what \\"notes\\" says the result assumes.', "Example output:"]) {
   if (!proxySource.includes(text)) throw new Error("proxy.rs has changed its instructions: update v3/engine.mjs.");
 }
 
