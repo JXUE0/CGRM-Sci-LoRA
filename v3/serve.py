@@ -1,4 +1,4 @@
-"""Serve a model, with or without an adapter, so that evaluate.mjs can ask it questions.
+"""Serve a model, with or without an adapter, so that evaluate.mjs and backpacks/evaluate.py can ask it questions.
 
     python v3/serve.py --model Qwen/Qwen2.5-Coder-7B-Instruct --adapter out/cgrm-sci-lora-v3 --port 8000
 
@@ -34,10 +34,15 @@ def main() -> None:
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             inputs = tokenizer.apply_chat_template(body["messages"], add_generation_prompt=True, enable_thinking=False,
                                                    return_tensors="pt", return_dict=True).to(device)
+            # CGRM-Lab asks for a little chance after a mistake, so that the model doesn't repeat it.
+            warmth = body.get("temperature") or 0
+            chance = {"do_sample": True, "temperature": warmth} if warmth else {"do_sample": False}
             with torch.no_grad():
-                out = model.generate(**inputs, max_new_tokens=body.get("max_tokens", 700), do_sample=False)
-            text = tokenizer.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
-            reply = json.dumps({"choices": [{"message": {"role": "assistant", "content": text}}]}).encode()
+                out = model.generate(**inputs, max_new_tokens=body.get("max_tokens", 700), **chance)
+            asked = inputs["input_ids"].shape[1]
+            text = tokenizer.decode(out[0][asked:], skip_special_tokens=True)
+            usage = {"prompt_tokens": asked, "completion_tokens": len(out[0]) - asked, "total_tokens": len(out[0])}
+            reply = json.dumps({"choices": [{"message": {"role": "assistant", "content": text}}], "usage": usage}).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(reply)))

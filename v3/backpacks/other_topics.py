@@ -46,7 +46,7 @@ def beats(b: float) -> str:
     return f"{b:g}"
 
 
-def heard(results: list[dict], lang: str) -> str:
+def heard(results: list[dict], lang: str, pitch_too: bool = False) -> str:
     r = results[-1]
     en = lang == "en"
     file, end = number(r["duration"]["value"], lang), r.get("last_note_ends")
@@ -54,7 +54,7 @@ def heard(results: list[dict], lang: str) -> str:
     if end and end["value"] < r["duration"]["value"]:
         until = number(end["value"], lang)
         text = f"Done: the last note ends at {until} s, and the sound fades out until {file} s." if en else f"Hecho: la última nota termina a los {until} s y el sonido se apaga hasta los {file} s."
-    if peak := r.get("strongest_frequency"):
+    if pitch_too and (peak := r.get("strongest_frequency")):
         hz = number(peak["value"], lang)
         text += f" The strongest frequency measured is {hz} Hz." if en else f" La frecuencia más fuerte medida es de {hz} Hz."
     return text
@@ -159,7 +159,7 @@ def waves(rng: Rng, lang: str) -> dict:
         question = f"A {f} Hz tone with a tremolo of {rate} Hz (its volume goes up and down), {long} long." if en else f"Un tono de {f} Hz con un trémolo de {rate} Hz (el volumen sube y baja), de {long}."
     title = {"pure": ("Tone", "Tono"), "beats": ("Two tones", "Dos tonos"), "fade": ("Fading tone", "Tono que se apaga"), "harmonics": ("Harmonics", "Armónicos"), "stereo": ("Stereo test", "Prueba en estéreo"), "tremolo": ("Tremolo", "Trémolo")}[kind][not en]
     command = {"op": "audio", "title": title, "duration_s": seconds, "math_code": code}
-    return {"question": question, "commands": [command], "answer": {"pack": "audio", "duration": seconds, "heard": peaks}, "say": lambda r: heard(r, lang)}
+    return {"question": question, "commands": [command], "answer": {"pack": "audio", "duration": seconds, "heard": peaks}, "say": lambda r: heard(r, lang, pitch_too=True)}
 
 
 # --- 3D pieces -------------------------------------------------------------------------------------------------------------------------

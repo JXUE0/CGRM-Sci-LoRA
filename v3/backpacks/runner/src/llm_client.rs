@@ -53,7 +53,7 @@ pub fn chat_completion_stream_ex<F: FnMut(&str, bool)>(
         let next = if wants_commands { talk.script.pop_front() } else { talk.last.clone() };
         next.or_else(|| (!talk.live).then(|| Said { text: if wants_commands { NOTHING_MORE } else { LATER }.into(), tokens: 0 }))
     });
-    let reply = match written {
+    let mut reply = match written {
         Some(said) => CompletionResult {
             content: said.text,
             reasoning: String::new(),
@@ -62,6 +62,10 @@ pub fn chat_completion_stream_ex<F: FnMut(&str, bool)>(
         },
         None => crate::lab_client::chat_completion_stream_ex(cfg, messages, max_tokens, content_stop, cancel, on_delta)?,
     };
+    // Lab stops reading a stream here. A server that sends the whole reply at once can go on.
+    if let Some((stop, at)) = content_stop.and_then(|stop| Some((stop, reply.content.find(stop)?))) {
+        reply.content.truncate(at + stop.len());
+    }
     TALK.with_borrow_mut(|talk| talk.said.push(Said { text: reply.content.clone(), tokens: reply.usage.completion_tokens }));
     Ok(reply)
 }

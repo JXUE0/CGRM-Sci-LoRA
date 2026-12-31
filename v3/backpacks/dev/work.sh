@@ -1,11 +1,18 @@
 cd v3
 rm -f backpacks/train.jsonl; time python backpacks/make_train.py
 python check_overlap.py | head -9
+sha256sum backpacks/*.jsonl *.jsonl
+time python backpacks/test_lab.py 2>/dev/null | tail -4
+pip install -q transformers jinja2 torch --extra-index-url https://download.pytorch.org/whl/cpu datasets peft 2>&1 | tail -2
 python - <<'P'
-import sys; sys.path.insert(0, "backpacks")
-from lab import turns, request, ran
-for h, r in [(21, 9), (21, 10), (23, 15), (12, 9), (10, 8), (17, 9), (25, 9)]:
-    c = {"op": "solid", "parts": [{"name": "slab", "material": "brass", "root": {"op": "box", "size": [42, h, 42]}}, {"name": "ball", "material": "oak_wood", "root": {"op": "sphere", "diameter": 2 * r, "translate": [0, h / 2 + r, 0]}}]}
-    x = ran(turns([request({"question": "x"}, ["solid"], [[c]])])[0])[0][1]
-    print(h, r, x["contacts"], x["pieces"], x["warnings"])
+import sys
+from pathlib import Path
+from transformers import AutoTokenizer
+import train
+for name in ("Qwen/Qwen2.5-Coder-7B-Instruct", "Qwen/Qwen3-4B", "Qwen/Qwen3.5-9B"):
+    t = AutoTokenizer.from_pretrained(name)
+    for folder in (Path("."), Path("backpacks")):
+        d = train.load(t, [folder], "train")
+        n = sorted(map(len, d["input_ids"]))
+        print(name, folder, len(d), "rows", sum(n), "tokens, longest", n[-5:], "half under", n[len(n) // 2], "learned", sum(x != -100 for l in d["labels"] for x in l), flush=True)
 P
