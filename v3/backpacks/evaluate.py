@@ -146,7 +146,7 @@ def main() -> None:
         print(f"{count:3}  {VERDICTS[name]}")
     if len(asked) < len(entries):
         print(f"{len(entries) - len(asked):3}  not asked: {next(e['error'] for e in entries if e['verdict'] == 'failed')}")
-    print(f"\nEvery reply is in {out}")
+    print(f"\nEvery reply is in {os.path.relpath(out)}")
 
 
 if __name__ == "__main__":
