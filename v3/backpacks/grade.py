@@ -101,6 +101,10 @@ def grade_logic(command: dict, result: dict, answer: dict, broken: str | None) -
         people = {plain(t) for f in want["facts"] for t in re.findall(r"[\w-]+", f.partition("(")[2])}
         if bool(derived(want)) != (got == "derived"):
             return "answer"
+        if not derived(want):
+            # "They don't say so" is only worth something if the model wrote down all that they do say.
+            told = {plain(t) for f in command["facts"] for t in re.findall(r"[\w-]+", f.partition("(")[2])}
+            return "right" if people <= told else "other_question"
         return "right" if found & people - asked == names else "answer"
     if op == "graph":
         if not same_graph(command, want):
@@ -116,8 +120,6 @@ def grade_logic(command: dict, result: dict, answer: dict, broken: str | None) -
 # --- the other backpacks ----------------------------------------------------------------------------------------------
 
 def grade_audio(command: dict, result: dict, want: dict) -> str:
-    if result.get("warnings"):
-        return "answer"
     if "notes" in want:
         got = notes(command)
         same = len(got) == len(want["notes"]) and all(
@@ -136,8 +138,6 @@ def grade_audio(command: dict, result: dict, want: dict) -> str:
 
 
 def grade_solid(command: dict, result: dict, want: dict) -> str:
-    if result.get("warnings"):
-        return "answer"
     if not near(result["volume"]["value"], want["volume_cm3"], 0.025):
         return "other_question"
     if "mass_g" in want and not near(result["mass"]["value"], want["mass_g"], 0.03):
@@ -153,7 +153,7 @@ def grade_solid(command: dict, result: dict, want: dict) -> str:
     return "right"
 
 
-GRID = (33, 19)
+GRID = (65, 37)
 COLORS = {
     "red": lambda r, g, b: r > 0.5 and g < 0.45 * r and b < 0.45 * r,
     "green": lambda r, g, b: g > 0.4 and r < 0.65 * g and b < 0.75 * g,

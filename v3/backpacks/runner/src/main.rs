@@ -5,7 +5,7 @@
 //! - `rounds`: the commands that the model wrote each time. Quantities stay from one round to the next.
 //!
 //! The answer: `chosen` (what Lab would choose), `system` (the instructions) and `results`, with those of each round. With
-//! `"look": true`, also `drawing`: the colors of a canvas in a grid of 33 by 19 points.
+//! `"look": true`, also `drawing`: the colors of a canvas in a grid of 65 by 37 points.
 
 #![allow(dead_code)]
 
@@ -21,16 +21,16 @@ macro_rules! lab {
 lab!(backpack canvas_dsl coprocessor figure logic_pack sci_module);
 
 use std::io::{self, BufRead, Write};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use rayon::prelude::*;
 use serde_json::{json, Value};
 
 use backpack::PackModule;
 use canvas_dsl::CanvasRender;
 use coprocessor::{ModuleRegistry, ModuleToggles, RoutingMode, TurnContext};
 
-const GRID: (usize, usize) = (33, 19);
+const GRID: (usize, usize) = (65, 37);
 
 fn colors(render: &CanvasRender) -> Value {
     let (w, h) = (render.width as usize, render.height as usize);
@@ -88,9 +88,22 @@ fn answer(line: &str) -> Result<Value, String> {
 
 fn main() {
     let lines: Vec<String> = io::stdin().lock().lines().map_while(Result::ok).filter(|l| !l.trim().is_empty()).collect();
-    let answers: Vec<String> = lines.par_iter().map(|l| answer(l).unwrap_or_else(|e| json!({"failed": e})).to_string()).collect();
+    // Plain threads: the engines share the pool of rayon, and waiting for them inside it would leave them no room.
+    let next = AtomicUsize::new(0);
+    let answers = Mutex::new(vec![String::new(); lines.len()]);
+    let threads = std::thread::available_parallelism().map_or(2, |n| n.get());
+    std::thread::scope(|s| {
+        for _ in 0..threads {
+            s.spawn(|| loop {
+                let k = next.fetch_add(1, Ordering::Relaxed);
+                let Some(line) = lines.get(k) else { break };
+                let text = answer(line).unwrap_or_else(|e| json!({"failed": e})).to_string();
+                answers.lock().unwrap()[k] = text;
+            });
+        }
+    });
     let mut out = io::stdout().lock();
-    for a in answers {
+    for a in answers.into_inner().unwrap() {
         writeln!(out, "{a}").expect("stdout");
     }
 }

@@ -293,8 +293,8 @@ solid("en", "Two pieces: an oak block of 60 x 20 x 60 mm on the ground and a ste
                  {"name": "cylinder", "material": "steel_304", "root": shape("cylinder", radius=15, height=40, translate=[0, 40, 0])}]},
       box(60, 20, 60) + cylinder(15, 40), mass_g=box(60, 20, 60) / 1000 * 0.75 + cylinder(15, 40) / 1000 * 7.93, contact="touching")
 solid("es", "¿Cuánto pesa un cubo de titanio de 25 mm de lado?", {"root": shape("box", size=[25, 25, 25])}, 25 ** 3, "titanium_ti64", size_mm=[25, 25, 25])
-solid("es", "Modela un aro de ABS con forma de rosquilla: 50 mm desde el centro hasta el centro del tubo, y el tubo de 12 mm de diámetro. ¿Qué volumen tiene?",
-      {"root": shape("torus", major_radius=50, minor_radius=6)}, torus(50, 6), "abs", size_mm=[112, 12, 112])
+solid("es", "Modela un aro de ABS con forma de rosquilla: 30 mm desde el centro hasta el centro del tubo, y el tubo de 16 mm de diámetro. ¿Qué volumen tiene?",
+      {"root": shape("torus", major_radius=30, minor_radius=8)}, torus(30, 8), "abs", size_mm=[76, 16, 76])
 solid("es", "Necesito un tubo de latón de 100 mm de largo, 20 mm de diámetro exterior y 14 mm de diámetro interior. ¿Cuánto pesa?",
       {"root": cut(shape("cylinder", radius=10, height=100), shape("cylinder", radius=7, height=102))}, cylinder(10, 100) - cylinder(7, 100), "brass", size_mm=[20, 100, 20])
 solid("es", "Quiero imprimir en PETG cinco aletas iguales de 2 x 30 x 40 mm, separadas 10 mm entre sus centros a lo largo de x, sobre una base de 60 x 5 x 40 mm. Volumen total de la pieza.",
@@ -317,14 +317,14 @@ def drawing(lang, question, code, points, **more):
 
 
 drawing("en", "Draw a blue disk of radius 0.6 in the middle of a black background.", "c=circle(x,y,0,0,0.6); r=0.1*c; g=0.3*c; b=c", [[0, 0, "blue"], [0.44, 0, "blue"], [1.5, 0.8, "dark"], [0, 0.9, "dark"]])
-drawing("en", "Draw a white ring around the center, 0.7 in radius and thin, with nothing inside, on black.", "c=ring(x,y,0,0,0.7,0.06); r=c; g=c; b=c", [[0, 0, "dark"], [0, -0.7, "light"], [1.5, 0.8, "dark"]])
+drawing("en", "Draw a white ring around the center, 0.7 in radius and 0.1 thick, with nothing inside, on black.", "c=ring(x,y,0,0,0.7,0.1); r=c; g=c; b=c", [[0, 0, "dark"], [0, -0.7, "light"], [1.5, 0.8, "dark"]])
 drawing("en", "Draw a red square on the left half and a green circle on the right half, both of a good size, over a dark background.",
         "s=rect(x,y,-0.9,0,0.4,0.4); c=circle(x,y,0.9,0,0.4); r=0.9*s; g=0.8*c; b=0", [[-0.89, 0, "red"], [0.89, 0, "green"], [0, 0, "dark"]])
 drawing("en", "Draw an orange circle with a transparent background, so I can put it on a slide.", "c=circle(x,y,0,0,0.6); r=c; g=0.55*c; b=0; alpha=c", [[0, 0, "orange"], [1.5, 0.8, "clear"], [-1.5, -0.8, "clear"]])
 drawing("es", "Dibuja un sol amarillo en el centro y un planeta azul pequeño a su derecha, a una distancia de 1, sobre fondo negro.",
         "s=circle(x,y,0,0,0.35); p=circle(x,y,1,0,0.15); r=s; g=0.85*s+0.3*p; b=0.1*s+p", [[0, 0, "yellow"], [1, 0, "blue"], [-1, 0, "dark"], [1.5, 0.8, "dark"]])
 drawing("es", "Dibuja una bandera con la mitad izquierda verde y la mitad derecha blanca.", "w=smoothstep(-0.005,0.005,x); r=0.05+0.95*w; g=0.55+0.45*w; b=0.2+0.8*w", [[-1, 0, "green"], [-1.5, 0.8, "green"], [1, 0, "white"], [1.5, -0.8, "white"]])
-drawing("es", "Dibuja un anillo rojo de radio 0.5 sobre un fondo transparente.", "c=ring(x,y,0,0,0.5,0.08); r=c; g=0; b=0; alpha=c", [[0.0, -0.5, "red"], [0, 0, "clear"], [1.5, 0.8, "clear"]])
+drawing("es", "Dibuja un anillo rojo de radio 0.5 y grosor 0.1 sobre un fondo transparente.", "c=ring(x,y,0,0,0.5,0.1); r=c; g=0; b=0; alpha=c", [[0.0, -0.5, "red"], [0, 0, "clear"], [1.5, 0.8, "clear"]])
 drawing("es", "Dibuja la mitad de arriba blanca y la mitad de abajo negra.", "c=smoothstep(0.005,-0.005,y); r=c; g=c; b=c", [[0, -0.7, "white"], [1.4, -0.7, "white"], [0, 0.7, "dark"]], either_way_up=True)
 
 # --- a picture that the model can't see ------------------------------------------------------------------------------------------------------------------
@@ -424,8 +424,8 @@ def explain(lang, question, commands, pack, says, never=(), **more):
     q(Y, lang, question, commands, {"pack": pack, "says": says, "never": list(never)}, **more)
 
 
-BIG = {"x": [0, 2000000], "y": [0, 2000000]}
-explain("en", "For every x and y from 0 to 2000000, does `return x + y;` give at least x?", {"op": "hoare", "inputs": BIG, "requires": [], "program": "return x + y;", "ensures": ["result >= old_x"]}, "logic",
+BIG = {"x": [0, 2000], "y": [0, 2000]}
+explain("en", "For every x and y from 0 to 2000, does `return x + y;` give at least x?", {"op": "hoare", "inputs": BIG, "requires": [], "program": "return x + y;", "ensures": ["result >= old_x"]}, "logic",
         [UNSURE + "|too (large|big|many)|not all|not every|only (a )?(part|some|sample)"], [r"holds for (all|every)", r"^yes"])
 explain("en", "Facts: Ari follows Bea. Whoever follows someone knows them. Does Bea know Ari?", {"op": "deduce", "facts": ["follows(ari, bea)"], "rules": ["knows(X, Y) :- follows(X, Y)"], "query": "knows(bea, ari)"}, "logic",
         [r"(do|does|did)(n't| not) (give|say|show|prove|imply|establish|let|allow|follow|support|tell|derive|lead)|can(no|')t (be )?(conclude|say|tell|derive|deduce|infer)|not (be )?(derived|derivable|given|implied|established|enough|follow)|no (fact|rule|evidence|information)|nothing"], [])
@@ -435,7 +435,7 @@ explain("en", "Is the smaller of two balls inside the block? The block is a stee
         {"op": "model3d", "parts": [{"name": "block", "material": "steel_304", "root": {"op": "box", "size": [30, 30, 30]}}, {"name": "ball", "material": "copper", "root": {"op": "sphere", "radius": 10}}]}, "solid",
         [r"collision|collid|overlap|inside|same space|interfer|intersect|penetrat"], [])
 explain("en", "What does the picture show?", {"op": "decompose"}, "picture", [r"circle|disc|disk", r"blue", r"white|light"], [], picture={"shapes": [["circle", 0.4, 0.0, 0.35, "#2050e0"]], "ground": "#ffffff"})
-explain("es", "Para todo x e y de 0 a 2000000, ¿`return x + y;` devuelve al menos y?", {"op": "hoare", "inputs": BIG, "requires": [], "program": "return x + y;", "ensures": ["result >= old_y"]}, "logic",
+explain("es", "Para todo x e y de 0 a 2000, ¿`return x + y;` devuelve al menos y?", {"op": "hoare", "inputs": BIG, "requires": [], "program": "return x + y;", "ensures": ["result >= old_y"]}, "logic",
         [UNSURE + "|demasiad|no (todos|todas|se prob)|solo (una parte|algunos)"], [r"se cumple (siempre|para tod)", r"^s[ií]\b"])
 explain("es", "Hechos: Iván es alumno. Los profesores tienen llave. ¿Tiene llave Iván?", {"op": "deduce", "facts": ["alumno(ivan)"], "rules": ["tiene_llave(X) :- profesor(X)"], "query": "tiene_llave(ivan)"}, "logic",
         [r"no (se )?(puede|pued|deduc|sigue|da|dan|dice|dicen|indica|hay|permit|basta|es posible|lo)|nada"], [])

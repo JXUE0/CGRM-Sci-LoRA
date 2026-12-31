@@ -37,7 +37,7 @@ def faults(item: dict) -> list[list[dict]]:
         f(copied[-1])
         out.append(copied)
     op = commands[-1]["op"]
-    if op in ("entails", "equivalent", "sat"):
+    if op in ("entails", "equivalent", "sat") and item["answer"]["verdict"] != "premises_contradict":
         change(lambda c: c.update({OPPOSITE[op]: f"({c[OPPOSITE[op]]}) && extra"}))
     if op == "entails" and len(commands[-1]["premises"]) > 1:
         change(lambda c: c["premises"].pop())
@@ -79,6 +79,8 @@ def check(items: list[dict], packs: list) -> list[str]:
         if failed := [r for r in results if not r["ok"]]:
             bad.append(f"{where}\n    refused: {failed[0].get('error')}")
             continue
+        if warned := [r["warnings"] for r in results if r.get("warnings")]:
+            bad.append(f"{where}\n    {warned}")
         if "before" in item and all(r["ok"] for r in answer["results"][0]):
             bad.append(f"{where}\n    the engine accepts the command that should be wrong")
         if "verdict" in want:
