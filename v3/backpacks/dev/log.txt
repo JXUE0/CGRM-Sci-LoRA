@@ -2,58 +2,7 @@
   logic    Pon A, B y C en los huecos 1 y 2, todos distintos. ¿Se puede?
   solid    Una placa de latón de 40 x 5 x 40 mm y un cilindro de latón de 5 mm de radio y 20 mm de alto, apoyado encima. ¿Hay algún choque entre las piezas?
 
-real	0m17.554s
-user	1m4.667s
-sys	0m1.095s
+real	0m13.714s
+user	0m50.613s
+sys	0m0.968s
 same test
-6300 questions, 6254 rows. Left out: {'mistakes that Lab or the engine takes: pieces': 12, 'mistakes that Lab or the engine takes: two pieces': 6, 'engine warnings, for example thin walls': 1, "plots whose question doesn't bring Lab's guide for plots": 27}. {'Lab doubts the right commands': 30, "Lab asks for something that isn't needed": 1375}
-  The model is 2 separate solids that do not touch.
-      Hola. Dos piezas: una losa de latón de 42 por 21 por 42 mm, con 21 mm de alto, y una bola de roble de 9 mm de radio apoyada encima, en el centro. ¿Se tocan las piezas? ¿Cuánto pesan juntas?
-{"seed": 2028, "train": {"examples": 5941, "languages": {"en": 2993, "es": 2948}, "groups": {"arguments": 314, "calculation": 2595, "drawings": 227, "drums": 49, "formulas": 171, "liars": 162, "narrowed": 37, "no answer exists": 320, "nothing to check": 306, "orders": 95, "pictures": 117, "pieces": 269, "plot": 54, "programs": 151, "puzzles": 122, "puzzles, numbers": 97, "puzzles, timetables": 56, "routes": 144, "rules": 181, "theories": 97, "tunes": 190, "two pieces": 51, "undecided": 39, "waves": 97}}, "valid": {"examples": 313, "languages": {"en": 159, "es": 154}, "groups": {"arguments": 16, "calculation": 135, "drawings": 13, "drums": 1, "formulas": 9, "liars": 8, "narrowed": 3, "no answer exists": 16, "nothing to check": 14, "orders": 5, "pictures": 3, "pieces": 19, "plot": 3, "programs": 19, "puzzles": 8, "puzzles, numbers": 3, "puzzles, timetables": 4, "routes": 6, "rules": 9, "theories": 3, "tunes": 10, "two pieces": 2, "undecided": 1, "waves": 3}}, "with an error that is corrected": 830, "longest, in characters": 13656, "half are under, in characters": 4169}
-
-real	3m2.746s
-user	11m0.596s
-sys	0m4.121s
-the version 3 test in version 1             2200 questions     0 same text     0 same wording     0 alike
-the version 3 test in version 2             3520 questions     0 same text     0 same wording     0 alike
-the version 3 test in version 3             3510 questions     0 same text     0 same wording     0 alike
-the version 3 test in the backpacks         6254 questions     0 same text     0 same wording     0 alike
-the backpacks' test in version 1            2200 questions     0 same text     0 same wording     0 alike
-the backpacks' test in version 2            3520 questions     0 same text     0 same wording     0 alike
-the backpacks' test in version 3            3510 questions     0 same text     0 same wording     0 alike
-the backpacks' test in the backpacks        6254 questions     0 same text     0 same wording     0 alike
-
-
- 16  the reply doesn't say what the engine found
-
-Every reply is in ../../../../../../../tmp/tmpz71ks35w/replies.jsonl
-knows
-
-Motion and energy                16 of  16  100%
-Uncertainty                      11 of  11  100%
-Chemistry                        12 of  12  100%
-Electricity                      10 of  10  100%
-Waves and quanta                 10 of  10  100%
-Heat and fluids                  10 of  10  100%
-Plain math                       11 of  11  100%
-Bits and hex                      4 of   4  100%
-Growth and decay                  7 of   7  100%
-Equations and integrals          10 of  10  100%
-Summaries of data                 8 of   8  100%
-Fits                              7 of   7  100%
-Statistical tests                 5 of   5  100%
-Yes or no                         5 of   5  100%
-Refusal                          14 of  14  100%
-No calculation                   14 of  14  100%
-Plot                              6 of   6  100%
-
-In English                       95 of  95  100%
-In Spanish                       65 of  65  100%
-All                             160 of 160  100%
-
-
-Every reply is in ../../../../../../../tmp/tmp7i3gvyyg/replies.jsonl
-
-real	0m22.341s
-user	1m14.845s
-sys	0m8.079s
