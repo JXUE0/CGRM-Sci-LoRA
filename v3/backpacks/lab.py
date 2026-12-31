@@ -43,6 +43,12 @@ class Unreadable(ValueError):
     pass
 
 
+def first_block(text: str) -> str:
+    """Lab stops the model at the end of its first block of commands."""
+    before, end, _ = text.partition("</cgrm>")
+    return before + end
+
+
 def read_commands(text: str) -> list | None:
     """The commands of a reply, as Lab reads them. None when it has none."""
     blocks = [b.strip() for b in re.findall(r"<cgrm>(.*?)(?:</cgrm>|$)", text, re.S)]

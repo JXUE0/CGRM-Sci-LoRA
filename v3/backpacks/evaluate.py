@@ -23,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from grade import VERDICTS, grade, grade_words
-from lab import HERE, NOTHING, ROUNDS, Unreadable, after, ask, packs_for, read_commands, request, run, tagged
+from lab import HERE, NOTHING, ROUNDS, Unreadable, after, ask, first_block, packs_for, read_commands, request, run, tagged
 
 GROUPS = {"arguments": "Does it follow?", "liars": "Who is lying", "formulas": "Always true, or the same", "puzzles": "Puzzles with conditions",
           "rules": "Facts and rules", "routes": "Routes and orders", "theories": "Axioms and theorems", "programs": "Small programs", "sound": "Sound",
@@ -62,7 +62,7 @@ def talk(args: argparse.Namespace, item: dict, packs) -> dict:
         return {"replies": [chat(args, messages)], "rounds": rounds}
     first = len(rounds) + 1
     for number in range(first, ROUNDS + 1):
-        text = chat(args, messages)
+        text = first_block(chat(args, messages))
         replies.append(text)
         try:
             commands = read_commands(text)
