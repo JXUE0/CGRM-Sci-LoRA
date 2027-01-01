@@ -4,6 +4,7 @@
 
 One answer comes from CGRM, which runs the commands. The other one comes from Python or SciPy. If they differ, nothing
 is written. The file holds the answer without CGRM's rounding of units: value, SI unit and, if there is one, uncertainty.
+It has 12 digits, because NumPy adds in another order on each kind of processor and the last ones change.
 """
 from __future__ import annotations
 
@@ -14,6 +15,15 @@ from typing import Any
 
 from common import HERE, Engine, commands, wording, write_jsonl
 from test_questions import ENTRIES
+
+
+def steady(value: Any) -> Any:
+    """The answer with the digits that are the same on every computer."""
+    if isinstance(value, float):
+        return float(f"{value:.12g}")
+    if isinstance(value, dict):
+        return {k: steady(v) for k, v in value.items()}
+    return [steady(v) for v in value] if isinstance(value, list) else value
 
 
 def disagreement(answer: dict[str, Any], results: list[dict[str, Any]]) -> str | None:
@@ -59,7 +69,7 @@ def main() -> None:
         raise SystemExit("\n".join(problems))
 
     write_jsonl(HERE / "test.jsonl", (
-        {"id": f"t{k:03d}", "group": e["group"], "lang": e["lang"], "question": e["question"], "answer": e["answer"], "commands": c}
+        {"id": f"t{k:03d}", "group": e["group"], "lang": e["lang"], "question": e["question"], "answer": steady(e["answer"]), "commands": c}
         for k, (e, c) in enumerate(zip(ENTRIES, written), 1)))
     print(f"{len(ENTRIES)} questions, and CGRM and Python agree on all of them")
 
