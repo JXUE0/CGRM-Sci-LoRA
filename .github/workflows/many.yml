@@ -15,7 +15,7 @@ jobs:
         n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
     steps:
       - uses: actions/checkout@v4
-        with: { path: lora }
+        with: { path: lora, fetch-depth: 3 }
       - run: git clone -q https://github.com/Xue-Studios/CGRM && git -C CGRM checkout -q b195796
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
@@ -29,5 +29,5 @@ jobs:
             NPY_DISABLE_CPU_FEATURES="$off" python v3/make_test.py --cgrm-repo ../CGRM
             git diff --exit-code -- v3 || { echo "DIFFERS without [$off]"; exit 1; }
           done
-          git show HEAD~1:v3/make_test.py > v3/old.py; git show HEAD~1:v3/test.jsonl > /tmp/old.jsonl
+          git show HEAD~2:v3/make_test.py > v3/old.py; git show HEAD~2:v3/test.jsonl > /tmp/old.jsonl
           python v3/old.py --cgrm-repo ../CGRM; cmp v3/test.jsonl /tmp/old.jsonl && echo "OLD: same" || echo "OLD: differs here"
