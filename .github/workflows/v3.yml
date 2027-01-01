@@ -33,7 +33,15 @@ jobs:
         run: |
           python v3/make_test.py --cgrm-repo ../CGRM
           python v3/make_train.py --cgrm-repo ../CGRM
+          git diff --exit-code -- v3/test.jsonl v3/stats.json
           git diff --exit-code --stat -- v3
+      - name: The test is the same on an older processor
+        working-directory: lora
+        env:
+          NPY_DISABLE_CPU_FEATURES: X86_V4
+        run: |
+          python v3/make_test.py --cgrm-repo ../CGRM
+          git diff --exit-code -- v3/test.jsonl
       - name: No test question is in the training data
         working-directory: lora
         run: python v3/check_overlap.py
